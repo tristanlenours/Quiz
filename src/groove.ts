@@ -67,11 +67,13 @@ export const FINAL_SPRINT_SEC = 5
 export const WARNING_DURATION_MS = 1100
 export const GRACE_PERIOD_MS = 250
 export const POCKET_GRACE_PERIOD_MS = 650
-export const MIN_THUMB_STEP_INTERVAL_MS = 140
-export const MIN_POCKET_STEP_INTERVAL_MS = 240
+export const MIN_THUMB_STEP_INTERVAL_MS = 100
+export const MIN_POCKET_STEP_INTERVAL_MS = 220
 export const STUN_DURATION_MS = 2500
 export const PENALTY_METERS = 8
 export const COMPOSURE_BONUS_METERS = 2
+/** Bonus multiplicatif maximal lié à l'amplitude du déhanché en poche (+65 %, D93) */
+export const POCKET_AMPLITUDE_MAX_BONUS = 0.65
 
 export type GrooveControlMode = 'thumbs' | 'pocket'
 
@@ -169,24 +171,27 @@ export function createInitialRacer(participant: {
   }
 }
 
-/** Gain en mètres d'un pas selon l'alternance G/D, le combo de groove et le mode (D90) */
+/** Gain en mètres d'un pas selon l'alternance G/D, le combo, le mode et l'amplitude poche (D93) */
 export function computeStepGain(
   combo: number,
   alternated: boolean,
-  mode: GrooveControlMode = 'thumbs'
+  mode: GrooveControlMode = 'thumbs',
+  amplitude = 0.5
 ): number {
-  // Sans alternance G/D, on trébuche sur place : 0 m (D90)
+  // Même côté deux fois : on compte un, pas deux (0 m, sans sanction, D93)
   if (!alternated) return 0
   if (mode === 'pocket') {
-    // Visée ~30 s de course (~55 déhanchés alternés, plafonnés par MIN_POCKET_STEP_INTERVAL_MS)
-    if (combo >= 14) return 1.75
-    if (combo >= 6) return 1.65
-    return 1.55
+    // Visée ~15 s de course (~25–30 déhanchés), modulée par l'amplitude (×1,00 à ×1,65, D93)
+    const base = combo >= 14 ? 3.0 : combo >= 6 ? 2.7 : 2.4
+    const amp = Number.isFinite(amplitude)
+      ? Math.max(0, Math.min(1, amplitude))
+      : 0.5
+    return Number((base * (1 + POCKET_AMPLITUDE_MAX_BONUS * amp)).toFixed(2))
   }
-  // Visée ~30 s de course (~105 pas alternés, plafonnés par MIN_THUMB_STEP_INTERVAL_MS)
-  if (combo >= 14) return 0.95
-  if (combo >= 6) return 0.85
-  return 0.75
+  // Visée ~15 s de course (~50–55 pas alternés, plafonnés par MIN_THUMB_STEP_INTERVAL_MS, D93)
+  if (combo >= 14) return 1.95
+  if (combo >= 6) return 1.75
+  return 1.55
 }
 
 /** Applique un pas (L ou R) d'un joueur selon l'état actuel de la porte de la secrétaire */
@@ -197,7 +202,8 @@ export function applyRacerStep(
   raceStartMs: number,
   doorState: DoorState,
   doorOpenedAtMs: number,
-  controlMode: GrooveControlMode = 'thumbs'
+  controlMode: GrooveControlMode = 'thumbs',
+  amplitude = 0.5
 ): { racer: RacerState; outcome: StepOutcome } {
   if (racer.finishedAtMs !== null) {
     return { racer, outcome: 'finished' }
@@ -232,15 +238,20 @@ export function applyRacerStep(
     return { racer: updated, outcome: 'caught' }
   }
 
-  // Anti-bourrinage (D90) : plafonne la cadence pour empêcher de finir avant la secrétaire
+  // Même côté deux fois de suite : on compte un, pas deux — ignoré sans casser le combo
+  // ni consommer le délai anti-spam (D93).
+  if (racer.lastSide !== null && racer.lastSide === side) {
+    return { racer, outcome: 'stumbled' }
+  }
+
+  // Anti-bourrinage (D90, assoupli D93) : plafonne la cadence pour empêcher de finir avant la secrétaire
   const minInterval = getMinStepIntervalMs(controlMode)
   if (nowMs - racer.lastStepAtMs < minInterval) {
     return { racer, outcome: 'throttled' }
   }
 
-  const alternated = racer.lastSide === null || racer.lastSide !== side
-  const nextCombo = alternated ? racer.combo + 1 : 0
-  const gain = computeStepGain(nextCombo, alternated, controlMode)
+  const nextCombo = racer.combo + 1
+  const gain = computeStepGain(nextCombo, true, controlMode, amplitude)
   const nextDistance = Math.min(
     FINISH_DISTANCE,
     Number((racer.distance + gain).toFixed(2))
@@ -250,9 +261,7 @@ export function applyRacerStep(
 
   const pose = reachedFinish
     ? '🏆'
-    : alternated
-      ? DANCE_POSES[nextCombo % DANCE_POSES.length]
-      : '🤪'
+    : DANCE_POSES[nextCombo % DANCE_POSES.length]
 
   const updated: RacerState = {
     ...racer,
@@ -269,17 +278,14 @@ export function applyRacerStep(
 
   return {
     racer: updated,
-    outcome: reachedFinish
-      ? 'finished'
-      : alternated
-        ? 'grooved'
-        : 'stumbled',
+    outcome: reachedFinish ? 'finished' : 'grooved',
   }
 }
 
 /**
  * Quand la secrétaire referme la porte (`watching` -> `dancing`), récompense les joueurs
  * qui ont dansé puis gardé un sang-froid exemplaire sans se faire griller (+2 m).
+ * Réinitialise `lastSide` pour pouvoir repartir indifféremment à gauche ou à droite (D93).
  */
 export function applyDoorCloseComposureBonus(
   racers: RacerState[],
@@ -300,6 +306,7 @@ export function applyDoorCloseComposureBonus(
     return {
       ...r,
       distance: Math.max(r.distance, nextDistance),
+      lastSide: null,
       composureCount: earnedBonus ? r.composureCount + 1 : r.composureCount,
       dancedInCurrentPhase: false,
       caughtInCurrentPhase: false,
@@ -459,6 +466,8 @@ export interface HipMotionSample {
 
 export interface HipSwayResult {
   step: StepSide | null
+  /** Amplitude normalisée du pas émis (0 = juste au seuil, 1 = grand déhanché ample, D93) */
+  amplitude: number
   /** Intensité horizontale normalisée (0..1) pour la jauge visuelle */
   intensity: number
   /** Direction signée normalisée (-1..1) : négatif = gauche, positif = droite */
@@ -472,12 +481,24 @@ export interface HipSwayDetector {
 
 /** Seuil d'accélération horizontale lissée (m/s²) pour valider un déhanché (repos < 0,8 m/s²) */
 export const HIP_SWAY_THRESHOLD = 2.6
+/** Accélération horizontale lissée (m/s²) correspondant à l'amplitude maximale (1,0, D93) */
+export const HIP_SWAY_MAX_AMPLITUDE_ACCEL = 7.5
 /** Seuil de retour au centre (hystérésis) avant de réarmer le même côté */
 export const HIP_SWAY_RESET_THRESHOLD = 1.0
 /** Seuil omnidirectionnel si le joueur change brutalement d'axe ou bouge pendant un freeze */
 export const HIP_SWAY_OMNI_THRESHOLD = 3.8
-/** Délai minimal entre deux déhanchés détectés (anti-rebond de poche et anti-bourrinage, D90) */
+/** Délai minimal entre deux déhanchés détectés (anti-rebond de poche et anti-bourrinage, D90/D93) */
 export const HIP_SWAY_MIN_INTERVAL_MS = MIN_POCKET_STEP_INTERVAL_MS
+/** Fenêtre maximale (ms) pour capturer le pic d'amplitude d'un déhanché (D93) */
+const HIP_SWAY_PEAK_WINDOW_MS = 75
+
+function normalizeSwayAmplitude(peakAccel: number): number {
+  const span = HIP_SWAY_MAX_AMPLITUDE_ACCEL - HIP_SWAY_THRESHOLD
+  if (span <= 0) return 0.5
+  return Number(
+    Math.max(0, Math.min(1, (peakAccel - HIP_SWAY_THRESHOLD) / span)).toFixed(2)
+  )
+}
 
 interface Vec3 {
   x: number
@@ -535,6 +556,11 @@ export function createHipSwayDetector(): HipSwayDetector {
   let lastEmittedSide: StepSide | null = null
   let lastStepMs = -Infinity
   let lastSampleMs = -Infinity
+  let pendingPeak: {
+    side: StepSide
+    peak: number
+    startedAtMs: number
+  } | null = null
 
   const reset = () => {
     swayAxis = null
@@ -544,6 +570,7 @@ export function createHipSwayDetector(): HipSwayDetector {
     lastEmittedSide = null
     lastStepMs = -Infinity
     lastSampleMs = -Infinity
+    pendingPeak = null
   }
 
   const push = (sample: HipMotionSample): HipSwayResult => {
@@ -581,7 +608,7 @@ export function createHipSwayDetector(): HipSwayDetector {
     }
 
     if (!linear) {
-      return { step: null, intensity: 0, signedLevel: 0 }
+      return { step: null, amplitude: 0, intensity: 0, signedLevel: 0 }
     }
 
     // Projection dans le plan horizontal (perpendiculaire à la gravité)
@@ -641,31 +668,51 @@ export function createHipSwayDetector(): HipSwayDetector {
 
     const dt = sample.timestampMs - lastStepMs
     let step: StepSide | null = null
+    let amplitude = 0
 
-    if (
+    // Si un déhanché est en cours de mesure de crête (D93), suivre son pic puis l'émettre
+    if (pendingPeak) {
+      const currentMag =
+        pendingPeak.side === 'R' ? Math.max(0, smoothSigned) : Math.max(0, -smoothSigned)
+      if (currentMag > pendingPeak.peak) {
+        pendingPeak.peak = currentMag
+      }
+      const peakElapsed = sample.timestampMs - pendingPeak.startedAtMs
+      if (currentMag < pendingPeak.peak * 0.92 || peakElapsed >= HIP_SWAY_PEAK_WINDOW_MS) {
+        step = pendingPeak.side
+        amplitude = normalizeSwayAmplitude(pendingPeak.peak)
+        latchedSide = pendingPeak.side
+        lastEmittedSide = pendingPeak.side
+        lastStepMs = sample.timestampMs
+        pendingPeak = null
+      }
+    } else if (
       smoothSigned >= HIP_SWAY_THRESHOLD &&
       latchedSide !== 'R' &&
       dt >= HIP_SWAY_MIN_INTERVAL_MS
     ) {
-      step = 'R'
-      latchedSide = 'R'
-      lastEmittedSide = 'R'
-      lastStepMs = sample.timestampMs
+      pendingPeak = {
+        side: 'R',
+        peak: smoothSigned,
+        startedAtMs: sample.timestampMs,
+      }
     } else if (
       smoothSigned <= -HIP_SWAY_THRESHOLD &&
       latchedSide !== 'L' &&
       dt >= HIP_SWAY_MIN_INTERVAL_MS
     ) {
-      step = 'L'
-      latchedSide = 'L'
-      lastEmittedSide = 'L'
-      lastStepMs = sample.timestampMs
+      pendingPeak = {
+        side: 'L',
+        peak: -smoothSigned,
+        startedAtMs: sample.timestampMs,
+      }
     } else if (
       smoothMag >= HIP_SWAY_OMNI_THRESHOLD &&
       dt >= HIP_SWAY_MIN_INTERVAL_MS * 1.4
     ) {
       const nextSide: StepSide = lastEmittedSide === 'L' ? 'R' : 'L'
       step = nextSide
+      amplitude = normalizeSwayAmplitude(smoothMag)
       latchedSide = nextSide
       lastEmittedSide = nextSide
       lastStepMs = sample.timestampMs
@@ -676,6 +723,7 @@ export function createHipSwayDetector(): HipSwayDetector {
     const scale = HIP_SWAY_THRESHOLD * 1.5
     return {
       step,
+      amplitude,
       intensity: Math.min(1, Math.max(0, smoothMag / scale)),
       signedLevel: Math.max(-1, Math.min(1, smoothSigned / scale)),
     }

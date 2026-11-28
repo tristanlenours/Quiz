@@ -120,7 +120,7 @@ export default function PlayerGroovePage({
   )
 
   const sendStep = useCallback(
-    (side: StepSide, source: GrooveControlMode = 'thumbs') => {
+    (side: StepSide, source: GrooveControlMode = 'thumbs', amplitude?: number) => {
       const me = participantRef.current
       const ch = channelRef.current
       if (!me || !ch) return
@@ -135,6 +135,7 @@ export default function PlayerGroovePage({
           participantId: me.id,
           side,
           source,
+          ...(typeof amplitude === 'number' ? { amplitude } : {}),
           seq: stepSeqRef.current,
         },
       }).catch(() => {})
@@ -210,7 +211,7 @@ export default function PlayerGroovePage({
           vibrateSafe(15)
         } else if (activePhase === 'racing' && !hasFinishedRef.current) {
           setRacePocketSteps((n) => n + 1)
-          sendStep(res.step, 'pocket')
+          sendStep(res.step, 'pocket', res.amplitude)
         }
       }
     },
@@ -328,9 +329,13 @@ export default function PlayerGroovePage({
   }, [broadcastSensorStatus, controlMode, participant, sensorStatus])
 
   // Repère tactile discret (Android) quand la secrétaire approche en mode poche
+  // + réinitialisation du dernier côté local à la reprise de la danse (départ G/D libre, D93)
   useEffect(() => {
     const prev = prevDoorStateRef.current
     prevDoorStateRef.current = doorState
+    if (prev !== doorState && doorState === 'dancing') {
+      setLastLocalSide(null)
+    }
     if (phase !== 'racing' || controlMode !== 'pocket' || prev === doorState) {
       return
     }

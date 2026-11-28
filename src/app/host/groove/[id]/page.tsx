@@ -369,9 +369,14 @@ export default function HostGroovePage({
       .eq('id', gameId)
   }, [broadcastState, gameId, playSfx, syncMusicPlayback])
 
-  // Traitement d'un pas envoyé par une manette mobile (mode homogène pour tous, D90)
+  // Traitement d'un pas envoyé par une manette mobile (mode homogène pour tous, D90/D93)
   const handlePlayerStep = useCallback(
-    (participantId: string, side: StepSide, source?: GrooveControlMode) => {
+    (
+      participantId: string,
+      side: StepSide,
+      source?: GrooveControlMode,
+      amplitude?: number,
+    ) => {
       if (phaseRef.current !== 'racing') return
       if (source && source !== controlModeRef.current) return
       const now = Date.now()
@@ -389,8 +394,9 @@ export default function HostGroovePage({
         doorStateRef.current,
         doorOpenedAtMsRef.current,
         controlModeRef.current,
+        amplitude,
       )
-      if (outcome === 'throttled') return
+      if (outcome === 'throttled' || outcome === 'stumbled') return
 
       const nextRacers = [...racersRef.current]
       nextRacers[idx] = updatedRacer
@@ -504,7 +510,12 @@ export default function HostGroovePage({
             payload.source === 'pocket' || payload.source === 'thumbs'
               ? payload.source
               : undefined
-          handlePlayerStep(payload.participantId, payload.side, source)
+          const amplitude: number | undefined =
+            typeof payload.amplitude === 'number' &&
+            Number.isFinite(payload.amplitude)
+              ? payload.amplitude
+              : undefined
+          handlePlayerStep(payload.participantId, payload.side, source, amplitude)
         }
       })
       .on('broadcast', { event: 'player_sensor_status' }, ({ payload }) => {

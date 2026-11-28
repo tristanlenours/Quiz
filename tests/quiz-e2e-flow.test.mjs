@@ -559,19 +559,20 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
     getMinStepIntervalMs,
   } = await import('../src/groove.ts')
 
-  // Paliers prudents visée ~30 s (D90) : 0 m sans alternance, gains mesurés pouces & poche
+  // Paliers visée ~15 s (D93) : 0 m sans alternance, gains rapides pouces & poche (modulés par l'amplitude)
   assert.deepEqual(
     [computeStepGain(1, true), computeStepGain(6, true), computeStepGain(14, true), computeStepGain(40, true), computeStepGain(0, false)],
-    [0.75, 0.85, 0.95, 0.95, 0]
+    [1.55, 1.75, 1.95, 1.95, 0]
   )
   assert.deepEqual(
     [
-      computeStepGain(1, true, 'pocket'),
-      computeStepGain(6, true, 'pocket'),
-      computeStepGain(14, true, 'pocket'),
-      computeStepGain(0, false, 'pocket'),
+      computeStepGain(1, true, 'pocket', 0),
+      computeStepGain(1, true, 'pocket', 0.5),
+      computeStepGain(1, true, 'pocket', 1),
+      computeStepGain(14, true, 'pocket', 1),
+      computeStepGain(0, false, 'pocket', 1),
     ],
-    [1.55, 1.65, 1.75, 0]
+    [2.4, 3.18, 3.96, 4.95, 0]
   )
   assert.equal(getCountdownDurationSec('thumbs'), COUNTDOWN_DURATION_SEC)
   assert.equal(getCountdownDurationSec('pocket'), POCKET_COUNTDOWN_DURATION_SEC)
@@ -584,35 +585,51 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
   let natalie = createInitialRacer({ id: 'p2', nickname: '[#natalie]Chloé', avatar_id: 'natalie' })
 
   const startMs = 1_000_000
-  // 1. Alternance G/D fait monter le combo et avancer (avec respect du plafond anti-spam)
+  // 1. Départ libre (gauche ou droite) et alternance G/D font monter le combo et avancer
+  const rightStarter = applyRacerStep(
+    createInitialRacer({ id: 'p_right', nickname: '[#sam]Sam', avatar_id: 'sam' }),
+    'R',
+    startMs + 200,
+    startMs,
+    'dancing',
+    0
+  )
+  assert.equal(rightStarter.outcome, 'grooved')
+  assert.equal(rightStarter.racer.distance, 1.55)
+
   let res = applyRacerStep(david, 'L', startMs + 200, startMs, 'dancing', 0)
   david = res.racer
   assert.equal(res.outcome, 'grooved')
   assert.equal(david.combo, 1)
-  assert.equal(david.distance, 0.75)
+  assert.equal(david.distance, 1.55)
 
-  // Un clic trop rapproché (< MIN_THUMB_STEP_INTERVAL_MS) est ignoré (anti-bourrinage, D90)
+  // Un clic trop rapproché (< MIN_THUMB_STEP_INTERVAL_MS) est ignoré (anti-bourrinage, D90/D93)
   const tooFast = applyRacerStep(david, 'R', startMs + 250, startMs, 'dancing', 0)
   assert.equal(tooFast.outcome, 'throttled')
-  assert.equal(tooFast.racer.distance, 0.75)
+  assert.equal(tooFast.racer.distance, 1.55)
 
   res = applyRacerStep(david, 'R', startMs + 400, startMs, 'dancing', 0)
   david = res.racer
   assert.equal(res.outcome, 'grooved')
   assert.equal(david.combo, 2)
-  assert.equal(david.distance, 1.5)
+  assert.equal(david.distance, 3.1)
 
-  // 2. Même pied deux fois = trébuchement sur place (0 m et combo remis à 0, D90)
+  // 2. Même pied deux fois = compté un, pas deux (0 m, combo préservé et sans cooldown, D93)
   res = applyRacerStep(david, 'R', startMs + 600, startMs, 'dancing', 0)
   david = res.racer
   assert.equal(res.outcome, 'stumbled')
-  assert.equal(david.combo, 0)
-  assert.equal(david.distance, 1.5)
+  assert.equal(david.combo, 2, 'Le double appui même côté ne casse pas le combo (D93)')
+  assert.equal(david.distance, 3.1)
+  assert.equal(david.totalSteps, 2)
+  // Le clic opposé juste après passe immédiatement sans être bloqué par le doublon
+  const rightAfterDup = applyRacerStep(david, 'L', startMs + 620, startMs, 'dancing', 0)
+  assert.equal(rightAfterDup.outcome, 'grooved')
+  assert.equal(rightAfterDup.racer.combo, 3)
 
-  // 2 bis. Impossible de finir en 5 s même en spammant G/D toutes les 20 ms (pouces & poche)
+  // 2 bis. Impossible de finir avant la 1re secrétaire (~4 s) même en spammant G/D toutes les 20 ms
   for (const mode of ['thumbs', 'pocket']) {
     let sprinter = createInitialRacer({ id: `spam_${mode}`, nickname: '[#colin]Spam', avatar_id: 'colin' })
-    for (let t = 0; t <= 5000; t += 20) {
+    for (let t = 0; t <= 4000; t += 20) {
       sprinter = applyRacerStep(
         sprinter,
         (t / 20) % 2 === 0 ? 'L' : 'R',
@@ -620,14 +637,15 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
         startMs,
         'dancing',
         0,
-        mode
+        mode,
+        1
       ).racer
     }
-    assert.equal(sprinter.finishedAtMs, null, `Impossible de finir en 5 s en mode ${mode}`)
-    assert.ok(sprinter.distance < 40, `Distance à 5 s en mode ${mode} doit rester < 40 m (reçu ${sprinter.distance})`)
+    assert.equal(sprinter.finishedAtMs, null, `Impossible de finir en 4 s en mode ${mode}`)
+    assert.ok(sprinter.distance < 95, `Distance à 4 s en mode ${mode} doit rester < 95 m (reçu ${sprinter.distance})`)
   }
 
-  // 3. Faire avancer Natalie à 16 m+ puis tester l'ouverture de la porte
+  // 3. Faire avancer Natalie à 30 m+ puis tester l'ouverture de la porte
   for (let i = 0; i < 20; i++) {
     natalie = applyRacerStep(
       natalie,
@@ -638,7 +656,7 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
       0
     ).racer
   }
-  assert.ok(natalie.distance >= 16)
+  assert.ok(natalie.distance >= 30)
   const distBeforeDoor = natalie.distance
   const doorOpenMs = startMs + 4500
 
@@ -653,7 +671,7 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
   assert.equal(res.outcome, 'caught')
   assert.equal(natalie.caughtCount, 1)
   assert.equal(natalie.combo, 0)
-  assert.equal(natalie.distance, Number((distBeforeDoor + 0.95 - PENALTY_METERS).toFixed(2)))
+  assert.equal(natalie.distance, Number((distBeforeDoor + 1.95 - PENALTY_METERS).toFixed(2)))
 
   // Tant que le gel dure, impossible d'avancer
   const stunnedAttempt = applyRacerStep(
@@ -679,10 +697,11 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
   assert.ok(isLadyPresent('watching') && isLadyPresent('lingering'))
   assert.ok(!isLadyPresent('warning') && !isLadyPresent('dancing'))
 
-  // 4. David n'a pas bougé pendant `watching` après avoir dansé -> bonus de sang-froid (+2 m) à la fermeture
+  // 4. David n'a pas bougé pendant `watching` après avoir dansé -> bonus de sang-froid (+2 m) et départ G/D libre
   const boosted = applyDoorCloseComposureBonus([david, natalie], doorOpenMs + 3000)
   assert.equal(boosted[0].composureCount, 1)
-  assert.equal(boosted[0].distance, 3.5)
+  assert.equal(boosted[0].distance, 5.1)
+  assert.equal(boosted[0].lastSide, null, 'Après fermeture de porte, on peut repartir à gauche ou droite librement (D93)')
   assert.equal(boosted[1].composureCount, 0)
 
   // 5. Amener David jusqu'à la ligne d'arrivée (100 m)
@@ -709,17 +728,17 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
   const chronicle = buildGrooveChronicle(ranked)
   assert.match(chronicle, /Tristan/)
 
-  // 5 bis. Mode Téléphone en poche (D89, D90) : grâce 650 ms, pas homogène, détecteur 3D
+  // 5 bis. Mode Téléphone en poche (D89, D90, D93) : grâce 650 ms, amplitude récompensée, détecteur 3D
   let pocketRacer = createInitialRacer({ id: 'p4', nickname: '[#karen]Emma', avatar_id: 'karen' })
   // Grâce de 650 ms en poche : à +500 ms, pas encore pris en flag
-  res = applyRacerStep(pocketRacer, 'L', doorOpenMs + 500, startMs, 'watching', doorOpenMs, 'pocket')
+  res = applyRacerStep(pocketRacer, 'L', doorOpenMs + 500, startMs, 'watching', doorOpenMs, 'pocket', 0.5)
   assert.equal(res.outcome, 'grooved')
-  assert.equal(res.racer.distance, 1.55)
+  assert.equal(res.racer.distance, 3.18)
   // À +700 ms, pris en flag
-  res = applyRacerStep(res.racer, 'R', doorOpenMs + 700, startMs, 'watching', doorOpenMs, 'pocket')
+  res = applyRacerStep(res.racer, 'R', doorOpenMs + 700, startMs, 'watching', doorOpenMs, 'pocket', 0.5)
   assert.equal(res.outcome, 'caught')
 
-  // Détecteur de déhanché 3D (D89) : repos silencieux, alternance G/D, orientation inclinée, repli sans acceleration
+  // Détecteur de déhanché 3D (D89, D93) : repos silencieux, alternance G/D, amplitude, orientation inclinée, repli sans acceleration
   const detector = createHipSwayDetector()
   const gNormal = { x: 0, y: 9.81, z: 0 }
   // Au repos (micro-bruit < 0,6 m/s²) : zéro pas déclenché
@@ -737,16 +756,20 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
   const detectedSides = []
   const seq = [
     { t: 0, ax: 6.0 },
-    { t: 50, ax: 6.0 }, // dans le cooldown anti-rebond -> ignoré
+    { t: 50, ax: 6.0 },
     { t: 120, ax: 0 },
     { t: 160, ax: 0 },
-    { t: 280, ax: -6.0 },
-    { t: 360, ax: 0 },
-    { t: 400, ax: 0 },
-    { t: 560, ax: 6.0 },
-    { t: 640, ax: 0 },
-    { t: 680, ax: 0 },
-    { t: 840, ax: -6.0 },
+    { t: 360, ax: -6.0 },
+    { t: 410, ax: -6.0 },
+    { t: 480, ax: 0 },
+    { t: 520, ax: 0 },
+    { t: 720, ax: 6.0 },
+    { t: 770, ax: 6.0 },
+    { t: 840, ax: 0 },
+    { t: 880, ax: 0 },
+    { t: 1080, ax: -6.0 },
+    { t: 1130, ax: -6.0 },
+    { t: 1200, ax: 0 },
   ]
   for (const s of seq) {
     const out = tiltedDetector.push({
@@ -757,6 +780,33 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
     if (out.step) detectedSides.push(out.step)
   }
   assert.deepEqual(detectedSides, ['R', 'L', 'R', 'L'])
+
+  // Plus d'amplitude = amplitude normalisée plus forte et plus de mètres gagnés (D93)
+  const measurePeakAmp = (peakAx) => {
+    const d = createHipSwayDetector()
+    let amp = 0
+    for (const s of [
+      { t: 0, ax: peakAx },
+      { t: 35, ax: peakAx },
+      { t: 70, ax: peakAx },
+      { t: 110, ax: 0 },
+    ]) {
+      const out = d.push({
+        acceleration: { x: s.ax, y: 0, z: 0 },
+        accelerationIncludingGravity: gNormal,
+        timestampMs: 5000 + s.t,
+      })
+      if (out.step) amp = out.amplitude
+    }
+    return amp
+  }
+  const smallAmp = measurePeakAmp(3.4)
+  const bigAmp = measurePeakAmp(8.5)
+  assert.ok(bigAmp > smallAmp + 0.4, `Un grand déhanché (${bigAmp}) doit produire une amplitude nettement supérieure à un petit (${smallAmp})`)
+  assert.ok(
+    computeStepGain(5, true, 'pocket', bigAmp) > computeStepGain(5, true, 'pocket', smallAmp),
+    'Plus d’amplitude doit faire avancer plus loin'
+  )
 
   // Repli quand seul `accelerationIncludingGravity` est fourni (vieux Android)
   const fallbackDetector = createHipSwayDetector()
