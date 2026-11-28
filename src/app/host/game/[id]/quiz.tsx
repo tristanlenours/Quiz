@@ -2,7 +2,9 @@ import { getParticipantIdentity } from '@/avatars'
 import { getUniverseTheme } from '@/themes'
 import {
   DEFAULT_QUESTION_DURATION_SEC,
-  TIME_TIL_CHOICE_REVEAL,
+  getChoiceRevealMs,
+  getExtractDurationSec,
+  playsFullRound,
 } from '@/constants'
 import {
   Answer,
@@ -47,14 +49,18 @@ export default function Quiz({
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const isBlindTest = question.question_type === 'blind_test'
+  const choiceRevealMs = getChoiceRevealMs(themeId)
   const answerDurationSec =
     question.audio_duration_sec || DEFAULT_QUESTION_DURATION_SEC
+  const extractDurationSec = getExtractDurationSec(themeId, answerDurationSec)
+  // Quiz Lives (D84) : pas de révélation anticipée quand tout le monde a répondu
+  const waitsForFullRound = playsFullRound(themeId)
   const videoEmbedUrl = isBlindTest
     ? null
     : getYouTubeEmbedUrl(
         question.video_url,
         question.audio_start_sec || 0,
-        answerDurationSec
+        extractDurationSec
       )
   const hasAudioTrack = Boolean(question.audio_url && !videoEmbedUrl)
   // Zone image / vidéo agrandie : elle occupe toute la hauteur disponible (Décision D20)
@@ -181,13 +187,14 @@ export default function Quiz({
 
     // Si tous les participants ont répondu, révéler automatiquement et immédiatement
     if (
+      !waitsForFullRound &&
       !hasRevealedRef.current &&
       currentParticipantIds.length > 0 &&
       validAnswers.length >= currentParticipantIds.length
     ) {
       onTimeUp()
     }
-  }, [question.id, onTimeUp])
+  }, [question.id, onTimeUp, waitsForFullRound])
 
   useEffect(() => {
     currentQuestionIdRef.current = question.id
@@ -228,7 +235,7 @@ export default function Quiz({
 
     const revealTimer = setTimeout(() => {
       triggerShowChoices()
-    }, TIME_TIL_CHOICE_REVEAL)
+    }, choiceRevealMs)
 
     const channel = supabase
       .channel(`host_answers_${gameId}_${question.id}`)
@@ -289,7 +296,7 @@ export default function Quiz({
   const isVideoEnded = useExtractEnded(
     question.id,
     Boolean(videoEmbedUrl) && !isAnswerRevealed,
-    answerDurationSec
+    extractDurationSec
   )
 
   const toggleAudio = () => {
@@ -455,14 +462,14 @@ export default function Quiz({
                 <CountdownCircleTimer
                   key={`host_preview_${question.id}`}
                   isPlaying={!hasShownChoices}
-                  duration={TIME_TIL_CHOICE_REVEAL / 1000}
+                  duration={choiceRevealMs / 1000}
                   size={64}
                   strokeWidth={6}
                   colors={['#f43f5e', '#6366f1', '#F7B801', '#ef4444']}
                   trailColor={'transparent' as any}
                   colorsTime={[
-                    Math.round((TIME_TIL_CHOICE_REVEAL / 1000) * 0.75),
-                    Math.round((TIME_TIL_CHOICE_REVEAL / 1000) * 0.5),
+                    Math.round((choiceRevealMs / 1000) * 0.75),
+                    Math.round((choiceRevealMs / 1000) * 0.5),
                     2,
                     0,
                   ]}

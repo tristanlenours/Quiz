@@ -612,6 +612,187 @@ function buildRetroAnalysis(
   }
 }
 
+// ==============================================================================
+// Univers Lives et Scènes musicales de films (D88) : chronique de critique, sans spoil
+// ==============================================================================
+
+interface StageVoice {
+  themeId: string
+  emptyHeadline: string
+  emptyChronicle: string
+  closeHeadline: (winner: string, quiz: string) => string
+  bigHeadline: (winner: string, quiz: string) => string
+  winnerTitle: string
+  defaultQuip: string
+  quips: Record<string, string>
+  tieLine: string
+  awards: { speed: string; sniper: string; finisher: string; brave: [string, string] }
+  hardestLabel: string
+}
+
+const LIVES_VOICE: StageVoice = {
+  themeId: 'lives',
+  emptyHeadline: '🎤 Salle vide : personne n’a répondu',
+  emptyChronicle: 'Aucune réponse enregistrée. Le concert est reporté, les billets restent valables.',
+  closeHeadline: (w, q) => `🎤 Rappel sur le fil : ${w} arrache « ${q} » !`,
+  bigHeadline: (w, q) => `🔥 Standing ovation : ${w} met le feu à « ${q} » !`,
+  winnerTitle: 'Tête d’affiche de la soirée',
+  defaultQuip: 'a tenu la scène du premier au dernier morceau',
+  quips: {
+    lv_freddie: 'a fait chanter toute la salle d’un seul « Ay-oh »',
+    lv_beyonce: 'a livré un show si parfait qu’on va renommer la soirée',
+    lv_prince: 'a joué le solo final sous une pluie violette',
+    lv_springsteen: 'a tenu trois heures et réclame encore un rappel',
+    lv_jagger: 'n’a pas tenu en place une seule seconde, et ça a payé',
+    lv_tina: 'a tout emporté, simplement la meilleure',
+    lv_bowie: 'a changé de personnage à chaque manche et gagné avec tous',
+    lv_hendrix: 'a mis le feu au classement, guitare comprise',
+    lv_joplin: 'a tout arraché d’une seule voix',
+    lv_amy: 'a gagné sans jamais défaire son chignon',
+    lv_johnny: 'a allumé le feu, et le classement avec',
+    lv_stromae: 'a fait lever les bras de toute la salle',
+    lv_gaga: 'a sauté du toit du classement pour atterrir en tête',
+    lv_bono: 'a gagné sans enlever ses lunettes',
+    lv_billie: 'a gagné en chuchotant, et tout le monde a entendu',
+  },
+  tieLine: 'termine à égalité parfaite : on rejouera ça en duo.',
+  awards: {
+    speed: 'Premier rang',
+    sniper: 'Fan qui connaît toutes les paroles',
+    finisher: 'Rappel d’anthologie',
+    brave: ['Parti avant le rappel', 'manches jouées avant de filer au vestiaire.'],
+  },
+  hardestLabel: 'Le morceau qui a coupé le son',
+}
+
+const SCENES_FILMS_VOICE: StageVoice = {
+  themeId: 'scenes_films',
+  emptyHeadline: '🎬 Plateau désert : personne n’a répondu',
+  emptyChronicle: 'Aucune réponse enregistrée. Le tournage est reporté, on garde le décor.',
+  closeHeadline: (w, q) => `🎬 Coupez ! ${w} remporte « ${q} » à la dernière prise !`,
+  bigHeadline: (w, q) => `🏆 Palme de la soirée : ${w} écrase « ${q} » !`,
+  winnerTitle: 'Premier rôle de la soirée',
+  defaultQuip: 'a tenu le premier rôle de la première à la dernière scène',
+  quips: {
+    sf_swayze: 'a sorti tout le monde du coin, et le classement avec',
+    sf_gosling: 'a joué juste à chaque scène, piano ou pas',
+    sf_stone: 'a fait des claquettes jusqu’en haut du classement',
+    sf_murray: 'a gagné l’air de rien, comme au karaoké',
+    sf_phoenix: 'a descendu les marches du classement en dansant',
+    sf_isaac: 'a dansé impeccablement jusqu’à la victoire',
+    sf_hemsworth: 'a écrasé la concurrence d’un coup de marteau',
+    sf_clooney: 'a réussi le casse de la soirée sans un bruit',
+    sf_elgort: 'a enchaîné les bonnes réponses sans enlever ses écouteurs',
+    sf_dicaprio: 'a enfin décroché la statuette',
+    sf_robbie: 'a transformé la soirée en grande fête dansante',
+    sf_reynolds: 'a gagné en brisant le quatrième mur',
+    sf_smith: 'a effacé la mémoire de ses adversaires, d’un éclair',
+    sf_tatum: 'a fait se lever toute la salle',
+    sf_walken: 'a gagné avec un pas de danse que personne n’a vu venir',
+  },
+  tieLine: 'termine à égalité parfaite : il faudra départager au montage.',
+  awards: {
+    speed: 'Premier sur le plateau',
+    sniper: 'Cinéphile incollable',
+    finisher: 'Scène finale culte',
+    brave: ['Coupé au montage', 'scènes tournées avant le clap de fin.'],
+  },
+  hardestLabel: 'La scène qui a fait le plus de victimes',
+}
+
+function buildStageAnalysis(
+  voice: StageVoice,
+  quizName: string,
+  players: PlayerComputedStats[],
+  hardestQ: { body: string; pct: number } | null,
+  totalQuestions: number
+): GameAnalysisPayload {
+  if (players.length === 0) {
+    return {
+      headline: voice.emptyHeadline,
+      chronicle: voice.emptyChronicle,
+      awards: [],
+      hardestQuestionText: null,
+      hardestQuestionSuccessPct: null,
+      source: 'deterministic',
+      themeId: voice.themeId,
+    }
+  }
+
+  const winner = players[0]
+  const second = players[1] ?? null
+  const third = players[2] ?? null
+  const labelOf = (p: PlayerComputedStats) =>
+    p.characterName ? `${p.displayName} (alias ${p.characterName})` : p.displayName
+
+  const headline =
+    second && winner.totalScore - second.totalScore <= 400
+      ? voice.closeHeadline(winner.displayName, quizName)
+      : voice.bigHeadline(winner.displayName, quizName)
+
+  const quip = (winner.avatarId && voice.quips[winner.avatarId]) || voice.defaultQuip
+  const parts: string[] = [
+    `${voice.winnerTitle} : ${labelOf(winner)}, qui ${quip}, avec ${winner.totalScore} points et ${winner.correctCount}/${totalQuestions} bonnes réponses.`,
+  ]
+  if (second) {
+    const gap = winner.totalScore - second.totalScore
+    parts.push(
+      gap === 0
+        ? `${labelOf(second)} ${voice.tieLine}`
+        : `${labelOf(second)} termine à ${gap} points${third ? `, devant ${third.displayName} (${third.totalScore} points)` : ''}.`
+    )
+  }
+  if (hardestQ) {
+    parts.push(`${voice.hardestLabel} : « ${hardestQ.body} », avec ${hardestQ.pct}% de bonnes réponses.`)
+  }
+
+  const awards: GameAward[] = []
+  const giveAward = (id: string, emoji: string, title: string, p: PlayerComputedStats, description: string) =>
+    awards.push({
+      id,
+      emoji,
+      title,
+      winnerName: p.displayName,
+      winnerCharacter: p.characterName,
+      winnerAvatarUrl: p.avatarUrl,
+      description,
+    })
+
+  const scorers = players.filter((p) => p.correctCount > 0)
+  const fastest = [...scorers].sort(
+    (a, b) => b.bestSingleScore - a.bestSingleScore || b.avgSpeedScore - a.avgSpeedScore
+  )[0]
+  if (fastest) {
+    giveAward('speed', '⚡', voice.awards.speed, fastest, `Le plus rapide : une pointe à ${fastest.bestSingleScore} pts.`)
+  }
+  const sniper = [...scorers].sort(
+    (a, b) => b.maxStreak - a.maxStreak || b.accuracyPct - a.accuracyPct
+  )[0]
+  if (sniper && (sniper.maxStreak >= 2 || players.length === 1)) {
+    giveAward('sniper', '🎯', voice.awards.sniper, sniper, `${sniper.maxStreak} bonnes réponses d’affilée (${sniper.accuracyPct}% de réussite).`)
+  }
+  const finisher = players
+    .filter((p) => p.lateGameScore > 0)
+    .sort((a, b) => b.lateGameScore - a.lateGameScore)[0]
+  if (finisher && finisher.lateGameScore >= 600) {
+    giveAward('finisher', '🔥', voice.awards.finisher, finisher, `${finisher.lateGameScore} pts sur les 3 dernières manches.`)
+  }
+  if (players.length >= 3) {
+    const brave = players[players.length - 1]
+    giveAward('brave', '🚪', voice.awards.brave[0], brave, `${brave.answeredCount} ${voice.awards.brave[1]}`)
+  }
+
+  return {
+    headline,
+    chronicle: parts.join(' '),
+    awards: awards.slice(0, 4),
+    hardestQuestionText: hardestQ?.body ?? null,
+    hardestQuestionSuccessPct: hardestQ?.pct ?? null,
+    source: 'deterministic',
+    themeId: voice.themeId,
+  }
+}
+
 interface ChronicleContext {
   quizName: string
   players: PlayerComputedStats[]
@@ -690,6 +871,41 @@ Rédige en français un JSON strict avec 2 clés :
 N'invente aucun score : utilise uniquement les chiffres fournis.
 
 Réponds UNIQUEMENT avec l'objet JSON valide, sans balises markdown.`
+}
+
+function buildStagePrompt(
+  persona: string,
+  { quizName, players, awards, hardestQ, totalQuestions }: ChronicleContext
+): string {
+  const summaryLines = players.map(
+    (p) =>
+      `- #${p.rank} ${p.displayName} (incarne ${p.characterName || 'personne'}) : ${p.totalScore} pts, ${p.correctCount}/${totalQuestions} bonnes réponses`
+  )
+  const awardsLines = awards.map((a) => `- ${a.emoji} ${a.title} : ${a.winnerName} (${a.description})`)
+
+  return `${persona} (pack "${quizName}", ${totalQuestions} manches). Les joueurs incarnent des artistes ou des acteurs réels.
+On taquine les joueurs, pas les personnes réelles : aucune accusation ni affirmation sur elles, aucune mention de maladie, d'addiction ou de décès. Ne cite aucune chanson, aucun artiste, aucun film, aucun lieu ni aucune date : tu ne connais pas les réponses du quiz.
+
+Classement :
+${summaryLines.join('\n')}
+
+Trophées :
+${awardsLines.join('\n')}
+${hardestQ ? `Manche la plus difficile : "${hardestQ.body}" (${hardestQ.pct}% de réussite).` : ''}
+
+Rédige en français un JSON strict avec 2 clés :
+- "headline": Un gros titre drôle, avec un emoji (max 100 caractères).
+- "chronicle": Une chronique de 4 à 5 phrases qui annonce le vainqueur et taquine 2 autres joueurs via le rôle qu'ils incarnent.
+N'invente aucun score : utilise uniquement les chiffres fournis.
+
+Réponds UNIQUEMENT avec l'objet JSON valide, sans balises markdown.`
+}
+
+const STAGE_PERSONAS: Record<string, string> = {
+  lives:
+    "Tu es un critique rock drôle et bienveillant qui écrit le compte rendu d'une soirée Quiz « Lives » entre amis, où l'on a écouté des concerts",
+  scenes_films:
+    "Tu es un critique de cinéma drôle et bienveillant qui écrit la critique d'une soirée Quiz « Scènes musicales de films » entre amis",
 }
 
 function buildLoveActuallyPrompt({
@@ -951,13 +1167,16 @@ export async function POST(request: Request) {
     }
 
     const isRetro = themeId === 'retro_2026'
-    const baseAnalysis = (
-      isHarryPotter
-        ? buildHarryPotterAnalysis
-        : isRetro
-        ? buildRetroAnalysis
-        : buildDeterministicAnalysis
-    )(quizName, playerStats, hardestQ, totalQuestions)
+    // Univers Lives et Scènes musicales de films (D88)
+    const stageVoice =
+      themeId === 'lives' ? LIVES_VOICE : themeId === 'scenes_films' ? SCENES_FILMS_VOICE : null
+    const baseAnalysis = stageVoice
+      ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions)
+      : (isHarryPotter
+          ? buildHarryPotterAnalysis
+          : isRetro
+          ? buildRetroAnalysis
+          : buildDeterministicAnalysis)(quizName, playerStats, hardestQ, totalQuestions)
 
     const promptContext: ChronicleContext = {
       quizName,
@@ -969,7 +1188,9 @@ export async function POST(request: Request) {
     }
     // Le discours de Dumbledore est plus long (et les modèles "thinking" consomment des tokens)
     const geminiOut = await tryGenerateGeminiChronicle(
-      isHarryPotter
+      stageVoice
+        ? buildStagePrompt(STAGE_PERSONAS[stageVoice.themeId], promptContext)
+        : isHarryPotter
         ? buildHarryPotterPrompt(promptContext)
         : isRetro
         ? buildRetroPrompt(promptContext)

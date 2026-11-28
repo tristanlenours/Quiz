@@ -6,11 +6,14 @@ import {
   buildGrooveChronicle,
   computeGrooveTrophies,
   COUNTDOWN_DURATION_SEC,
+  createHipSwayDetector,
   DoorState,
   FINISH_DISTANCE,
   GROOVE_SEQUENCE_MARKER,
+  GrooveControlMode,
   GroovePhase,
   isLadyPresent,
+  MotionVec3,
   RacerState,
   rankRacers,
   StepSide,
@@ -19,6 +22,34 @@ import { StaffLady } from '@/components/DowningStreetScene'
 import { ChristmasTree, Garland, Snowfall } from '@/components/GrooveDecor'
 import { getClientSessionId, Participant, supabase } from '@/types/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
+
+type SensorStatus = 'idle' | 'checking' | 'ready' | 'denied' | 'unsupported'
+
+type WakeLockSentinelLike = {
+  release: () => Promise<void>
+}
+
+type DeviceMotionEventWithPermission = typeof DeviceMotionEvent & {
+  requestPermission?: () => Promise<'granted' | 'denied'>
+}
+
+function hasNumericVec3(v?: MotionVec3 | null): boolean {
+  if (!v) return false
+  return (
+    (typeof v.x === 'number' && Number.isFinite(v.x)) ||
+    (typeof v.y === 'number' && Number.isFinite(v.y)) ||
+    (typeof v.z === 'number' && Number.isFinite(v.z))
+  )
+}
+
+function vibrateSafe(pattern: number | number[]) {
+  if (typeof navigator === 'undefined' || !navigator.vibrate) return
+  try {
+    navigator.vibrate(pattern)
+  } catch {
+    // Ignorer sur iOS / navigateurs sans vibration
+  }
+}
 
 export default function PlayerGroovePage({
   params: { id: gameId },
@@ -29,6 +60,7 @@ export default function PlayerGroovePage({
   const participantRef = useRef<Participant | null>(null)
   participantRef.current = participant
 
+  const [controlMode, setControlMode] = useState<GrooveControlMode>('thumbs')
   const [phase, setPhase] = useState<GroovePhase>('lobby')
   const [countdownSec, setCountdownSec] = useState<number>(
     COUNTDOWN_DURATION_SEC,
@@ -42,14 +74,272 @@ export default function PlayerGroovePage({
   const [recentFlagText, setRecentFlagText] = useState<string | null>(null)
   const [lastLocalSide, setLastLocalSide] = useState<StepSide | null>(null)
 
+  // État du capteur de déhanché en poche (D89, mode homogène D90)
+  const [sensorStatus, setSensorStatus] = useState<SensorStatus>('idle')
+  const [swayIntensity, setSwayIntensity] = useState<number>(0)
+  const [swayDirection, setSwayDirection] = useState<number>(0)
+  const [lobbyTestSteps, setLobbyTestSteps] = useState<number>(0)
+  const [racePocketSteps, setRacePocketSteps] = useState<number>(0)
+
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const stepSeqRef = useRef<number>(0)
   // Écart entre l'horloge de la TV et celle du téléphone : le gel est daté par la TV
   const hostClockOffsetRef = useRef<number>(0)
 
+  const controlModeRef = useRef<GrooveControlMode>('thumbs')
+  const phaseRef = useRef<GroovePhase>('lobby')
+  const sensorStatusRef = useRef<SensorStatus>('idle')
+  const hasFinishedRef = useRef<boolean>(false)
+  const detectorRef = useRef(createHipSwayDetector())
+  const motionAttachedRef = useRef<boolean>(false)
+  const motionCheckTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastUiPaintMsRef = useRef<number>(0)
+  const wakeLockRef = useRef<WakeLockSentinelLike | null>(null)
+  const prevDoorStateRef = useRef<DoorState>('dancing')
+
+  controlModeRef.current = controlMode
+  phaseRef.current = phase
+  sensorStatusRef.current = sensorStatus
+
   useEffect(() => {
     preloadAvatarImages('love_actually')
   }, [])
+
+  const broadcastSensorStatus = useCallback(
+    (status: 'ready' | 'pending') => {
+      const me = participantRef.current
+      const ch = channelRef.current
+      if (!me || !ch) return
+      ch.send({
+        type: 'broadcast',
+        event: 'player_sensor_status',
+        payload: { participantId: me.id, status },
+      }).catch(() => {})
+    },
+    [],
+  )
+
+  const sendStep = useCallback(
+    (side: StepSide, source: GrooveControlMode = 'thumbs') => {
+      const me = participantRef.current
+      const ch = channelRef.current
+      if (!me || !ch) return
+      stepSeqRef.current += 1
+      setLastLocalSide(side)
+      vibrateSafe(source === 'pocket' ? 16 : 12)
+
+      ch.send({
+        type: 'broadcast',
+        event: 'player_step',
+        payload: {
+          participantId: me.id,
+          side,
+          source,
+          seq: stepSeqRef.current,
+        },
+      }).catch(() => {})
+    },
+    [],
+  )
+
+  // Garder l'écran allumé en poche (sans Wake Lock, le téléphone coupe les capteurs en veille)
+  const requestWakeLock = useCallback(async () => {
+    if (typeof navigator === 'undefined') return
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: 'screen') => Promise<WakeLockSentinelLike> }
+    }
+    if (!nav.wakeLock || wakeLockRef.current) return
+    try {
+      wakeLockRef.current = await nav.wakeLock.request('screen')
+    } catch {
+      // Non supporté ou batterie faible : la consigne rappelle de garder l'écran allumé
+    }
+  }, [])
+
+  const releaseWakeLock = useCallback(() => {
+    if (!wakeLockRef.current) return
+    const lock = wakeLockRef.current
+    wakeLockRef.current = null
+    lock.release().catch(() => {})
+  }, [])
+
+  // Gestionnaire `devicemotion` continu (jamais détaché entre lobby et course pour iOS)
+  const onDeviceMotion = useCallback(
+    (event: DeviceMotionEvent) => {
+      const acc = event.acceleration
+      const accG = event.accelerationIncludingGravity
+      if (!hasNumericVec3(acc) && !hasNumericVec3(accG)) return
+
+      if (sensorStatusRef.current !== 'ready') {
+        if (motionCheckTimerRef.current) {
+          clearTimeout(motionCheckTimerRef.current)
+          motionCheckTimerRef.current = null
+        }
+        sensorStatusRef.current = 'ready'
+        setSensorStatus('ready')
+        broadcastSensorStatus('ready')
+      }
+
+      if (controlModeRef.current !== 'pocket') {
+        return
+      }
+
+      const activePhase = phaseRef.current
+      if (activePhase !== 'lobby' && activePhase !== 'racing') return
+
+      const nowMs = Date.now()
+      const res = detectorRef.current.push({
+        acceleration: acc
+          ? { x: acc.x, y: acc.y, z: acc.z }
+          : null,
+        accelerationIncludingGravity: accG
+          ? { x: accG.x, y: accG.y, z: accG.z }
+          : null,
+        timestampMs: nowMs,
+      })
+
+      if (nowMs - lastUiPaintMsRef.current >= 65) {
+        lastUiPaintMsRef.current = nowMs
+        setSwayIntensity(res.intensity)
+        setSwayDirection(res.signedLevel)
+      }
+
+      if (res.step) {
+        if (activePhase === 'lobby') {
+          setLobbyTestSteps((n) => n + 1)
+          vibrateSafe(15)
+        } else if (activePhase === 'racing' && !hasFinishedRef.current) {
+          setRacePocketSteps((n) => n + 1)
+          sendStep(res.step, 'pocket')
+        }
+      }
+    },
+    [broadcastSensorStatus, sendStep],
+  )
+
+  const detachMotionListener = useCallback(() => {
+    if (motionCheckTimerRef.current) {
+      clearTimeout(motionCheckTimerRef.current)
+      motionCheckTimerRef.current = null
+    }
+    if (motionAttachedRef.current && typeof window !== 'undefined') {
+      window.removeEventListener('devicemotion', onDeviceMotion)
+      motionAttachedRef.current = false
+    }
+  }, [onDeviceMotion])
+
+  // Activation du capteur : appeler requestPermission() EN PREMIER dans le clic (exigence Safari iOS)
+  const activatePocketSensor = useCallback(async () => {
+    if (
+      typeof window === 'undefined' ||
+      typeof DeviceMotionEvent === 'undefined'
+    ) {
+      sensorStatusRef.current = 'unsupported'
+      setSensorStatus('unsupported')
+      return
+    }
+
+    const dme = DeviceMotionEvent as DeviceMotionEventWithPermission
+    if (typeof dme.requestPermission === 'function') {
+      try {
+        const perm = await dme.requestPermission()
+        if (perm !== 'granted') {
+          sensorStatusRef.current = 'denied'
+          setSensorStatus('denied')
+          return
+        }
+      } catch {
+        sensorStatusRef.current = 'denied'
+        setSensorStatus('denied')
+        return
+      }
+    }
+
+    requestWakeLock()
+    detectorRef.current.reset()
+
+    if (sensorStatusRef.current === 'ready' && motionAttachedRef.current) {
+      broadcastSensorStatus('ready')
+      return
+    }
+
+    sensorStatusRef.current = 'checking'
+    setSensorStatus('checking')
+
+    if (!motionAttachedRef.current) {
+      window.addEventListener('devicemotion', onDeviceMotion)
+      motionAttachedRef.current = true
+    }
+
+    if (motionCheckTimerRef.current) {
+      clearTimeout(motionCheckTimerRef.current)
+    }
+    motionCheckTimerRef.current = setTimeout(() => {
+      motionCheckTimerRef.current = null
+      if (sensorStatusRef.current !== 'ready') {
+        detachMotionListener()
+        sensorStatusRef.current = 'unsupported'
+        setSensorStatus('unsupported')
+      }
+    }, 1500)
+  }, [
+    broadcastSensorStatus,
+    detachMotionListener,
+    onDeviceMotion,
+    requestWakeLock,
+  ])
+
+  // Nettoyage du capteur et du Wake Lock au démontage
+  useEffect(() => {
+    return () => {
+      detachMotionListener()
+      releaseWakeLock()
+    }
+  }, [detachMotionListener, releaseWakeLock])
+
+  // Gestion du Wake Lock selon la phase et la visibilité en mode poche
+  useEffect(() => {
+    const needsWakeLock =
+      controlMode === 'pocket' &&
+      (phase === 'lobby' || phase === 'countdown' || phase === 'racing') &&
+      sensorStatus === 'ready'
+
+    if (needsWakeLock) {
+      requestWakeLock()
+      const onVisibility = () => {
+        if (document.visibilityState === 'visible') {
+          requestWakeLock()
+        }
+      }
+      document.addEventListener('visibilitychange', onVisibility)
+      return () => {
+        document.removeEventListener('visibilitychange', onVisibility)
+      }
+    }
+    if (phase === 'result') {
+      releaseWakeLock()
+    }
+  }, [controlMode, phase, releaseWakeLock, requestWakeLock, sensorStatus])
+
+  // Ré-annoncer l'état du capteur à la TV quand le mode passe en poche ou que le joueur s'inscrit
+  useEffect(() => {
+    if (!participant || controlMode !== 'pocket') return
+    broadcastSensorStatus(sensorStatus === 'ready' ? 'ready' : 'pending')
+  }, [broadcastSensorStatus, controlMode, participant, sensorStatus])
+
+  // Repère tactile discret (Android) quand la secrétaire approche en mode poche
+  useEffect(() => {
+    const prev = prevDoorStateRef.current
+    prevDoorStateRef.current = doorState
+    if (phase !== 'racing' || controlMode !== 'pocket' || prev === doorState) {
+      return
+    }
+    if (doorState === 'warning') {
+      vibrateSafe([70, 50, 70])
+    } else if (doorState === 'watching') {
+      vibrateSafe(140)
+    }
+  }, [controlMode, doorState, phase])
 
   // Récupérer le participant existant et l'état de la partie en base
   const syncFromDatabase = useCallback(async () => {
@@ -101,9 +391,21 @@ export default function PlayerGroovePage({
         if (typeof payload.hostNowMs === 'number') {
           hostClockOffsetRef.current = payload.hostNowMs - Date.now()
         }
+        if (
+          payload.controlMode === 'pocket' ||
+          payload.controlMode === 'thumbs'
+        ) {
+          setControlMode(payload.controlMode)
+          controlModeRef.current = payload.controlMode
+        }
         if (participantRef.current && payload.phase) {
-          if (payload.phase === 'countdown') setLastLocalSide(null)
-          setPhase(payload.phase as GroovePhase)
+          const nextPhase = payload.phase as GroovePhase
+          if (nextPhase === 'countdown') {
+            setLastLocalSide(null)
+            setRacePocketSteps(0)
+            detectorRef.current.reset()
+          }
+          setPhase(nextPhase)
         }
         if (typeof payload.countdownSec === 'number') {
           setCountdownSec(payload.countdownSec)
@@ -145,51 +447,133 @@ export default function PlayerGroovePage({
     }
   }, [gameId, syncFromDatabase])
 
-  const sendStep = useCallback((side: StepSide) => {
-    const me = participantRef.current
-    const ch = channelRef.current
-    if (!me || !ch) return
-    stepSeqRef.current += 1
-    setLastLocalSide(side)
+  const isPocketMode = controlMode === 'pocket'
 
-    if (typeof navigator !== 'undefined' && navigator.vibrate) {
-      try {
-        navigator.vibrate(12)
-      } catch {
-        // Ignorer sur iOS / navigateurs sans vibration
-      }
-    }
+  // Bloc de préparation / test du capteur de déhanché (mode homogène : 100 % poche, D90)
+  const renderPocketSetupCard = (compact = false) => (
+    <div
+      data-testid="pocket-lobby-panel"
+      className={`rounded-3xl border-2 text-white shadow-2xl space-y-3 ${
+        compact ? 'p-4' : 'p-4 md:p-5'
+      } ${
+        sensorStatus === 'ready'
+          ? 'bg-emerald-950/95 border-emerald-400/70'
+          : 'bg-gradient-to-br from-amber-950/95 via-slate-900 to-rose-950/95 border-amber-400/70'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <div className="text-[11px] font-black uppercase tracking-widest text-amber-300">
+            👖 Variante Téléphone en poche
+          </div>
+          <h2 className="text-base md:text-lg font-black leading-snug mt-0.5">
+            {sensorStatus === 'ready'
+              ? 'Capteur prêt ! Glisse ton téléphone en poche'
+              : 'Active le capteur pour danser avec les hanches'}
+          </h2>
+        </div>
+        <span className="text-2xl shrink-0">
+          {sensorStatus === 'ready' ? '✅' : '🕺'}
+        </span>
+      </div>
 
-    ch.send({
-      type: 'broadcast',
-      event: 'player_step',
-      payload: {
-        participantId: me.id,
-        side,
-        seq: stepSeqRef.current,
-      },
-    }).catch(() => {})
-  }, [])
+      {sensorStatus === 'ready' ? (
+        <div className="space-y-2.5">
+          <p className="text-xs text-emerald-100 leading-relaxed">
+            Fais un petit déhanché de test ci-dessous, puis glisse ton téléphone{' '}
+            <strong>écran allumé</strong> dans ta poche (ou tiens-le contre ta
+            hanche) et regarde la TV !
+          </p>
+
+          {/* Jauge de test du déhanché en direct */}
+          <div
+            data-testid="pocket-sensor-ready"
+            className="bg-slate-950/80 border border-emerald-400/30 rounded-2xl p-3 space-y-2"
+          >
+            <div className="flex items-center justify-between text-xs font-bold">
+              <span className="text-emerald-300">
+                ⬅️ Déhanche-toi pour tester ➡️
+              </span>
+              <span
+                data-testid="pocket-test-steps"
+                className="font-mono text-amber-300"
+              >
+                {lobbyTestSteps} pas test
+              </span>
+            </div>
+            <div className="relative h-3 bg-slate-900 rounded-full overflow-hidden border border-white/10">
+              <div
+                className="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-75"
+                style={{ width: `${Math.round(swayIntensity * 100)}%` }}
+              />
+            </div>
+            <div className="text-[11px] text-amber-200 font-bold text-center">
+              ⚠️ Ne verrouille pas ton écran avant de le mettre en poche !
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          <p className="text-xs text-slate-200 leading-relaxed">
+            Autorise le capteur de mouvement, puis glisse le téléphone{' '}
+            <strong>écran allumé</strong> dans ta poche (ou contre ta hanche).
+          </p>
+
+          <button
+            type="button"
+            data-testid="enable-pocket-sensor-btn"
+            disabled={sensorStatus === 'checking'}
+            onClick={activatePocketSensor}
+            className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-emerald-500 hover:brightness-110 disabled:opacity-60 text-white font-black text-sm shadow-xl transition"
+          >
+            {sensorStatus === 'checking'
+              ? '⏳ Vérification du capteur...'
+              : '🕺 Activer le capteur de déhanché'}
+          </button>
+
+          {(sensorStatus === 'denied' || sensorStatus === 'unsupported') && (
+            <div
+              data-testid="pocket-sensor-error"
+              className="bg-slate-950/80 border border-amber-400/40 rounded-2xl p-3 space-y-1.5"
+            >
+              <p className="text-xs text-amber-200 font-bold">
+                {sensorStatus === 'denied'
+                  ? 'Permission capteur refusée. Recharge la page sur Safari (HTTPS) pour réautoriser, ou passez toute la table en mode Aux pouces sur la TV.'
+                  : 'Aucun accéléromètre détecté sur cet appareil. Passez toute la table en mode Aux pouces sur la TV pour jouer ensemble.'}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
 
   // Tant que le joueur n'est pas inscrit ou que la partie est au salon, afficher le Salon Love Actually
   if (!participant || phase === 'lobby') {
     return (
-      <Lobby
-        gameId={gameId}
-        themeId="love_actually"
-        onRegisterCompleted={(registered) => {
-          setParticipant(registered)
-          participantRef.current = registered
-          channelRef.current
-            ?.send({
-              type: 'broadcast',
-              event: 'request_sync',
-              payload: {},
-            })
-            .catch(() => {})
-          syncFromDatabase()
-        }}
-      />
+      <div className="min-h-screen bg-slate-950">
+        {participant && isPocketMode && (
+          <div className="max-w-2xl mx-auto px-4 pt-4">
+            {renderPocketSetupCard()}
+          </div>
+        )}
+        <Lobby
+          gameId={gameId}
+          themeId="love_actually"
+          onRegisterCompleted={(registered) => {
+            setParticipant(registered)
+            participantRef.current = registered
+            channelRef.current
+              ?.send({
+                type: 'broadcast',
+                event: 'request_sync',
+                payload: {},
+              })
+              .catch(() => {})
+            syncFromDatabase()
+          }}
+        />
+      </div>
     )
   }
 
@@ -201,6 +585,7 @@ export default function PlayerGroovePage({
     ? Date.now() + hostClockOffsetRef.current < myRacer.stunnedUntilMs
     : false
   const hasFinished = myRacer?.finishedAtMs != null
+  hasFinishedRef.current = hasFinished
   const nextRecommendedSide: StepSide | null =
     (myRacer?.lastSide ?? lastLocalSide) === 'L'
       ? 'R'
@@ -212,7 +597,7 @@ export default function PlayerGroovePage({
   // ÉCRAN DE FIN DE COURSE SUR LA MANETTE (RESULT)
   // ===========================================================================
   if (phase === 'result') {
-    const trophies = computeGrooveTrophies(racers)
+    const trophies = computeGrooveTrophies(racers, controlMode)
     const chronicle = buildGrooveChronicle(racers)
     return (
       <div className="relative min-h-[100dvh] overflow-hidden bg-gradient-to-b from-emerald-950 via-slate-950 to-red-950 text-white flex flex-col select-none">
@@ -263,6 +648,11 @@ export default function PlayerGroovePage({
               </div>
             )}
           </div>
+
+          {/* Si l'Hôte bascule en mode poche depuis le podium, permettre d'activer le capteur */}
+          {isPocketMode &&
+            sensorStatus !== 'ready' &&
+            renderPocketSetupCard(true)}
 
           <div className="bg-slate-900/90 border border-white/15 rounded-2xl p-4 text-xs text-slate-200 leading-relaxed">
             <div className="font-black text-rose-300 uppercase mb-1">
@@ -426,13 +816,17 @@ export default function PlayerGroovePage({
           {phase === 'countdown' ? (
             <>
               <div className="text-[11px] font-black uppercase tracking-widest text-amber-300">
-                Départ imminent
+                {isPocketMode
+                  ? '👖 Glisse en poche (écran allumé) !'
+                  : 'Départ imminent'}
               </div>
               <div className="text-5xl font-black leading-none my-1">
                 {countdownSec}
               </div>
               <div className="text-xs text-slate-300">
-                Alterne GAUCHE et DROITE dès le GO !
+                {isPocketMode
+                  ? 'Déhanche-toi de droite à gauche dès le GO !'
+                  : 'Alterne GAUCHE et DROITE dès le GO !'}
               </div>
             </>
           ) : hasFinished ? (
@@ -487,14 +881,23 @@ export default function PlayerGroovePage({
                 🪩 DANSE À FOND !
               </div>
               <div className="text-xs text-slate-200 mt-1">
-                Alterne <strong>GAUCHE</strong> et <strong>DROITE</strong>{' '}
-                jusqu’au sapin !
+                {isPocketMode ? (
+                  <>
+                    Déhanche-toi <strong>GAUCHE ⇄ DROITE</strong> jusqu’au sapin
+                    !
+                  </>
+                ) : (
+                  <>
+                    Alterne <strong>GAUCHE</strong> et <strong>DROITE</strong>{' '}
+                    jusqu’au sapin !
+                  </>
+                )}
               </div>
             </>
           )}
         </div>
 
-        {/* Emplacement fixe du message de flag : les touches ne bougent pas */}
+        {/* Emplacement fixe du message de flag : la zone centrale ne saute pas */}
         <div className="shrink-0 h-6">
           {recentFlagText && (
             <div className="text-center text-[11px] font-bold text-rose-200 bg-rose-950/80 border border-rose-400/40 rounded-xl py-1 px-3 truncate">
@@ -503,35 +906,102 @@ export default function PlayerGroovePage({
           )}
         </div>
 
-        {/* Deux énormes boutons GAUCHE / DROITE, au milieu de l'écran sous les pouces */}
-        <div className="shrink-0 grid grid-cols-2 gap-3 h-[34dvh] min-h-[160px] max-h-[300px]">
-          {(['L', 'R'] as const).map((side) => (
-            <button
-              key={side}
-              type="button"
-              data-testid={
-                side === 'L' ? 'groove-btn-left' : 'groove-btn-right'
-              }
-              disabled={buttonsDisabled}
-              onPointerDown={(e) => {
-                e.preventDefault()
-                sendStep(side)
-              }}
+        {/* Zone de contrôle centrale : Bouclier Poche (capteur) OU Touches G/D */}
+        {isPocketMode ? (
+          sensorStatus === 'ready' ? (
+            <div
+              data-testid="pocket-motion-pad"
+              onPointerDown={(e) => e.preventDefault()}
               onContextMenu={(e) => e.preventDefault()}
-              className={`rounded-3xl border-4 font-black flex flex-col items-center justify-center gap-1.5 shadow-2xl active:scale-95 transition select-none touch-manipulation disabled:opacity-60 ${stepButtonClass(side)}`}
+              className={`shrink-0 h-[34dvh] min-h-[170px] max-h-[300px] rounded-3xl border-4 p-4 flex flex-col items-center justify-between text-center shadow-2xl select-none touch-none ${
+                ladyPresent
+                  ? 'bg-red-950/90 border-red-400/80'
+                  : 'bg-slate-900/90 border-amber-400/70'
+              }`}
             >
-              <span className="text-5xl">{side === 'L' ? '🕺' : '💃'}</span>
-              <span className="text-xl tracking-wider">
-                {side === 'L' ? 'GAUCHE' : 'DROITE'}
-              </span>
-              {doorState === 'dancing' && nextRecommendedSide === side && (
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/20 text-white">
-                  ⚡ À TOI !
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[11px] font-black uppercase tracking-wider text-amber-200">
+                🔒 Mode Poche actif • Écran anti-faux-clic
+              </div>
+
+              <div className="flex items-center justify-center gap-4">
+                <span
+                  className={`text-2xl transition-opacity ${
+                    swayDirection < -0.25 ? 'opacity-100' : 'opacity-25'
+                  }`}
+                >
+                  ⬅️
                 </span>
-              )}
-            </button>
-          ))}
-        </div>
+                <span
+                  className="text-6xl transition-transform duration-75"
+                  style={{
+                    transform: ladyPresent
+                      ? 'none'
+                      : `translateX(${Math.round(swayDirection * 22)}px) rotate(${Math.round(swayDirection * 20)}deg)`,
+                  }}
+                >
+                  {ladyPresent ? '🧐' : lastLocalSide === 'R' ? '💃' : '🕺'}
+                </span>
+                <span
+                  className={`text-2xl transition-opacity ${
+                    swayDirection > 0.25 ? 'opacity-100' : 'opacity-25'
+                  }`}
+                >
+                  ➡️
+                </span>
+              </div>
+
+              <div className="w-full space-y-1.5">
+                <div className="h-3 bg-slate-950 rounded-full overflow-hidden border border-white/15">
+                  <div
+                    className={`h-full transition-all duration-75 ${
+                      ladyPresent
+                        ? 'bg-red-500'
+                        : 'bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500'
+                    }`}
+                    style={{ width: `${Math.round(swayIntensity * 100)}%` }}
+                  />
+                </div>
+                <div className="text-xs font-bold text-slate-200">
+                  {ladyPresent
+                    ? 'NE BOUGE PLUS — REGARDE LA TV !'
+                    : `👖 Téléphone en poche (écran allumé) • ${racePocketSteps} déhanchés`}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="shrink-0">{renderPocketSetupCard(true)}</div>
+          )
+        ) : (
+          /* Deux énormes boutons GAUCHE / DROITE, au milieu de l'écran sous les pouces */
+          <div className="shrink-0 grid grid-cols-2 gap-3 h-[34dvh] min-h-[160px] max-h-[300px]">
+            {(['L', 'R'] as const).map((side) => (
+              <button
+                key={side}
+                type="button"
+                data-testid={
+                  side === 'L' ? 'groove-btn-left' : 'groove-btn-right'
+                }
+                disabled={buttonsDisabled}
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  sendStep(side, 'thumbs')
+                }}
+                onContextMenu={(e) => e.preventDefault()}
+                className={`rounded-3xl border-4 font-black flex flex-col items-center justify-center gap-1.5 shadow-2xl active:scale-95 transition select-none touch-manipulation disabled:opacity-60 ${stepButtonClass(side)}`}
+              >
+                <span className="text-5xl">{side === 'L' ? '🕺' : '💃'}</span>
+                <span className="text-xl tracking-wider">
+                  {side === 'L' ? 'GAUCHE' : 'DROITE'}
+                </span>
+                {doorState === 'dancing' && nextRecommendedSide === side && (
+                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/20 text-white">
+                    ⚡ À TOI !
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Décor : le sapin du 10 Downing Street, ligne d'arrivée de la course */}
         <div className="flex-1 min-h-0 flex items-end justify-center gap-3 overflow-hidden">

@@ -1,0 +1,287 @@
+{
+  "name": "Lives 🎤",
+  "description": "Des lives à découvrir : 10 s d'écoute avant les réponses, 1 min 10 par manche, jusqu'au bout",
+  "mode": "quiz",
+  "avatar_theme": "lives",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "quiz",
+      "body": "🎭 Ils jouent masqués : comment s'appellent les deux musiciens sur scène ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 2,
+      "audio_duration_sec": 60,
+      "video_url": "https://www.youtube.com/watch?v=-D_uT0kXlRw",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Tyler Joseph et Josh Dun",
+          "is_correct": true
+        },
+        {
+          "body": "Jack White et Meg White",
+          "is_correct": false
+        },
+        {
+          "body": "Mike Kerr et Ben Thatcher",
+          "is_correct": false
+        },
+        {
+          "body": "Dan Auerbach et Patrick Carney",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "quiz",
+      "body": "🏛️ Où a lieu ce live ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 2,
+      "audio_duration_sec": 60,
+      "video_url": "https://www.youtube.com/watch?v=3DcoC8p9az8",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Royal Albert Hall, Londres",
+          "is_correct": true
+        },
+        {
+          "body": "Carnegie Hall, New York",
+          "is_correct": false
+        },
+        {
+          "body": "Opéra Garnier, Paris",
+          "is_correct": false
+        },
+        {
+          "body": "La Scala, Milan",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "🎤 Qui chante avec The Weeknd ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 2,
+      "audio_duration_sec": 60,
+      "video_url": "https://www.youtube.com/watch?v=s37x2VSZrLw",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Ariana Grande",
+          "is_correct": true
+        },
+        {
+          "body": "Doja Cat",
+          "is_correct": false
+        },
+        {
+          "body": "Lana Del Rey",
+          "is_correct": false
+        },
+        {
+          "body": "Selena Gomez",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🎶 Quel est le titre de la chanson ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 2,
+      "audio_duration_sec": 60,
+      "video_url": "https://www.youtube.com/watch?v=7fyufPkXLbs",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Berghain",
+          "is_correct": true
+        },
+        {
+          "body": "La Perla",
+          "is_correct": false
+        },
+        {
+          "body": "Reliquia",
+          "is_correct": false
+        },
+        {
+          "body": "Porcelana",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "quiz",
+      "body": "🎙️ Comment s'appelle la chanteuse ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 2,
+      "audio_duration_sec": 60,
+      "video_url": "https://www.youtube.com/watch?v=wDjeBNv6ip0",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "LP",
+          "is_correct": true
+        },
+        {
+          "body": "Tash Sultana",
+          "is_correct": false
+        },
+        {
+          "body": "Brandi Carlile",
+          "is_correct": false
+        },
+        {
+          "body": "Melissa Etheridge",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "🎸 Quel est le titre de la chanson ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 2,
+      "audio_duration_sec": 60,
+      "video_url": "https://www.youtube.com/watch?v=1tWFk8ojF4M",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Do I Wanna Know?",
+          "is_correct": true
+        },
+        {
+          "body": "I Wanna Be Yours",
+          "is_correct": false
+        },
+        {
+          "body": "R U Mine?",
+          "is_correct": false
+        },
+        {
+          "body": "Why'd You Only Call Me When You're High?",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "quiz",
+      "body": "🎶 Quel est le titre de la chanson ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 2,
+      "audio_duration_sec": 60,
+      "video_url": "https://www.youtube.com/watch?v=dh8WCsvodg8",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Habits (Stay High)",
+          "is_correct": true
+        },
+        {
+          "body": "Talking Body",
+          "is_correct": false
+        },
+        {
+          "body": "Cool Girl",
+          "is_correct": false
+        },
+        {
+          "body": "Glad He's Gone",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "📅 Daft Punk sous la pyramide : à quelle date a eu lieu ce concert mythique ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 2,
+      "audio_duration_sec": 60,
+      "video_url": "https://www.youtube.com/watch?v=x84m3YyO2oU",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "14 juin 2007",
+          "is_correct": true
+        },
+        {
+          "body": "29 avril 2006",
+          "is_correct": false
+        },
+        {
+          "body": "21 juin 2007",
+          "is_correct": false
+        },
+        {
+          "body": "31 décembre 2006",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "📺 Quel est le nom de l'émission ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 2,
+      "audio_duration_sec": 60,
+      "video_url": "https://www.youtube.com/watch?v=lr4qtwL9BAg",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "L'École des fans",
+          "is_correct": true
+        },
+        {
+          "body": "Champs-Élysées",
+          "is_correct": false
+        },
+        {
+          "body": "Sacrée Soirée",
+          "is_correct": false
+        },
+        {
+          "body": "La Classe",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

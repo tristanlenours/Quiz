@@ -114,7 +114,7 @@ test('Downing Street Groove E2E : 1 TV + 2 manettes mobiles (salon, redirection 
     await expect(leftBtn1).toBeEnabled({ timeout: 10_000 })
 
     // 6. Joueur 1 alterne GAUCHE / DROITE quand la porte est en mode `dancing`
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 12; i++) {
       const doorState = await tvPage
         .getByTestId('groove-door-banner')
         .getAttribute('data-door-state')
@@ -125,11 +125,12 @@ test('Downing Street Groove E2E : 1 TV + 2 manettes mobiles (salon, redirection 
           await rightBtn1.click()
         }
       }
-      await p1Page.waitForTimeout(40)
+      await p1Page.waitForTimeout(160)
     }
 
-    // Joueur 2 fait quelques pas aussi
+    // Joueur 2 fait quelques pas aussi (espacés pour respecter le plafond anti-spam D90)
     await p2Page.getByTestId('groove-btn-left').click()
+    await p2Page.waitForTimeout(180)
     await p2Page.getByTestId('groove-btn-right').click()
 
     // 7. Terminer la course et vérifier le Podium & les Trophées sur TV et Manette
@@ -149,6 +150,147 @@ test('Downing Street Groove E2E : 1 TV + 2 manettes mobiles (salon, redirection 
       p1Page.getByText(/Course Terminée • 10 Downing Street/i)
     ).toBeVisible({ timeout: 10_000 })
     await expect(p1Page.getByText(/1re Place/i)).toBeVisible()
+
+    // 7 bis. Basculer sur la variante « Téléphone en poche » depuis le podium, revenir au salon et rejouer (D89)
+    await tvPage.getByTestId('podium-mode-pocket').click()
+    await tvPage.getByRole('button', { name: /Retour au salon/i }).click()
+    await expect(tvPage.getByTestId('groove-mode-pocket')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+
+    // Joueur 1 active le capteur en salon et simule un déhanché de test via `devicemotion`
+    await expect(p1Page.getByTestId('pocket-lobby-panel')).toBeVisible({
+      timeout: 10_000,
+    })
+    await p1Page.getByTestId('enable-pocket-sensor-btn').click()
+    await p1Page.evaluate(async () => {
+      const fire = (ax: number) => {
+        const ev = new Event('devicemotion') as DeviceMotionEvent & {
+          acceleration: { x: number; y: number; z: number }
+          accelerationIncludingGravity: { x: number; y: number; z: number }
+        }
+        Object.defineProperty(ev, 'acceleration', {
+          value: { x: ax, y: 0, z: 0 },
+        })
+        Object.defineProperty(ev, 'accelerationIncludingGravity', {
+          value: { x: ax, y: 9.81, z: 0 },
+        })
+        window.dispatchEvent(ev)
+      }
+      fire(6.5)
+      await new Promise((r) => setTimeout(r, 80))
+      fire(0)
+      await new Promise((r) => setTimeout(r, 80))
+      fire(0)
+      await new Promise((r) => setTimeout(r, 120))
+      fire(-6.5)
+    })
+    await expect(p1Page.getByTestId('pocket-sensor-ready')).toBeVisible({
+      timeout: 10_000,
+    })
+    await expect(p1Page.getByTestId('pocket-test-steps')).toContainText(
+      /[1-9]\d* pas test/
+    )
+    await expect(tvPage.getByText(/Capteur prêt/i)).toBeVisible({
+      timeout: 10_000,
+    })
+
+    // Joueur 2 sans événement capteur -> message d'erreur clair et AUCUN secours pouces (mode homogène D90)
+    await expect(p2Page.getByTestId('pocket-lobby-panel')).toBeVisible({
+      timeout: 10_000,
+    })
+    await p2Page.getByTestId('enable-pocket-sensor-btn').click()
+    await expect(p2Page.getByTestId('pocket-sensor-error')).toBeVisible({
+      timeout: 5_000,
+    })
+    await expect(p2Page.getByTestId('pocket-fallback-thumbs-btn')).toHaveCount(0)
+
+    // Joueur 2 réessaie et active son capteur de déhanché (tout le monde joue en poche)
+    await p2Page.getByTestId('enable-pocket-sensor-btn').click()
+    await p2Page.evaluate(async () => {
+      const fire = (ax: number) => {
+        const ev = new Event('devicemotion')
+        Object.defineProperty(ev, 'acceleration', {
+          value: { x: ax, y: 0, z: 0 },
+        })
+        Object.defineProperty(ev, 'accelerationIncludingGravity', {
+          value: { x: ax, y: 9.81, z: 0 },
+        })
+        window.dispatchEvent(ev)
+      }
+      fire(6.5)
+      await new Promise((r) => setTimeout(r, 80))
+      fire(0)
+    })
+    await expect(p2Page.getByTestId('pocket-sensor-ready')).toBeVisible({
+      timeout: 10_000,
+    })
+
+    // Lancer la course en poche (décompte 5 s), puis déhancher J1 et J2 en poche
+    await tvPage
+      .getByRole('button', { name: /Lancer la course \(2 joueurs\)/i })
+      .click()
+    await expect(p1Page.getByTestId('pocket-motion-pad')).toBeVisible({
+      timeout: 10_000,
+    })
+    await expect(p2Page.getByTestId('pocket-motion-pad')).toBeVisible({
+      timeout: 10_000,
+    })
+    // Attendre la fin du décompte de 5 s et l'entrée en `racing`
+    await expect(tvPage.getByTestId('groove-door-banner')).toBeVisible()
+    await expect(p1Page.getByText(/DANSE À FOND/i)).toBeVisible({
+      timeout: 12_000,
+    })
+
+    // J1 et J2 se déhanchent de droite à gauche (téléphone en poche) pendant `dancing`
+    const swayBoth = async (page: typeof p1Page, val: number) => {
+      await page.evaluate(async (xVal) => {
+        const fire = (x: number) => {
+          const ev = new Event('devicemotion')
+          Object.defineProperty(ev, 'acceleration', {
+            value: { x, y: 0, z: 0 },
+          })
+          Object.defineProperty(ev, 'accelerationIncludingGravity', {
+            value: { x, y: 9.81, z: 0 },
+          })
+          window.dispatchEvent(ev)
+        }
+        fire(xVal)
+        await new Promise((r) => setTimeout(r, 70))
+        fire(0)
+        await new Promise((r) => setTimeout(r, 70))
+        fire(0)
+      }, val)
+    }
+
+    for (let i = 0; i < 6; i++) {
+      const doorState = await tvPage
+        .getByTestId('groove-door-banner')
+        .getAttribute('data-door-state')
+      if (doorState === 'dancing') {
+        const ax = i % 2 === 0 ? 7.0 : -7.0
+        await swayBoth(p1Page, ax)
+        if (i < 3) await swayBoth(p2Page, ax)
+      }
+      await p1Page.waitForTimeout(160)
+    }
+
+    // Vérifier que les deux joueurs ont avancé sur la piste TV
+    await expect(async () => {
+      const lanes = await tvPage
+        .locator('[data-testid^="racer-lane-"]')
+        .evaluateAll((els) =>
+          els.map((el) => Number(el.getAttribute('data-distance') || '0'))
+        )
+      expect(lanes.filter((d) => d > 0).length).toBeGreaterThanOrEqual(2)
+    }).toPass({ timeout: 5_000 })
+
+    // Terminer la course en poche et vérifier le trophée « Hanches Supersoniques »
+    await tvPage.getByRole('button', { name: /🏁 Terminer/i }).click()
+    await expect(tvPage.getByText(/Hanches Supersoniques/i)).toBeVisible({
+      timeout: 10_000,
+    })
 
     // 8. On enchaîne sur un quiz live : le prénom est déjà rempli (cookie, D72)
     const { data: quizGame, error: qErr } = await db

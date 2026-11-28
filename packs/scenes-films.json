@@ -1,0 +1,318 @@
+{
+  "name": "Scènes musicales de films 🎬",
+  "description": "Des scènes de films en chanson : 10 s d'écoute avant les réponses, chaque scène jouée jusqu'au bout",
+  "mode": "quiz",
+  "avatar_theme": "scenes_films",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "quiz",
+      "body": "🎻 Qui a rendu célèbre cette chanson en français ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 65,
+      "audio_duration_sec": 110,
+      "video_url": "https://www.youtube.com/watch?v=zaO9_Zuhawc",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Dalida",
+          "is_correct": true
+        },
+        {
+          "body": "Édith Piaf",
+          "is_correct": false
+        },
+        {
+          "body": "Juliette Gréco",
+          "is_correct": false
+        },
+        {
+          "body": "Sheila",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "quiz",
+      "body": "🕺 Sur quelle chanson dansent-ils ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 85,
+      "audio_duration_sec": 110,
+      "video_url": "https://www.youtube.com/watch?v=WSLMN6g_Od4",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "You Never Can Tell",
+          "is_correct": true
+        },
+        {
+          "body": "C'est la vie",
+          "is_correct": false
+        },
+        {
+          "body": "Johnny B. Goode",
+          "is_correct": false
+        },
+        {
+          "body": "Let's Twist Again",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "🎞️ De quel film vient cette scène ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 5,
+      "audio_duration_sec": 110,
+      "video_url": "https://www.youtube.com/watch?v=8FsUo8-h9Ag",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Mommy",
+          "is_correct": true
+        },
+        {
+          "body": "Laurence Anyways",
+          "is_correct": false
+        },
+        {
+          "body": "J'ai tué ma mère",
+          "is_correct": false
+        },
+        {
+          "body": "C.R.A.Z.Y.",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🚗 Dans quelle voiture headbanguent-ils ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 10,
+      "audio_duration_sec": 95,
+      "video_url": "https://www.youtube.com/watch?v=thyJOnasHVE",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "AMC Pacer",
+          "is_correct": true
+        },
+        {
+          "body": "AMC Gremlin",
+          "is_correct": false
+        },
+        {
+          "body": "Ford Pinto",
+          "is_correct": false
+        },
+        {
+          "body": "Chevrolet Vega",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "quiz",
+      "body": "🎺 Quel est le titre de la chanson ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 8,
+      "audio_duration_sec": 90,
+      "video_url": "https://www.youtube.com/watch?v=7VhlSmPNsDA",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Twist and Shout",
+          "is_correct": true
+        },
+        {
+          "body": "La Bamba",
+          "is_correct": false
+        },
+        {
+          "body": "Shout",
+          "is_correct": false
+        },
+        {
+          "body": "Let's Twist Again",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "🎧 Quel groupe chante ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 26,
+      "audio_duration_sec": 70,
+      "video_url": "https://www.youtube.com/watch?v=cbAfhBNQ2qU",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Redbone",
+          "is_correct": true
+        },
+        {
+          "body": "Blue Swede",
+          "is_correct": false
+        },
+        {
+          "body": "The Jackson 5",
+          "is_correct": false
+        },
+        {
+          "body": "Sly & the Family Stone",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "quiz",
+      "body": "🕺 Quel groupe chante ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 4,
+      "audio_duration_sec": 84,
+      "video_url": "https://www.youtube.com/watch?v=TFnUblywldY",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Earth, Wind & Fire",
+          "is_correct": true
+        },
+        {
+          "body": "Kool & the Gang",
+          "is_correct": false
+        },
+        {
+          "body": "Chic",
+          "is_correct": false
+        },
+        {
+          "body": "Sister Sledge",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "🎤 Qui a chanté ce tube en premier ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 3,
+      "audio_duration_sec": 48,
+      "video_url": "https://www.youtube.com/watch?v=Y7YyC3Z1dbg",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "The Righteous Brothers",
+          "is_correct": true
+        },
+        {
+          "body": "The Everly Brothers",
+          "is_correct": false
+        },
+        {
+          "body": "The Platters",
+          "is_correct": false
+        },
+        {
+          "body": "The Four Seasons",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "🎳 Qui chante ce morceau ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 18,
+      "audio_duration_sec": 90,
+      "video_url": "https://www.youtube.com/watch?v=8CU0dlLfBtg",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Kenny Rogers & The First Edition",
+          "is_correct": true
+        },
+        {
+          "body": "Creedence Clearwater Revival",
+          "is_correct": false
+        },
+        {
+          "body": "The Byrds",
+          "is_correct": false
+        },
+        {
+          "body": "Glen Campbell",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "💃 Quel est le titre de la chanson ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 76,
+      "audio_duration_sec": 80,
+      "video_url": "https://www.youtube.com/watch?v=yFycQEWduEQ",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Cuban Pete",
+          "is_correct": true
+        },
+        {
+          "body": "Hey Pachuco",
+          "is_correct": false
+        },
+        {
+          "body": "Mambo No. 5",
+          "is_correct": false
+        },
+        {
+          "body": "Tequila",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

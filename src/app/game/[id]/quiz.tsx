@@ -1,5 +1,5 @@
 import { getParticipantIdentity } from '@/avatars'
-import { QUESTION_ANSWER_TIME, TIME_TIL_CHOICE_REVEAL } from '@/constants'
+import { QUESTION_ANSWER_TIME, getChoiceRevealMs } from '@/constants'
 import { computeAnswerScore } from '@/scoring'
 import {
   Choice,
@@ -17,12 +17,14 @@ export default function Quiz({
   participant,
   gameId,
   isAnswerRevealed,
+  themeId,
 }: {
   question: Question
   questionCount: number
   participant: Participant
   gameId: string
   isAnswerRevealed: boolean
+  themeId?: string | null
 }) {
   const playerId = participant.id
   const myIdentity = getParticipantIdentity(participant)
@@ -34,6 +36,8 @@ export default function Quiz({
   const [leaderboard, setLeaderboard] = useState<GameResult[]>([])
 
   const isBlindTest = question.question_type === 'blind_test'
+  // Même délai que l'Écran Hôte, qui reste maître via le broadcast `show_choices` (D27, D83)
+  const choiceRevealMs = getChoiceRevealMs(themeId)
   const answerDurationMs =
     (question.audio_duration_sec ? question.audio_duration_sec * 1000 : null) ||
     QUESTION_ANSWER_TIME
@@ -92,8 +96,8 @@ export default function Quiz({
       })
     }
 
-    // Le décompte est STRICTEMENT synchronisé avec TIME_TIL_CHOICE_REVEAL (Décision D27)
-    const timer = setTimeout(revealChoices, TIME_TIL_CHOICE_REVEAL)
+    // Le décompte est STRICTEMENT synchronisé avec celui de l'Écran Hôte (Décisions D27, D83)
+    const timer = setTimeout(revealChoices, choiceRevealMs)
 
     // Écoute du broadcast temps réel envoyé par l'Écran Hôte
     const syncChannel = supabase
@@ -112,7 +116,7 @@ export default function Quiz({
       clearTimeout(timer)
       supabase.removeChannel(syncChannel)
     }
-  }, [gameId, question.id, question.choices, playerId])
+  }, [gameId, question.id, question.choices, playerId, choiceRevealMs])
 
   const answer = async (choice: Choice) => {
     setChosenChoice(choice)
@@ -144,7 +148,10 @@ export default function Quiz({
   }
 
   return (
-    <div className="h-screen flex flex-col items-stretch bg-slate-900 relative overflow-hidden">
+    <div
+      className="h-[100dvh] flex flex-col items-stretch bg-slate-900 relative overflow-hidden"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
       {/* Bandeau Avatar & Rang permanent en haut de la manette (Décision D21) */}
       <div className="flex items-center justify-between px-3.5 py-2 bg-slate-950/90 border-b border-white/10 text-white flex-shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -229,14 +236,14 @@ export default function Quiz({
             <CountdownCircleTimer
               key={`mobile_preview_${question.id}`}
               isPlaying={!hasShownChoices}
-              duration={TIME_TIL_CHOICE_REVEAL / 1000}
+              duration={choiceRevealMs / 1000}
               size={130}
               strokeWidth={8}
               colors={['#f43f5e', '#6366f1', '#F7B801', '#ef4444']}
               trailColor={'transparent' as ColorFormat}
               colorsTime={[
-                Math.round((TIME_TIL_CHOICE_REVEAL / 1000) * 0.75),
-                Math.round((TIME_TIL_CHOICE_REVEAL / 1000) * 0.5),
+                Math.round((choiceRevealMs / 1000) * 0.75),
+                Math.round((choiceRevealMs / 1000) * 0.5),
                 2,
                 0,
               ]}
@@ -262,16 +269,18 @@ export default function Quiz({
       )}
 
       {hasShownChoices && !isAnswerRevealed && !chosenChoice && (
-        <div className="flex-grow min-h-0 flex flex-col items-stretch">
-          {/* Manette = question + réponses uniquement : ni image ni vidéo, quel que soit le téléphone (Décision D31) */}
-          <div className="flex-grow"></div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5">
+        <div className="flex-1 min-h-0 overflow-y-auto px-3.5 pt-3 pb-6 flex flex-col">
+          {/* Manette = question + réponses uniquement : ni image ni vidéo, quel que soit le téléphone (D31, D91) */}
+          <div
+            data-testid="quiz-choices-grid"
+            className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-[repeat(4,minmax(76px,1fr))] sm:grid-rows-[repeat(2,minmax(100px,1fr))] gap-3 w-full max-w-2xl mx-auto max-h-[620px]"
+          >
             {question.choices.map((choice, index) => (
               <button
                 key={choice.id}
                 onClick={() => answer(choice)}
                 disabled={chosenChoice !== null || isAnswerRevealed}
-                className={`px-4 py-5 w-full text-lg rounded-2xl text-white font-black flex justify-between items-center shadow-lg active:scale-95 transition
+                className={`px-5 py-4 w-full h-full text-xl sm:text-2xl rounded-2xl text-white font-black flex items-center justify-center text-center shadow-lg active:scale-95 transition select-none touch-manipulation
               ${
                 index === 0
                   ? 'bg-red-500'
@@ -282,7 +291,7 @@ export default function Quiz({
                   : 'bg-green-500'
               }`}
               >
-                <div className="text-left leading-snug">{choice.body}</div>
+                <span className="leading-snug">{choice.body}</span>
               </button>
             ))}
           </div>

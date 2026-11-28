@@ -139,10 +139,78 @@ const RETRO_2026_THEME: UniverseTheme = {
   deterministicChronicleLabel: '🗓️ Revue de presse de la soirée',
 }
 
+// Univers Lives (D88) : la musique du Salon et du podium ne reprend aucune réponse du quiz
+const LIVES_THEME: UniverseTheme = {
+  id: 'lives',
+  universe: 'Lives',
+  avatars: getThemeAvatars('lives'),
+  pageBg: 'from-fuchsia-950 via-slate-900 to-violet-950',
+  hostLobbyBadge: '📺 ÉCRAN HÔTE (TV) • LIVES',
+  hostLobbyIntro: 'choisissez la bête de scène que vous incarnez',
+  hostLobbyEmpty:
+    '🎤 La scène attend ses artistes... Scannez le QR code avec votre téléphone pour choisir votre légende du live !',
+  hostLobbyQuote: '« Un concert, ça ne se raconte pas : ça s’écoute jusqu’au bout. » 🎤',
+  playerRegisterBadge: '🎤 Thème Lives',
+  playerRegisterMissing: 'Choisis ta bête de scène !',
+  playerLobbyBadge: '🎤 Dans les coulisses',
+  lobbyPlaylist: [
+    {
+      title: 'Don’t Stop Me Now — Queen',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b7/17/ca/b717ca12-1d3e-888f-b284-815fd155218a/mzaf_14801893366171839988.plus.aac.p.m4a',
+    },
+    {
+      title: 'Dancing in the Dark — Bruce Springsteen',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cf/97/6e/cf976e1c-1769-1747-5b30-13b2bf122f4d/mzaf_2930450612609077309.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'We Are the Champions',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/36/e3/40/36e34046-d8f1-23ea-44b7-74201aa0529d/mzaf_15446485632619619672.plus.aac.p.m4a',
+  },
+  quizModeLabel: '🎤 Mode Quiz Lives',
+  debriefBadge: '🎤 Le compte rendu du concert & Trophées',
+  deterministicChronicleLabel: '🎤 La critique du lendemain',
+}
+
+// Univers Scènes musicales de films (D88) : aucune chanson du quiz dans le Salon ni au podium
+const SCENES_FILMS_THEME: UniverseTheme = {
+  id: 'scenes_films',
+  universe: 'Scènes musicales de films',
+  avatars: getThemeAvatars('scenes_films'),
+  pageBg: 'from-amber-950 via-slate-900 to-red-950',
+  hostLobbyBadge: '📺 ÉCRAN HÔTE (TV) • SCÈNES MUSICALES DE FILMS',
+  hostLobbyIntro: 'choisissez l’acteur qui va danser pour vous',
+  hostLobbyEmpty:
+    '🎬 Le plateau attend ses acteurs... Scannez le QR code avec votre téléphone pour choisir votre star du grand écran !',
+  hostLobbyQuote: '« Moteur… musique… action ! » 🎬',
+  playerRegisterBadge: '🎬 Thème Scènes musicales de films',
+  playerRegisterMissing: 'Choisis ton acteur !',
+  playerLobbyBadge: '🎬 En loge, avant la prise',
+  lobbyPlaylist: [
+    {
+      title: 'Stayin’ Alive — Bee Gees',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/36/ed/d6/36edd6a5-2093-3aea-43f3-318f2b75373b/mzaf_14646237435212422067.plus.aac.p.m4a',
+    },
+    {
+      title: '(I’ve Had) The Time of My Life — Bill Medley & Jennifer Warnes',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/41/f3/49/41f34968-bfb6-7253-58f6-e2d56b0e0979/mzaf_6987448208011331365.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'Footloose',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/22/18/68/2218688a-ff36-7277-56de-c6b221d691c8/mzaf_12250270063124855744.plus.aac.p.m4a',
+  },
+  quizModeLabel: '🎬 Mode Quiz Scènes musicales de films',
+  debriefBadge: '🎬 Le bêtisier du tournage & Trophées',
+  deterministicChronicleLabel: '🎬 La critique cinéma de la soirée',
+}
+
 const THEMES: Record<string, UniverseTheme> = {
   love_actually: LOVE_ACTUALLY_THEME,
   harry_potter: HARRY_POTTER_THEME,
   retro_2026: RETRO_2026_THEME,
+  lives: LIVES_THEME,
+  scenes_films: SCENES_FILMS_THEME,
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {

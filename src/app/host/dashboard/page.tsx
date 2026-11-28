@@ -1155,7 +1155,7 @@ export default function HostDashboardPage() {
                         <input
                           type="number"
                           min={5}
-                          max={30}
+                          max={120}
                           value={activeQ.audio_duration_sec}
                           onChange={(e) =>
                             updateActiveQuestion({
@@ -1243,7 +1243,7 @@ export default function HostDashboardPage() {
                         <input
                           type="number"
                           min={5}
-                          max={60}
+                          max={120}
                           value={activeQ.audio_duration_sec}
                           onChange={(e) =>
                             updateActiveQuestion({

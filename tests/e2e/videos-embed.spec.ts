@@ -20,7 +20,8 @@ for (const file of fs.readdirSync(packsDir)) {
 }
 
 test('Les extraits YouTube des packs ne sont pas bloqués à l’intégration', async ({ page }) => {
-  test.setTimeout(3 * 60 * 1000)
+  // Jusqu'à 6 s par vidéo : la limite suit le nombre d'extraits des packs
+  test.setTimeout(Math.max(3 * 60 * 1000, videos.size * 8000 + 60 * 1000))
   await page.goto('/')
 
   const blocked: string[] = []

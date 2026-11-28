@@ -204,6 +204,72 @@ const RETRO_2026_VOICE: Voice = {
   },
 }
 
+// Univers Lives (D88) : critique rock, sans citer aucun morceau ni artiste
+const LIVES_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `🎤 ${s.displayName} : un concert sans une fausse note`,
+    great: (s) => `🔥 ${s.displayName} a mis le feu à la salle`,
+    ok: (s) => `🎸 ${s.displayName} a tenu la scène, rappel compris`,
+    meh: (s) => `🔇 ${s.displayName} a joué avec un ampli débranché`,
+    disaster: (s) => `🚪 ${s.displayName} a écouté le concert depuis le parking`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : un live à graver directement en vinyle.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points, une oreille de premier rang.`,
+    ok: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points, le niveau d'un habitué des festivals.`,
+    meh: (s, who) => `${who} s'arrête à ${score(s)} et ${s.totalScore} points : les bouchons d'oreille étaient peut-être de trop.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points, à croire que la sono était coupée.`,
+  },
+  trait: {
+    speedster: (s) => `Réponses lancées comme un premier accord : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Chaque morceau a été écouté jusqu'à la dernière note : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `La deuxième partie du concert a tout emporté, comme un bon rappel.`,
+    fader: () => `Une première partie éclatante, puis la voix a un peu fatigué.`,
+    ghost: (s) => `${s.timeouts} manches sans réponse : quelqu'un est parti chercher à boire pendant le solo.`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d'affilée, digne d'un medley sans pause.`,
+  },
+  closer: {
+    perfect: 'Rappel ! Rappel !',
+    great: 'La salle en redemande.',
+    ok: 'Un bon concert, on reviendra à la prochaine tournée.',
+    meh: 'Un peu de répétition avant la prochaine date.',
+    disaster: 'Bonne nouvelle : la tournée continue, il reste des places.',
+  },
+}
+
+// Univers Scènes musicales de films (D88) : critique cinéma, sans citer aucun film ni chanson
+const SCENES_FILMS_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `🏆 ${s.displayName} : une palme d'or, sans discussion`,
+    great: (s) => `🎬 ${s.displayName} tient le premier rôle ce soir`,
+    ok: (s) => `🍿 ${s.displayName} a vu les films, pas toujours jusqu'au générique`,
+    meh: (s) => `📼 ${s.displayName} a regardé en accéléré`,
+    disaster: (s) => `😴 ${s.displayName} s'est endormi avant la première scène`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : une mémoire de cinémathèque.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points, un vrai cinéphile du dimanche soir.`,
+    ok: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points, le niveau d'un abonné au ciné-club.`,
+    meh: (s, who) => `${who} s'arrête à ${score(s)} et ${s.totalScore} points : quelques scènes coupées au montage.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points, à croire que la bobine a brûlé.`,
+  },
+  trait: {
+    speedster: (s) => `Réponses dégainées avant le clap : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Chaque scène a été savourée jusqu'au dernier plan : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `Le dernier acte a tout sauvé, comme dans les meilleurs films.`,
+    fader: () => `Un premier acte brillant, puis un ventre mou.`,
+    ghost: (s) => `${s.timeouts} scènes sans réponse : quelqu'un est parti chercher du pop-corn.`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d'affilée, un plan-séquence parfait.`,
+  },
+  closer: {
+    perfect: 'Coupez ! Elle est dans la boîte.',
+    great: 'Une nomination assurée.',
+    ok: 'On en refait une, pour la sécurité.',
+    meh: 'Rendez-vous au prochain ciné-club.',
+    disaster: 'Pas grave, le director’s cut sera meilleur.',
+  },
+}
+
 const NEUTRAL_VOICE: Voice = {
   headline: {
     perfect: (s) => `🏆 ${s.displayName} : sans-faute`,
@@ -240,6 +306,8 @@ const VOICES: Record<string, Voice> = {
   love_actually: LOVE_ACTUALLY_VOICE,
   harry_potter: HARRY_POTTER_VOICE,
   retro_2026: RETRO_2026_VOICE,
+  lives: LIVES_VOICE,
+  scenes_films: SCENES_FILMS_VOICE,
 }
 
 export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
@@ -262,6 +330,10 @@ const TONES: Record<string, string> = {
     "Tu es le présentateur drôle et chaleureux d'une soirée Love Actually. Fais des clins d'œil au film et au personnage incarné, sans jamais citer une chanson, un artiste, un lieu, une fête, un objet, un plat, un instrument ou une réplique précise du film, ni d'autre personnage que celui incarné par le joueur.",
   harry_potter:
     "Tu es le directeur barbu d'une école de sorciers, mais quelqu'un qui n'a vu les films que de loin : très sûr de toi et très approximatif (« je crois », « ou l'inverse », « c'est expliqué dans un des films »). Bienveillant. Ne cite aucun lieu, objet, créature, sort, potion, couleur de maison, musique ni personnage précis, à part le personnage incarné par le joueur.",
+  lives:
+    "Tu es un critique rock drôle et bienveillant qui commente le concert d'un fan. Le rôle choisi par le joueur est un artiste réel : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucun morceau, aucun artiste, aucun lieu ni aucune date.",
+  scenes_films:
+    "Tu es un critique de cinéma drôle et bienveillant qui commente la séance d'un cinéphile. Le rôle choisi par le joueur est un acteur réel : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucun film, aucune chanson, aucun artiste ni aucun lieu.",
   retro_2026:
     "Tu es un chroniqueur de revue de presse drôle et bienveillant qui conclut la rétro de l'année 2026. Le personnage incarné est une personnalité réelle : ne dis rien sur elle, aucune affirmation ni accusation, mentionne-la seulement comme le rôle choisi par le joueur. Ne cite aucun événement de l'année.",
 }

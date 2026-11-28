@@ -102,6 +102,29 @@ test('1 ter. Catalogue des 15 personnalités Rétro 2026 : photos sur Supabase S
   }
 })
 
+test('1 quater. Univers Lives et Scènes musicales de films : 15 photos chacun, aucune réponse dans les avatars (D88)', async () => {
+  const { LIVES_AVATARS, SCENES_FILMS_AVATARS } = await import('../src/avatars.ts')
+  const fold = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  for (const [avatars, folder, packFile] of [
+    [LIVES_AVATARS, 'lives', 'packs/lives.json'],
+    [SCENES_FILMS_AVATARS, 'scenes-films', 'packs/scenes-films.json'],
+  ]) {
+    assert.equal(avatars.length, 15, `${folder} : 15 avatars (D35)`)
+    const pack = JSON.parse(fs.readFileSync(path.resolve(packFile), 'utf8'))
+    const answers = pack.questions
+      .flatMap((q) => q.choices.filter((c) => c.is_correct).map((c) => fold(c.body)))
+      .filter((a) => a.length >= 4)
+    for (const a of avatars) {
+      const res = await fetch(a.imageUrl, { method: 'HEAD' })
+      assert.equal(res.status, 200, `La photo de '${a.id}' doit être accessible (${a.imageUrl})`)
+      const text = fold(`${a.name} ${a.actor} ${a.tagline}`)
+      for (const answer of answers) {
+        assert.ok(!text.includes(answer), `L'avatar ${a.id} dévoile « ${answer} »`)
+      }
+    }
+  }
+})
+
 test('2. Pack « 🎄 Love Actually — Le Warm-Up (5 manches) » : présence en base, couverture multi-formats et médias valides', async () => {
   const { data: sets, error } = await supabase
     .from('quiz_sets')
@@ -409,7 +432,7 @@ test('9. Commentaire solo (D66) : statistiques individuelles, repli déterminist
     [990, 980, 970, 960, 0, null, null, 0],
     [0, null, 0, null, 0, null, 0, null],
   ]
-  for (const themeId of ['love_actually', 'harry_potter', 'retro_2026', 'inconnu']) {
+  for (const themeId of ['love_actually', 'harry_potter', 'retro_2026', 'lives', 'scenes_films', 'inconnu']) {
     const secrets = (sets ?? [])
       .filter((s) => s.avatar_theme === themeId && !/^E2E/.test(s.name))
       .flatMap((s) =>
@@ -519,71 +542,118 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
     rankRacers,
     computeGrooveTrophies,
     buildGrooveChronicle,
+    createHipSwayDetector,
     FINISH_DISTANCE,
+    COUNTDOWN_DURATION_SEC,
+    POCKET_COUNTDOWN_DURATION_SEC,
     GRACE_PERIOD_MS,
+    POCKET_GRACE_PERIOD_MS,
+    MIN_THUMB_STEP_INTERVAL_MS,
+    MIN_POCKET_STEP_INTERVAL_MS,
     PENALTY_METERS,
     STUN_DURATION_MS,
     isLadyPresent,
     computeStepGain,
+    getCountdownDurationSec,
+    getGracePeriodMs,
+    getMinStepIntervalMs,
   } = await import('../src/groove.ts')
 
-  // Paliers de combo plafonnés (D77) : 1,25 m, puis 1,35 m dès 6 pas, 1,45 m dès 14
+  // Paliers prudents visée ~30 s (D90) : 0 m sans alternance, gains mesurés pouces & poche
   assert.deepEqual(
     [computeStepGain(1, true), computeStepGain(6, true), computeStepGain(14, true), computeStepGain(40, true), computeStepGain(0, false)],
-    [1.25, 1.35, 1.45, 1.45, 0.25]
+    [0.75, 0.85, 0.95, 0.95, 0]
   )
+  assert.deepEqual(
+    [
+      computeStepGain(1, true, 'pocket'),
+      computeStepGain(6, true, 'pocket'),
+      computeStepGain(14, true, 'pocket'),
+      computeStepGain(0, false, 'pocket'),
+    ],
+    [1.55, 1.65, 1.75, 0]
+  )
+  assert.equal(getCountdownDurationSec('thumbs'), COUNTDOWN_DURATION_SEC)
+  assert.equal(getCountdownDurationSec('pocket'), POCKET_COUNTDOWN_DURATION_SEC)
+  assert.equal(getGracePeriodMs('thumbs'), GRACE_PERIOD_MS)
+  assert.equal(getGracePeriodMs('pocket'), POCKET_GRACE_PERIOD_MS)
+  assert.equal(getMinStepIntervalMs('thumbs'), MIN_THUMB_STEP_INTERVAL_MS)
+  assert.equal(getMinStepIntervalMs('pocket'), MIN_POCKET_STEP_INTERVAL_MS)
 
   let david = createInitialRacer({ id: 'p1', nickname: '[#david]Tristan', avatar_id: 'david' })
   let natalie = createInitialRacer({ id: 'p2', nickname: '[#natalie]Chloé', avatar_id: 'natalie' })
 
   const startMs = 1_000_000
-  // 1. Alternance G/D fait monter le combo et avancer
-  let res = applyRacerStep(david, 'L', startMs + 100, startMs, 'dancing', 0)
+  // 1. Alternance G/D fait monter le combo et avancer (avec respect du plafond anti-spam)
+  let res = applyRacerStep(david, 'L', startMs + 200, startMs, 'dancing', 0)
   david = res.racer
   assert.equal(res.outcome, 'grooved')
   assert.equal(david.combo, 1)
-  assert.equal(david.distance, 1.25)
+  assert.equal(david.distance, 0.75)
 
-  res = applyRacerStep(david, 'R', startMs + 200, startMs, 'dancing', 0)
+  // Un clic trop rapproché (< MIN_THUMB_STEP_INTERVAL_MS) est ignoré (anti-bourrinage, D90)
+  const tooFast = applyRacerStep(david, 'R', startMs + 250, startMs, 'dancing', 0)
+  assert.equal(tooFast.outcome, 'throttled')
+  assert.equal(tooFast.racer.distance, 0.75)
+
+  res = applyRacerStep(david, 'R', startMs + 400, startMs, 'dancing', 0)
   david = res.racer
   assert.equal(res.outcome, 'grooved')
   assert.equal(david.combo, 2)
-  assert.equal(david.distance, 2.5)
+  assert.equal(david.distance, 1.5)
 
-  // 2. Même pied deux fois = trébuchement (+0.25 m et combo remis à 0)
-  res = applyRacerStep(david, 'R', startMs + 300, startMs, 'dancing', 0)
+  // 2. Même pied deux fois = trébuchement sur place (0 m et combo remis à 0, D90)
+  res = applyRacerStep(david, 'R', startMs + 600, startMs, 'dancing', 0)
   david = res.racer
   assert.equal(res.outcome, 'stumbled')
   assert.equal(david.combo, 0)
-  assert.equal(david.distance, 2.75)
+  assert.equal(david.distance, 1.5)
 
-  // 3. Faire avancer Natalie à 20 m puis tester l'ouverture de la porte
-  for (let i = 0; i < 16; i++) {
+  // 2 bis. Impossible de finir en 5 s même en spammant G/D toutes les 20 ms (pouces & poche)
+  for (const mode of ['thumbs', 'pocket']) {
+    let sprinter = createInitialRacer({ id: `spam_${mode}`, nickname: '[#colin]Spam', avatar_id: 'colin' })
+    for (let t = 0; t <= 5000; t += 20) {
+      sprinter = applyRacerStep(
+        sprinter,
+        (t / 20) % 2 === 0 ? 'L' : 'R',
+        startMs + t,
+        startMs,
+        'dancing',
+        0,
+        mode
+      ).racer
+    }
+    assert.equal(sprinter.finishedAtMs, null, `Impossible de finir en 5 s en mode ${mode}`)
+    assert.ok(sprinter.distance < 40, `Distance à 5 s en mode ${mode} doit rester < 40 m (reçu ${sprinter.distance})`)
+  }
+
+  // 3. Faire avancer Natalie à 16 m+ puis tester l'ouverture de la porte
+  for (let i = 0; i < 20; i++) {
     natalie = applyRacerStep(
       natalie,
       i % 2 === 0 ? 'L' : 'R',
-      startMs + 400 + i * 50,
+      startMs + 400 + i * 180,
       startMs,
       'dancing',
       0
     ).racer
   }
-  assert.ok(natalie.distance >= 20)
+  assert.ok(natalie.distance >= 16)
   const distBeforeDoor = natalie.distance
-  const doorOpenMs = startMs + 2000
+  const doorOpenMs = startMs + 4500
 
   // Dans la fenêtre de grâce (250 ms), pas de pénalité
   res = applyRacerStep(natalie, 'L', doorOpenMs + GRACE_PERIOD_MS - 50, startMs, 'watching', doorOpenMs)
   natalie = res.racer
   assert.notEqual(res.outcome, 'caught')
 
-  // Au-delà de 250 ms pendant `watching` : PRIS EN FLAG (-8 m + gel 2,5 s)
-  res = applyRacerStep(natalie, 'R', doorOpenMs + GRACE_PERIOD_MS + 100, startMs, 'watching', doorOpenMs)
+  // Au-delà de 250 ms pendant `watching` : PRIS EN FLAG (-8 m + gel 2,5 s), même si clic rapproché
+  res = applyRacerStep(natalie, 'R', doorOpenMs + GRACE_PERIOD_MS + 60, startMs, 'watching', doorOpenMs)
   natalie = res.racer
   assert.equal(res.outcome, 'caught')
   assert.equal(natalie.caughtCount, 1)
   assert.equal(natalie.combo, 0)
-  assert.equal(natalie.distance, Number((distBeforeDoor + 1.45 - PENALTY_METERS).toFixed(2)))
+  assert.equal(natalie.distance, Number((distBeforeDoor + 0.95 - PENALTY_METERS).toFixed(2)))
 
   // Tant que le gel dure, impossible d'avancer
   const stunnedAttempt = applyRacerStep(
@@ -612,7 +682,7 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
   // 4. David n'a pas bougé pendant `watching` après avoir dansé -> bonus de sang-froid (+2 m) à la fermeture
   const boosted = applyDoorCloseComposureBonus([david, natalie], doorOpenMs + 3000)
   assert.equal(boosted[0].composureCount, 1)
-  assert.equal(boosted[0].distance, 4.75)
+  assert.equal(boosted[0].distance, 3.5)
   assert.equal(boosted[1].composureCount, 0)
 
   // 5. Amener David jusqu'à la ligne d'arrivée (100 m)
@@ -620,7 +690,7 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
   let t = startMs + 6000
   while (david.finishedAtMs === null) {
     const side = david.lastSide === 'L' ? 'R' : 'L'
-    t += 80
+    t += 180
     david = applyRacerStep(david, side, t, startMs, 'dancing', 0).racer
   }
   assert.equal(david.distance, FINISH_DISTANCE)
@@ -631,8 +701,76 @@ test('11. Downing Street Groove (D71) : moteur de course 1, 2, 3 Soleil, trophé
 
   const trophies = computeGrooveTrophies(ranked)
   assert.ok(trophies.length >= 3)
+  const pocketTrophies = computeGrooveTrophies(ranked, 'pocket')
+  assert.ok(
+    pocketTrophies.some((tr) => tr.title === 'Hanches Supersoniques'),
+    'Le trophée de fréquence en poche doit être « Hanches Supersoniques »'
+  )
   const chronicle = buildGrooveChronicle(ranked)
   assert.match(chronicle, /Tristan/)
+
+  // 5 bis. Mode Téléphone en poche (D89, D90) : grâce 650 ms, pas homogène, détecteur 3D
+  let pocketRacer = createInitialRacer({ id: 'p4', nickname: '[#karen]Emma', avatar_id: 'karen' })
+  // Grâce de 650 ms en poche : à +500 ms, pas encore pris en flag
+  res = applyRacerStep(pocketRacer, 'L', doorOpenMs + 500, startMs, 'watching', doorOpenMs, 'pocket')
+  assert.equal(res.outcome, 'grooved')
+  assert.equal(res.racer.distance, 1.55)
+  // À +700 ms, pris en flag
+  res = applyRacerStep(res.racer, 'R', doorOpenMs + 700, startMs, 'watching', doorOpenMs, 'pocket')
+  assert.equal(res.outcome, 'caught')
+
+  // Détecteur de déhanché 3D (D89) : repos silencieux, alternance G/D, orientation inclinée, repli sans acceleration
+  const detector = createHipSwayDetector()
+  const gNormal = { x: 0, y: 9.81, z: 0 }
+  // Au repos (micro-bruit < 0,6 m/s²) : zéro pas déclenché
+  for (let i = 0; i < 12; i++) {
+    const idle = detector.push({
+      acceleration: { x: (i % 2 === 0 ? 0.35 : -0.35), y: 0.2, z: 0.1 },
+      accelerationIncludingGravity: gNormal,
+      timestampMs: 1000 + i * 20,
+    })
+    assert.equal(idle.step, null, 'Aucun pas au repos')
+  }
+  // Déhanché gauche / droite avec téléphone à l'envers et incliné à 45°
+  const gTilted = { x: 0, y: -6.93, z: 6.93 }
+  const tiltedDetector = createHipSwayDetector()
+  const detectedSides = []
+  const seq = [
+    { t: 0, ax: 6.0 },
+    { t: 50, ax: 6.0 }, // dans le cooldown anti-rebond -> ignoré
+    { t: 120, ax: 0 },
+    { t: 160, ax: 0 },
+    { t: 280, ax: -6.0 },
+    { t: 360, ax: 0 },
+    { t: 400, ax: 0 },
+    { t: 560, ax: 6.0 },
+    { t: 640, ax: 0 },
+    { t: 680, ax: 0 },
+    { t: 840, ax: -6.0 },
+  ]
+  for (const s of seq) {
+    const out = tiltedDetector.push({
+      acceleration: { x: s.ax, y: 0.4, z: -0.4 },
+      accelerationIncludingGravity: gTilted,
+      timestampMs: 2000 + s.t,
+    })
+    if (out.step) detectedSides.push(out.step)
+  }
+  assert.deepEqual(detectedSides, ['R', 'L', 'R', 'L'])
+
+  // Repli quand seul `accelerationIncludingGravity` est fourni (vieux Android)
+  const fallbackDetector = createHipSwayDetector()
+  const fbSides = []
+  fallbackDetector.push({ acceleration: null, accelerationIncludingGravity: { x: 0, y: 9.81, z: 0 }, timestampMs: 100 })
+  for (const s of seq) {
+    const out = fallbackDetector.push({
+      acceleration: null,
+      accelerationIncludingGravity: { x: s.ax, y: 9.81, z: 0 },
+      timestampMs: 2000 + s.t,
+    })
+    if (out.step) fbSides.push(out.step)
+  }
+  assert.deepEqual(fbSides, ['R', 'L', 'R', 'L'])
 
   // 6. Zéro spoil du titre du Blind Test du Grand Quiz (« Jump (For My Love) » / « Pointer Sisters »)
   for (const relPath of [
@@ -703,9 +841,27 @@ test('13. Quiz Lives (D83, D84) : 10 s d’écoute, manche de 1 min 10 jouée ju
     assert.equal(q.choices.length, 4, q.body)
     assert.equal(q.choices.filter((c) => c.is_correct).length, 1, q.body)
     assert.match(q.video_url, /youtube\.com\/watch\?v=[\w-]{11}$/, q.body)
-    // Départ à 0:02, écoute + chrono = 1 min 10, extrait sur toute la manche (I35)
-    assert.equal(q.audio_start_sec, 2, q.body)
+    // Départ à 0:02 sauf calage de l'auteur, écoute + chrono = 1 min 10, extrait sur toute la manche (I35)
+    assert.ok(q.audio_start_sec >= 2, q.body)
     assert.equal(getChoiceRevealMs('lives') / 1000 + q.audio_duration_sec, 70, q.body)
     assert.equal(getExtractDurationSec('lives', q.audio_duration_sec), 70, q.body)
   }
 })
+
+test('14. Scènes musicales de films (D85) : même cadence que Lives, 4 choix et une seule bonne réponse', async () => {
+  const { getChoiceRevealMs, playsFullRound, getExtractDurationSec } = await import('../src/constants.ts')
+  assert.equal(getChoiceRevealMs('scenes_films'), 10_000)
+  assert.equal(playsFullRound('scenes_films'), true)
+  const pack = JSON.parse(fs.readFileSync(path.resolve('packs/scenes-films.json'), 'utf8'))
+  assert.equal(pack.avatar_theme, 'scenes_films')
+  assert.ok(pack.questions.length >= 1)
+  for (const q of pack.questions) {
+    assert.equal(q.choices.length, 4, q.body)
+    assert.equal(q.choices.filter((c) => c.is_correct).length, 1, q.body)
+    assert.match(q.video_url, /youtube\.com\/watch\?v=[\w-]{11}$/, q.body)
+    // Durée propre à chaque scène, 2 min au plus, extrait sur toute la manche (I37, I38)
+    const extract = getExtractDurationSec('scenes_films', q.audio_duration_sec)
+    assert.ok(extract >= 45 && extract <= 120, `${q.body} : extrait de ${extract} s`)
+  }
+})
+

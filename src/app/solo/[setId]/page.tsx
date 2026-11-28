@@ -239,6 +239,7 @@ function SoloGame({ setId }: { setId: string }) {
             isLast={index + 1 === pack.questions.length}
             onAnswer={(choice, score) => onAnswer(pack.questions[index], choice, score)}
             onNext={onNext}
+            themeId={pack.themeId}
           />
         </>
       )}

@@ -59,7 +59,7 @@ Personnage issu du thème associé au pack (par défaut *Love Actually* et ses 1
 Analyse humoristique de fin de partie générée à partir des statistiques réelles des joueurs (vitesse, précision, séries, remontada), combinant des **Trophées déterministes** (*Lucky Luke du Buzzer*, *Sniper de Downing Street*, *Prix Mr Bean de l'Emballage*, *Sprint Final à Heathrow*) et une **chronique personnalisée** propulsée par l'API gratuite **Gemini** (`GEMINI_API_KEY`) avec repli déterministe automatique.
 
 **Downing Street Groove (`/host/groove/[id]`, `/groove/[id]`, `src/groove.ts`)** :
-Mini-jeu de soirée (style *Lapins Crétins*) sur le thème *Love Actually* : course de 100 m (60 s max) dans les couloirs du 10 Downing Street projetée sur l'Écran Hôte (TV), où chaque joueur alterne GAUCHE / DROITE sur sa Manette mobile pour faire danser son personnage et doit s'arrêter net dès que la secrétaire ouvre la porte (« 1, 2, 3 Soleil »).
+Mini-jeu de soirée (style *Lapins Crétins*) sur le thème *Love Actually* : course de 100 m (60 s max) dans les couloirs du 10 Downing Street projetée sur l'Écran Hôte (TV), avec deux variantes au choix avant de démarrer — **Aux pouces** (alterner GAUCHE / DROITE sur la Manette mobile) ou **Téléphone en poche** (glisser son téléphone écran allumé en poche ou contre la hanche et se déhancher de droite à gauche) — tout en s'arrêtant net dès que la secrétaire ouvre la porte (« 1, 2, 3 Soleil »).
 
 ---
 

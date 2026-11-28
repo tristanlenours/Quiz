@@ -250,6 +250,90 @@ export const RETRO_2026_AVATARS: AvatarCharacter[] = [
   star('r26_altman', 'Sam Altman', 'OpenAI', 'Promet l’IA générale pour l’an prochain, chaque année', '🤖'),
 ]
 
+// Univers Lives (D88) : bêtes de scène, photos Wikimedia Commons recadrées en carré.
+// Aucune réponse du quiz Lives parmi eux ni dans leurs sous-titres.
+const LIVES_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/lives'
+
+function performer(
+  id: string,
+  name: string,
+  actor: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor,
+    tagline,
+    emoji,
+    accent: 'from-fuchsia-500 to-violet-700 border-fuchsia-400',
+    imageUrl: `${LIVES_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `lv_`
+export const LIVES_AVATARS: AvatarCharacter[] = [
+  performer('lv_freddie', 'Freddie Mercury', 'Queen', 'Vingt minutes à Live Aid, et tout le stade a chanté avec lui', '🎤'),
+  performer('lv_beyonce', 'Beyoncé', 'Queen B', 'Un show à Coachella si grand qu’on a renommé le festival', '🐝'),
+  performer('lv_prince', 'Prince', 'Le Kid de Minneapolis', 'Un solo sous la pluie à la mi-temps du Super Bowl', '💜'),
+  performer('lv_springsteen', 'Bruce Springsteen', 'The Boss', 'Trois heures de concert, et toujours un rappel de plus', '🎸'),
+  performer('lv_jagger', 'Mick Jagger', 'The Rolling Stones', 'Soixante ans de tournée sans jamais tenir en place', '👄'),
+  performer('lv_tina', 'Tina Turner', 'Queen of Rock’n’Roll', 'L’énergie la plus célèbre de la scène', '💃'),
+  performer('lv_bowie', 'David Bowie', 'Ziggy Stardust', 'A fait ses adieux à Ziggy en plein concert, sans prévenir personne', '⚡'),
+  performer('lv_hendrix', 'Jimi Hendrix', 'Guitar hero', 'A joué l’hymne américain à Woodstock, à sa façon', '🔥'),
+  performer('lv_joplin', 'Janis Joplin', 'La voix de Woodstock', 'Une voix qui arrache tout, de Monterey à Woodstock', '🌼'),
+  performer('lv_amy', 'Amy Winehouse', 'Soul de Camden', 'Le chignon le plus haut de la soul', '💄'),
+  performer('lv_johnny', 'Johnny Hallyday', 'L’idole des jeunes', 'Allume le feu dans les stades depuis des décennies', '🏍️'),
+  performer('lv_stromae', 'Stromae', 'Maestro belge', 'Une chorégraphie de bras que toute la salle refait', '🕺'),
+  performer('lv_gaga', 'Lady Gaga', 'Little Monsters', 'Arrivée au Super Bowl en sautant du toit du stade', '🦄'),
+  performer('lv_bono', 'Bono', 'U2', 'Les lunettes teintées, même en concert de nuit', '🕶️'),
+  performer('lv_billie', 'Billie Eilish', 'Génération Z', 'Remplit les arènes en chuchotant', '🖤'),
+]
+
+// Univers Scènes musicales de films (D88) : acteurs connus pour une scène chantée ou dansée
+// qui n'est pas une question du quiz. Photos Wikimedia Commons.
+const SCENES_FILMS_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/scenes-films'
+
+function screenDancer(
+  id: string,
+  name: string,
+  actor: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor,
+    tagline,
+    emoji,
+    accent: 'from-amber-500 to-red-700 border-amber-400',
+    imageUrl: `${SCENES_FILMS_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `sf_`
+export const SCENES_FILMS_AVATARS: AvatarCharacter[] = [
+  screenDancer('sf_swayze', 'Patrick Swayze', 'Johnny Castle', 'On ne laisse pas Bébé dans un coin', '💃'),
+  screenDancer('sf_gosling', 'Ryan Gosling', 'Sebastian, puis Ken', 'Pianiste de jazz ou Ken, toujours en rythme', '🎹'),
+  screenDancer('sf_stone', 'Emma Stone', 'Mia', 'Des claquettes au crépuscule au-dessus de Los Angeles', '🌅'),
+  screenDancer('sf_murray', 'Bill Murray', 'Bob Harris', 'Le karaoké le plus mélancolique de Tokyo', '🎤'),
+  screenDancer('sf_phoenix', 'Joaquin Phoenix', 'Arthur Fleck', 'Descend un escalier en dansant, et personne n’ose l’arrêter', '🃏'),
+  screenDancer('sf_isaac', 'Oscar Isaac', 'Nathan', 'Une danse disco impeccable au milieu d’un huis clos glaçant', '🕺'),
+  screenDancer('sf_hemsworth', 'Chris Hemsworth', 'Thor', 'Un combat final porté par un vieux riff de rock', '⚡'),
+  screenDancer('sf_clooney', 'George Clooney', 'Danny Ocean', 'Regarde les fontaines danser après le casse', '⛲'),
+  screenDancer('sf_elgort', 'Ansel Elgort', 'Baby', 'Les écouteurs vissés aux oreilles, même pour aller chercher les cafés', '🎧'),
+  screenDancer('sf_dicaprio', 'Leonardo DiCaprio', 'Jordan Belfort', 'A appris à se taper la poitrine en rythme', '💸'),
+  screenDancer('sf_robbie', 'Margot Robbie', 'Barbie', 'Lance la soirée dansante dans sa maison de rêve', '💖'),
+  screenDancer('sf_reynolds', 'Ryan Reynolds', 'Deadpool', 'Danse même quand personne ne le lui demande', '🗡️'),
+  screenDancer('sf_smith', 'Will Smith', 'Agent J', 'Le film et la chanson, en même temps', '🕶️'),
+  screenDancer('sf_tatum', 'Channing Tatum', 'Magic Mike', 'Un pas de danse et toute la salle se lève', '🔥'),
+  screenDancer('sf_walken', 'Christopher Walken', 'Danseur caché', 'Acteur inquiétant, danseur de génie', '🎩'),
+]
+
 export const DEFAULT_AVATAR_THEME = 'love_actually'
 
 export const AVATAR_THEMES: Record<
@@ -271,6 +355,16 @@ export const AVATAR_THEMES: Record<
     label: '🗓️ Rétro 2026 (15 personnalités)',
     avatars: RETRO_2026_AVATARS,
   },
+  lives: {
+    id: 'lives',
+    label: '🎤 Lives (15 bêtes de scène)',
+    avatars: LIVES_AVATARS,
+  },
+  scenes_films: {
+    id: 'scenes_films',
+    label: '🎬 Scènes musicales de films (15 acteurs)',
+    avatars: SCENES_FILMS_AVATARS,
+  },
 }
 
 /**
@@ -283,6 +377,8 @@ export function resolveAvatarTheme(
   if (set?.avatar_theme && AVATAR_THEMES[set.avatar_theme]) return set.avatar_theme
   if (/harry\s*potter|poudlard|hogwarts/i.test(set?.name ?? '')) return 'harry_potter'
   if (/r[ée]tro\s*2026/i.test(set?.name ?? '')) return 'retro_2026'
+  if (/sc[eè]nes\s+musicales/i.test(set?.name ?? '')) return 'scenes_films'
+  if (/^lives\b/i.test(set?.name ?? '')) return 'lives'
   return DEFAULT_AVATAR_THEME
 }
 

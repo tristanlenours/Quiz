@@ -11,6 +11,8 @@ import {
   DoorState,
   FINAL_SPRINT_SEC,
   FINISH_DISTANCE,
+  getCountdownDurationSec,
+  GrooveControlMode,
   GroovePhase,
   isLadyPresent,
   LINGER_CHANCE,
@@ -51,6 +53,10 @@ export default function HostGroovePage({
   const [pinCode, setPinCode] = useState<string>('')
   const [joinUrl, setJoinUrl] = useState<string>('')
   const [participants, setParticipants] = useState<Participant[]>([])
+  const [controlMode, setControlMode] = useState<GrooveControlMode>('thumbs')
+  const [sensorStatusByPlayer, setSensorStatusByPlayer] = useState<
+    Record<string, 'ready' | 'pending'>
+  >({})
   const [phase, setPhase] = useState<GroovePhase>('lobby')
   const [countdownSec, setCountdownSec] = useState<number>(
     COUNTDOWN_DURATION_SEC,
@@ -69,6 +75,7 @@ export default function HostGroovePage({
   const [, setFrameTick] = useState<number>(0)
 
   // Refs synchrones pour l'arbitrage temps réel à haute fréquence
+  const controlModeRef = useRef<GrooveControlMode>('thumbs')
   const phaseRef = useRef<GroovePhase>('lobby')
   const countdownRef = useRef<number>(COUNTDOWN_DURATION_SEC)
   const doorStateRef = useRef<DoorState>('dancing')
@@ -275,6 +282,7 @@ export default function HostGroovePage({
     (
       override?: Partial<{
         phase: GroovePhase
+        controlMode: GrooveControlMode
         countdownSec: number
         doorState: DoorState
         elapsedSec: number
@@ -286,6 +294,7 @@ export default function HostGroovePage({
       const ch = channelRef.current
       if (!ch) return
       const curPhase = override?.phase ?? phaseRef.current
+      const curMode = override?.controlMode ?? controlModeRef.current
       const curDoor = override?.doorState ?? doorStateRef.current
       const curRacers = override?.racers ?? racersRef.current
       const curFlag =
@@ -317,6 +326,7 @@ export default function HostGroovePage({
         event: 'groove_state',
         payload: {
           phase: curPhase,
+          controlMode: curMode,
           countdownSec: override?.countdownSec ?? countdownRef.current,
           // Horloge de la TV : les manettes en déduisent la fin du gel sans dépendre de leur propre heure
           hostNowMs: now,
@@ -330,6 +340,15 @@ export default function HostGroovePage({
       }).catch(() => {})
     },
     [],
+  )
+
+  const selectControlMode = useCallback(
+    (nextMode: GrooveControlMode) => {
+      controlModeRef.current = nextMode
+      setControlMode(nextMode)
+      broadcastState({ controlMode: nextMode })
+    },
+    [broadcastState],
   )
 
   const finishRace = useCallback(async () => {
@@ -350,10 +369,11 @@ export default function HostGroovePage({
       .eq('id', gameId)
   }, [broadcastState, gameId, playSfx, syncMusicPlayback])
 
-  // Traitement d'un pas envoyé par une manette mobile
+  // Traitement d'un pas envoyé par une manette mobile (mode homogène pour tous, D90)
   const handlePlayerStep = useCallback(
-    (participantId: string, side: StepSide) => {
+    (participantId: string, side: StepSide, source?: GrooveControlMode) => {
       if (phaseRef.current !== 'racing') return
+      if (source && source !== controlModeRef.current) return
       const now = Date.now()
       const idx = racersRef.current.findIndex(
         (r) => r.participantId === participantId,
@@ -368,7 +388,9 @@ export default function HostGroovePage({
         raceStartMsRef.current,
         doorStateRef.current,
         doorOpenedAtMsRef.current,
+        controlModeRef.current,
       )
+      if (outcome === 'throttled') return
 
       const nextRacers = [...racersRef.current]
       nextRacers[idx] = updatedRacer
@@ -478,7 +500,23 @@ export default function HostGroovePage({
           typeof payload.participantId === 'string' &&
           (payload.side === 'L' || payload.side === 'R')
         ) {
-          handlePlayerStep(payload.participantId, payload.side)
+          const source: GrooveControlMode | undefined =
+            payload.source === 'pocket' || payload.source === 'thumbs'
+              ? payload.source
+              : undefined
+          handlePlayerStep(payload.participantId, payload.side, source)
+        }
+      })
+      .on('broadcast', { event: 'player_sensor_status' }, ({ payload }) => {
+        if (
+          payload &&
+          typeof payload.participantId === 'string' &&
+          (payload.status === 'ready' || payload.status === 'pending')
+        ) {
+          setSensorStatusByPlayer((prev) => ({
+            ...prev,
+            [payload.participantId]: payload.status,
+          }))
         }
       })
       .on('broadcast', { event: 'request_sync' }, () => {
@@ -498,6 +536,7 @@ export default function HostGroovePage({
 
   // Démarrer ou relancer une course
   const startRace = useCallback(async () => {
+    const startCountdown = getCountdownDurationSec(controlModeRef.current)
     const freshRacers = participants.map(createInitialRacer)
     racersRef.current = freshRacers
     setRacers(freshRacers)
@@ -510,15 +549,16 @@ export default function HostGroovePage({
     setDoorState('dancing')
 
     phaseRef.current = 'countdown'
-    countdownRef.current = COUNTDOWN_DURATION_SEC
+    countdownRef.current = startCountdown
     setPhase('countdown')
-    setCountdownSec(COUNTDOWN_DURATION_SEC)
+    setCountdownSec(startCountdown)
 
     await supabase.from('quiz_games').update({ phase: 'quiz' }).eq('id', gameId)
 
     broadcastState({
       phase: 'countdown',
-      countdownSec: COUNTDOWN_DURATION_SEC,
+      controlMode: controlModeRef.current,
+      countdownSec: startCountdown,
       doorState: 'dancing',
       elapsedSec: 0,
       finalSprintRemainingSec: null,
@@ -526,6 +566,25 @@ export default function HostGroovePage({
       recentFlagText: null,
     })
   }, [broadcastState, gameId, participants])
+
+  // Revenir au salon (pour calibrer les capteurs ou changer de variante calmement)
+  const returnToLobby = useCallback(async () => {
+    phaseRef.current = 'lobby'
+    setPhase('lobby')
+    recentFlagTextRef.current = null
+    setRecentFlagText(null)
+    doorStateRef.current = 'dancing'
+    setDoorState('dancing')
+    await supabase
+      .from('quiz_games')
+      .update({ phase: 'lobby' })
+      .eq('id', gameId)
+    broadcastState({
+      phase: 'lobby',
+      controlMode: controlModeRef.current,
+      recentFlagText: null,
+    })
+  }, [broadcastState, gameId])
 
   // Gestion du décompte 3, 2, 1 -> GO ! (effets hors des updaters React, joués une seule fois)
   useEffect(() => {
@@ -565,12 +624,16 @@ export default function HostGroovePage({
     if (phase !== 'racing') return
     let timer: ReturnType<typeof setTimeout> | null = null
     let cancelled = false
+    let isFirstCycle = true
 
     const scheduleNextDoorPhase = (current: DoorState) => {
       if (cancelled || phaseRef.current !== 'racing') return
       if (current === 'dancing') {
-        // On danse entre 3,4 s et 5,2 s avant que la poignée ne bouge
-        const danceDuration = 3400 + Math.floor(Math.random() * 1800)
+        // Première vague plus courte (2,5 à 3,6 s) pour que la secrétaire arrive vite (D90)
+        const danceDuration = isFirstCycle
+          ? 2500 + Math.floor(Math.random() * 1100)
+          : 3200 + Math.floor(Math.random() * 1600)
+        isFirstCycle = false
         timer = setTimeout(() => {
           if (cancelled || phaseRef.current !== 'racing') return
           doorStateRef.current = 'warning'
@@ -684,8 +747,12 @@ export default function HostGroovePage({
   }, [broadcastState, phase])
 
   const rankedRacers = rankRacers(racers)
-  const trophies = computeGrooveTrophies(racers)
+  const trophies = computeGrooveTrophies(racers, controlMode)
   const chronicle = buildGrooveChronicle(racers)
+  const isPocketMode = controlMode === 'pocket'
+  const pocketPendingCount = isPocketMode
+    ? participants.filter((p) => sensorStatusByPlayer[p.id] !== 'ready').length
+    : 0
   const remainingSec = Math.max(0, RACE_DURATION_SEC - elapsedSec)
   const ladyPresent = isLadyPresent(doorState)
   const isRaceScreen = phase === 'countdown' || phase === 'racing'
@@ -762,26 +829,102 @@ export default function HostGroovePage({
                 </div>
               </div>
 
-              {/* Les 3 règles illustrées */}
+              {/* Choix de la variante avant de démarrer (D89) */}
+              <div className="space-y-2">
+                <div className="text-xs font-black uppercase tracking-widest text-amber-300">
+                  🎮 Choisir la variante de contrôle
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    data-testid="groove-mode-thumbs"
+                    aria-pressed={!isPocketMode}
+                    onClick={() => selectControlMode('thumbs')}
+                    className={`text-left rounded-2xl p-3.5 border-2 transition ${
+                      !isPocketMode
+                        ? 'bg-emerald-950/70 border-emerald-400 shadow-lg shadow-emerald-500/20'
+                        : 'bg-slate-950/60 border-white/10 hover:border-white/30 opacity-80'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-black text-sm text-white">
+                        👆 Aux pouces
+                      </span>
+                      {!isPocketMode && (
+                        <span className="text-[0.625rem] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/40">
+                          Actif
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-300 mt-1">
+                      Alternez les touches <strong>GAUCHE</strong> et{' '}
+                      <strong>DROITE</strong> sur votre écran.
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="groove-mode-pocket"
+                    aria-pressed={isPocketMode}
+                    onClick={() => selectControlMode('pocket')}
+                    className={`text-left rounded-2xl p-3.5 border-2 transition ${
+                      isPocketMode
+                        ? 'bg-amber-950/70 border-amber-400 shadow-lg shadow-amber-500/20'
+                        : 'bg-slate-950/60 border-white/10 hover:border-white/30 opacity-80'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-black text-sm text-white">
+                        👖 Téléphone en poche
+                      </span>
+                      {isPocketMode && (
+                        <span className="text-[0.625rem] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/40">
+                          Actif
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-300 mt-1">
+                      Téléphone <strong>en poche (écran allumé)</strong> ou
+                      contre la hanche : déhanchez-vous de droite à gauche !
+                    </p>
+                  </button>
+                </div>
+              </div>
+
+              {/* Les 3 règles illustrées (adaptées à la variante choisie) */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-3.5">
-                  <div className="text-2xl mb-1">🕺💃</div>
+                  <div className="text-2xl mb-1">
+                    {isPocketMode ? '👖💃' : '🕺💃'}
+                  </div>
                   <div className="font-black text-xs uppercase text-emerald-300">
-                    1. Alternez G / D
+                    {isPocketMode ? '1. Déhanchez-vous' : '1. Alternez G / D'}
                   </div>
                   <p className="text-xs text-slate-300 mt-1">
-                    Tapotez <strong>GAUCHE</strong> puis <strong>DROITE</strong>{' '}
-                    sur votre téléphone pour faire monter le combo et sprinter !
+                    {isPocketMode ? (
+                      <>
+                        Activez le capteur, glissez le téléphone{' '}
+                        <strong>écran allumé</strong> en poche (ou à la hanche)
+                        et alternez bien <strong>GAUCHE ⇄ DROITE</strong> !
+                      </>
+                    ) : (
+                      <>
+                        Alternez bien <strong>GAUCHE</strong> puis{' '}
+                        <strong>DROITE</strong> (même côté deux fois = sur place
+                        !) pour avancer au rythme !
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="bg-amber-950/50 border border-amber-500/40 rounded-2xl p-3.5">
                   <div className="text-2xl mb-1">⚠️🚪</div>
                   <div className="font-black text-xs uppercase text-amber-300">
-                    2. La poignée bouge
+                    2. La musique baisse
                   </div>
                   <p className="text-xs text-slate-300 mt-1">
-                    Quand la porte du cabinet tremblote, préparez-vous à lever
-                    les pouces immédiatement !
+                    {isPocketMode
+                      ? 'Quand la musique baisse sur la TV, préparez-vous à immobiliser vos hanches immédiatement !'
+                      : 'Quand la porte du cabinet tremblote, préparez-vous à lever les pouces immédiatement !'}
                   </p>
                 </div>
                 <div className="bg-rose-950/50 border border-rose-500/40 rounded-2xl p-3.5">
@@ -790,8 +933,17 @@ export default function HostGroovePage({
                     3. Statue Ministérielle
                   </div>
                   <p className="text-xs text-slate-300 mt-1">
-                    Porte ouverte = <strong>ZÉRO TOUCHE !</strong> Le moindre
-                    pas vous fait reculer de 8 m sous la honte !
+                    {isPocketMode ? (
+                      <>
+                        Porte ouverte = <strong>NE BOUGEZ PLUS !</strong> Le
+                        moindre coup de hanche vous fait reculer de 8 m !
+                      </>
+                    ) : (
+                      <>
+                        Porte ouverte = <strong>ZÉRO TOUCHE !</strong> Le
+                        moindre pas vous fait reculer de 8 m sous la honte !
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
@@ -822,6 +974,7 @@ export default function HostGroovePage({
                   <div className="grid grid-cols-3 xl:grid-cols-4 gap-2">
                     {participants.map((p) => {
                       const id = getParticipantIdentity(p)
+                      const sensorSt = sensorStatusByPlayer[p.id]
                       return (
                         <div
                           key={p.id}
@@ -838,13 +991,26 @@ export default function HostGroovePage({
                               🕺
                             </div>
                           )}
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div className="font-black text-xs text-white truncate">
                               {id.displayName}
                             </div>
                             {id.characterName && (
                               <div className="text-[0.625rem] text-rose-300 truncate">
                                 {id.characterName}
+                              </div>
+                            )}
+                            {isPocketMode && (
+                              <div
+                                className={`text-[0.625rem] font-bold mt-0.5 truncate ${
+                                  sensorSt === 'ready'
+                                    ? 'text-emerald-300'
+                                    : 'text-slate-400'
+                                }`}
+                              >
+                                {sensorSt === 'ready'
+                                  ? '📱✅ Capteur prêt'
+                                  : '⏳ Capteur à activer'}
                               </div>
                             )}
                           </div>
@@ -855,16 +1021,28 @@ export default function HostGroovePage({
                 )}
               </div>
 
-              <button
-                type="button"
-                disabled={participants.length === 0}
-                onClick={startRace}
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 via-amber-500 to-emerald-600 hover:from-rose-500 hover:to-emerald-500 disabled:opacity-40 text-white font-black text-xl shadow-2xl transition"
-              >
-                {participants.length === 0
-                  ? 'En attente d’au moins 1 danseur...'
-                  : `🕺 Lancer la course (${participants.length} joueur${participants.length > 1 ? 's' : ''}) !`}
-              </button>
+              <div className="space-y-2">
+                {isPocketMode &&
+                  participants.length > 0 &&
+                  pocketPendingCount > 0 && (
+                    <div className="text-xs font-bold text-amber-300 bg-amber-950/60 border border-amber-400/30 rounded-xl px-3.5 py-2 text-center">
+                      ⏳ {pocketPendingCount} joueur
+                      {pocketPendingCount > 1 ? 's doivent' : ' doit'} encore
+                      appuyer sur « Activer le capteur » sur leur téléphone
+                      (écran allumé en poche).
+                    </div>
+                  )}
+                <button
+                  type="button"
+                  disabled={participants.length === 0}
+                  onClick={startRace}
+                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 via-amber-500 to-emerald-600 hover:from-rose-500 hover:to-emerald-500 disabled:opacity-40 text-white font-black text-xl shadow-2xl transition"
+                >
+                  {participants.length === 0
+                    ? 'En attente d’au moins 1 danseur...'
+                    : `${isPocketMode ? '👖' : '🕺'} Lancer la course (${participants.length} joueur${participants.length > 1 ? 's' : ''}) !`}
+                </button>
+              </div>
             </div>
 
             {/* Colonne droite : QR Code + Code PIN */}
@@ -956,7 +1134,9 @@ export default function HostGroovePage({
                       ? 'FIGEZ-VOUS ! PAS UN GESTE !'
                       : doorState === 'warning'
                         ? 'PRÉPAREZ-VOUS À VOUS FIGER…'
-                        : 'DÉHANCHEZ-VOUS ! (GAUCHE ⇄ DROITE)'}
+                        : isPocketMode
+                          ? 'DÉHANCHEZ-VOUS EN POCHE ! (GAUCHE ⇄ DROITE)'
+                          : 'DÉHANCHEZ-VOUS ! (GAUCHE ⇄ DROITE)'}
                 </h2>
               </div>
             </div>
@@ -1186,17 +1366,21 @@ export default function HostGroovePage({
               </div>
             </div>
 
-            {/* Overlay Compte à Rebours 3, 2, 1 */}
+            {/* Overlay Compte à Rebours (3 s pouces / 5 s en poche) */}
             {phase === 'countdown' && (
               <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center z-30 text-center p-6">
                 <div className="text-sm font-black uppercase tracking-widest text-amber-300 mb-2">
-                  Préparez vos deux pouces sur GAUCHE et DROITE !
+                  {isPocketMode
+                    ? '👖 Téléphone en poche (écran allumé) ou à la hanche !'
+                    : 'Préparez vos deux pouces sur GAUCHE et DROITE !'}
                 </div>
                 <div className="text-8xl md:text-9xl font-black text-white animate-bounce">
                   {countdownSec}
                 </div>
                 <div className="text-slate-300 text-sm mt-3">
-                  Dès que la porte s’ouvre : on lâche tout !
+                  {isPocketMode
+                    ? 'Dès le GO, déhanchez-vous de droite à gauche — et statue quand la secrétaire arrive !'
+                    : 'Dès que la porte s’ouvre : on lâche tout !'}
                 </div>
               </div>
             )}
@@ -1333,21 +1517,59 @@ export default function HostGroovePage({
             </div>
           )}
 
-          {/* Actions de fin de course */}
-          <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <button
-              type="button"
-              onClick={startRace}
-              className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black text-base shadow-xl transition"
-            >
-              🔄 Rejouer la course (Même salon)
-            </button>
-            <Link
-              href="/host/dashboard"
-              className="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-base transition"
-            >
-              🎛️ Retour au Studio Hôte
-            </Link>
+          {/* Actions de fin de course : rejouer ou changer de variante avec le même salon */}
+          <div className="flex flex-col items-center gap-3 pt-2">
+            <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900/90 border border-white/15">
+              <button
+                type="button"
+                data-testid="podium-mode-thumbs"
+                aria-pressed={!isPocketMode}
+                onClick={() => selectControlMode('thumbs')}
+                className={`px-4 py-2 rounded-xl text-xs font-black transition ${
+                  !isPocketMode
+                    ? 'bg-emerald-600 text-white shadow'
+                    : 'text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                👆 Aux pouces
+              </button>
+              <button
+                type="button"
+                data-testid="podium-mode-pocket"
+                aria-pressed={isPocketMode}
+                onClick={() => selectControlMode('pocket')}
+                className={`px-4 py-2 rounded-xl text-xs font-black transition ${
+                  isPocketMode
+                    ? 'bg-amber-500 text-slate-950 shadow'
+                    : 'text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                👖 Téléphone en poche
+              </button>
+            </div>
+            <div className="flex flex-wrap justify-center gap-4">
+              <button
+                type="button"
+                onClick={startRace}
+                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black text-base shadow-xl transition"
+              >
+                🔄 Rejouer {isPocketMode ? 'en poche' : 'aux pouces'} (Même
+                salon)
+              </button>
+              <button
+                type="button"
+                onClick={returnToLobby}
+                className="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-base transition"
+              >
+                🏠 Retour au salon
+              </button>
+              <Link
+                href="/host/dashboard"
+                className="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-base transition"
+              >
+                🎛️ Retour au Studio Hôte
+              </Link>
+            </div>
           </div>
         </div>
       )}

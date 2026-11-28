@@ -2,7 +2,9 @@
 
 import {
   DEFAULT_QUESTION_DURATION_SEC,
-  TIME_TIL_CHOICE_REVEAL,
+  getChoiceRevealMs,
+  getExtractDurationSec,
+  playsFullRound,
 } from '@/constants'
 import { computeAnswerScore } from '@/scoring'
 import { Choice, Question, getYouTubeEmbedUrl } from '@/types/types'
@@ -28,6 +30,7 @@ export default function SoloQuestion({
   isLast,
   onAnswer,
   onNext,
+  themeId,
 }: {
   question: Question
   questionCount: number
@@ -36,6 +39,7 @@ export default function SoloQuestion({
   isLast: boolean
   onAnswer: (choice: Choice | null, score: number) => void
   onNext: () => void
+  themeId?: string | null
 }) {
   const [stage, setStage] = useState<Stage>('reading')
   const [chosen, setChosen] = useState<Choice | null>(null)
@@ -48,16 +52,22 @@ export default function SoloQuestion({
   onAnswerRef.current = onAnswer
 
   const isBlindTest = question.question_type === 'blind_test'
+  const choiceRevealMs = getChoiceRevealMs(themeId)
   const durationSec = question.audio_duration_sec || DEFAULT_QUESTION_DURATION_SEC
   const durationMs = durationSec * 1000
+  const extractDurationSec = getExtractDurationSec(themeId, durationSec)
+  // Quiz Lives (D84) : la réponse est verrouillée, la manche et le live vont au bout du chrono
+  const waitsForFullRound = playsFullRound(themeId)
+  const lockedRef = useRef<{ choice: Choice; score: number } | null>(null)
+  const [locked, setLocked] = useState<Choice | null>(null)
   const videoEmbedUrl = isBlindTest
     ? null
-    : getYouTubeEmbedUrl(question.video_url, question.audio_start_sec || 0, durationSec)
+    : getYouTubeEmbedUrl(question.video_url, question.audio_start_sec || 0, extractDurationSec)
   const hasAudioTrack = Boolean(question.audio_url && !videoEmbedUrl)
   const showImage = !isBlindTest && Boolean(question.image_url)
   const isPlaying = stage !== 'revealed'
   // Extrait vidéo retiré une fois terminé, avant la fin du chrono (D81)
-  const isVideoEnded = useExtractEnded(question.id, Boolean(videoEmbedUrl) && isPlaying, durationSec)
+  const isVideoEnded = useExtractEnded(question.id, Boolean(videoEmbedUrl) && isPlaying, extractDurationSec)
   const showVideo = Boolean(videoEmbedUrl) && isPlaying && !isVideoEnded
 
   const stopAudio = useCallback(() => {
@@ -65,12 +75,14 @@ export default function SoloQuestion({
   }, [audioRef])
 
   const reveal = useCallback(
-    (choice: Choice | null) => {
+    (choice: Choice | null, presetScore?: number) => {
       if (stageRef.current !== 'answering') return
       stageRef.current = 'revealed'
-      const score = choice
-        ? computeAnswerScore(choice.is_correct, Date.now() - startedAtRef.current, durationMs)
-        : 0
+      const score =
+        presetScore ??
+        (choice
+          ? computeAnswerScore(choice.is_correct, Date.now() - startedAtRef.current, durationMs)
+          : 0)
       setChosen(choice)
       setEarned(score)
       setStage('revealed')
@@ -80,24 +92,35 @@ export default function SoloQuestion({
     [durationMs, stopAudio]
   )
 
-  // Lecture de 5 s, puis choix et chrono (timers en setTimeout : D11)
+  const choose = (choice: Choice) => {
+    if (!waitsForFullRound) return reveal(choice)
+    if (lockedRef.current || stageRef.current !== 'answering') return
+    const score = computeAnswerScore(choice.is_correct, Date.now() - startedAtRef.current, durationMs)
+    lockedRef.current = { choice, score }
+    setLocked(choice)
+  }
+
+  // Lecture de 5 s (10 s pour le quiz Lives, D83), puis choix et chrono (timers en setTimeout : D11)
   useEffect(() => {
     stopAudio()
     const readingTimer = setTimeout(() => {
       stageRef.current = 'answering'
       startedAtRef.current = Date.now()
       setStage('answering')
-    }, TIME_TIL_CHOICE_REVEAL)
+    }, choiceRevealMs)
     return () => {
       clearTimeout(readingTimer)
       stopAudio()
     }
-  }, [question.id, stopAudio])
+  }, [question.id, stopAudio, choiceRevealMs])
 
   // Chrono écoulé sans réponse
   useEffect(() => {
     if (stage !== 'answering') return
-    const timeUp = setTimeout(() => reveal(null), durationMs)
+    const timeUp = setTimeout(
+      () => reveal(lockedRef.current?.choice ?? null, lockedRef.current?.score),
+      durationMs
+    )
     return () => clearTimeout(timeUp)
   }, [stage, durationMs, reveal])
 
@@ -196,7 +219,7 @@ export default function SoloQuestion({
           <CountdownCircleTimer
             key={`solo_preview_${question.id}`}
             isPlaying
-            duration={TIME_TIL_CHOICE_REVEAL / 1000}
+            duration={choiceRevealMs / 1000}
             size={110}
             strokeWidth={8}
             colors={['#f43f5e', '#6366f1', '#F7B801', '#ef4444']}
@@ -226,12 +249,20 @@ export default function SoloQuestion({
               {({ remainingTime }) => <span className="text-xl font-black">{remainingTime}</span>}
             </CountdownCircleTimer>
           </div>
+          {locked && (
+            <p className="text-center text-sm font-bold text-slate-300">
+              Réponse enregistrée : profite du live jusqu’au bout 🎤
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5">
             {question.choices.map((choice, index) => (
               <button
                 key={choice.id}
-                onClick={() => reveal(choice)}
-                className={`px-4 py-5 w-full text-lg rounded-2xl text-white font-black text-left leading-snug shadow-lg active:scale-95 transition ${CHOICE_COLORS[index] ?? 'bg-slate-600'}`}
+                onClick={() => choose(choice)}
+                disabled={Boolean(locked)}
+                className={`px-4 py-5 w-full text-lg rounded-2xl text-white font-black text-left leading-snug shadow-lg active:scale-95 transition ${CHOICE_COLORS[index] ?? 'bg-slate-600'} ${
+                  locked ? (locked.id === choice.id ? 'ring-4 ring-white' : 'opacity-40') : ''
+                }`}
               >
                 {choice.body}
               </button>

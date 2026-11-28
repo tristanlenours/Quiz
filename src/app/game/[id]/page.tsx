@@ -164,7 +164,7 @@ export default function PlayerGamePage({
   }, [gameId, syncGameState])
 
   return (
-    <main className="bg-slate-950 min-h-screen">
+    <main className="bg-slate-950 min-h-[100dvh]">
       {/* Salon affiché seulement une fois l'univers du pack connu : jamais d'avatars d'un autre quiz */}
       {currentScreen === Screens.lobby &&
         (themeId ? (
@@ -174,7 +174,7 @@ export default function PlayerGamePage({
             themeId={themeId}
           />
         ) : (
-          <div className="min-h-screen bg-slate-950" />
+          <div className="min-h-[100dvh] bg-slate-950" />
         ))}
       {currentScreen === Screens.quiz &&
         questions &&
@@ -187,6 +187,7 @@ export default function PlayerGamePage({
             participant={participant}
             gameId={gameId}
             isAnswerRevealed={isAnswerRevealed}
+            themeId={themeId}
           />
         )}
       {currentScreen === Screens.results && participant && (
