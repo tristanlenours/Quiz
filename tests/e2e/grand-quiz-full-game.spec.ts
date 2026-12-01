@@ -5,7 +5,7 @@ import { runFullGame, type PlayerAction, type PlayerKey, type RoundScenario } fr
  * E2E « vraie soirée » sur le Grand Quiz Love Actually (20 manches actives, Décisions D31, D38, D67 à D69).
  *
  * Même moteur que le Warm-Up (1 TV + 4 manettes sur la vraie base), sur toutes
- * les manches du pack : images, 2 Blind Tests, 5 extraits YouTube, des questions en texte seul. À chaque
+ * les manches du pack : images, Blind Test audio, extraits YouTube, questions illustrées. À chaque
  * manche, la TV doit porter le bon média (extrait calé, bande-son, image
  * chargée) et les manettes n'afficher que la question et les réponses.
  */
@@ -16,13 +16,13 @@ type Actions = Record<PlayerKey, PlayerAction | null>
 const quick = (label: string, actions: Actions): RoundScenario => ({ label, reveal: 'auto', actions })
 
 const SCENARIO: RoundScenario[] = [
-  quick('Manche 1 — image, tout le monde répond → révélation automatique', {
+  quick('Manche 1 — extrait vidéo Joanna, tout le monde répond → révélation automatique', {
     titou: { at: 500, pick: 'correct' },
     chloe: { at: 1200, pick: 'correct' },
     sam: { at: 2000, pick: 'correct' },
     max: { at: 2600, pick: 'wrong' },
   }),
-  quick('Manche 2 — Blind Test Jump', {
+  quick('Manche 2 — extrait vidéo danse Jump', {
     titou: { at: 800, pick: 'correct' },
     chloe: { at: 1500, pick: 'correct' },
     sam: { at: 3000, pick: 'wrong' },
@@ -95,7 +95,7 @@ const SCENARIO: RoundScenario[] = [
     sam: { at: 2300, pick: 'correct' },
     max: { at: 1200, pick: 'correct' },
   }),
-  quick("Manche 12 — extrait de l'emballage (durée)", {
+  quick("Manche 12 — image, le super-héros dans la crèche", {
     titou: { at: 1500, pick: 'correct' },
     chloe: { at: 600, pick: 'correct' },
     sam: { at: 3300, pick: 'wrong' },

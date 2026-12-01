@@ -151,71 +151,112 @@ export default function SoloQuestion({
   }
 
   const correctChoice = question.choices.find((c) => c.is_correct)
+  const isAnswering = stage === 'answering'
+  const hasMedia =
+    showVideo || showImage || (isPlaying && isBlindTest) || (isPlaying && hasAudioTrack && audioBlocked)
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-slate-900 text-white">
-      <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950/90 border-b border-white/10">
+    <div
+      className="min-h-[100dvh] flex flex-col bg-slate-900 text-white"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
+      <div className="flex items-center justify-between gap-2 px-3.5 py-1.5 bg-slate-950/90 border-b border-white/10 flex-shrink-0">
         <span className="text-xs font-bold uppercase tracking-wider text-rose-300">
           {isBlindTest ? '🎵 Blind Test' : '🎬 Manche'} {question.order + 1}/{questionCount}
         </span>
+        {isAnswering && (
+          <div className="flex-shrink-0" aria-label="Temps restant">
+            <CountdownCircleTimer
+              key={`solo_answer_${question.id}`}
+              isPlaying
+              duration={durationSec}
+              size={38}
+              strokeWidth={4}
+              colors={['#f43f5e', '#6366f1', '#F7B801', '#ef4444']}
+              colorsTime={[Math.round(durationSec * 0.6), Math.round(durationSec * 0.3), 3, 0]}
+            >
+              {({ remainingTime }) => <span className="text-sm font-black">{remainingTime}</span>}
+            </CountdownCircleTimer>
+          </div>
+        )}
         <span className="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-mono font-black">
           {totalScore} pts
         </span>
       </div>
 
-      <div className="px-4 pt-3">
-        <h2 className="text-lg md:text-2xl bg-white text-slate-900 font-black p-3.5 rounded-2xl shadow">
+      <div className="px-3.5 pt-2 flex-shrink-0">
+        <h2 className="text-base sm:text-xl md:text-2xl bg-white text-slate-900 font-black px-3.5 py-2 sm:p-3.5 rounded-2xl shadow leading-snug">
           {question.body}
         </h2>
       </div>
 
       {/* Média : image, vidéo et son dès la lecture, comme sur la TV en live (D81) */}
-      <div className="flex flex-col items-center justify-center px-4 py-3 gap-3">
-        {showVideo && (
-          // Zoom recadré : le titre incrusté par YouTube peut donner la réponse (D48)
-          <div className="w-full max-w-3xl aspect-video rounded-2xl overflow-hidden shadow-lg bg-black">
-            <iframe
-              key={question.id}
-              src={videoEmbedUrl!}
-              title="Extrait vidéo"
-              allow="autoplay; encrypted-media; picture-in-picture"
-              className="w-full h-full border-0 scale-[1.35]"
+      {hasMedia && (
+        <div
+          className={`flex-shrink-0 flex flex-col items-center justify-center px-3.5 ${
+            isAnswering ? 'py-1.5 gap-1.5' : 'py-3 gap-3'
+          }`}
+        >
+          {showVideo && (
+            // Zoom recadré : le titre incrusté par YouTube peut donner la réponse (D48)
+            <div
+              className={`w-full aspect-video rounded-2xl overflow-hidden shadow-lg bg-black transition-all duration-200 ${
+                isAnswering
+                  ? 'max-w-[min(48rem,calc(22dvh*16/9))] sm:max-w-[min(48rem,calc(28dvh*16/9))]'
+                  : 'max-w-3xl'
+              }`}
+            >
+              <iframe
+                key={question.id}
+                src={videoEmbedUrl!}
+                title="Extrait vidéo"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                className="w-full h-full border-0 scale-[1.35]"
+              />
+            </div>
+          )}
+          {showImage && !showVideo && (
+            <img
+              src={question.image_url!}
+              alt="Illustration question"
+              className={`max-w-full rounded-2xl shadow-lg object-contain transition-all duration-200 ${
+                isAnswering ? 'max-h-[15dvh] sm:max-h-[24dvh]' : 'max-h-[36dvh]'
+              }`}
             />
-          </div>
-        )}
-        {showImage && !showVideo && (
-          <img
-            src={question.image_url!}
-            alt="Illustration question"
-            className="max-h-[38vh] max-w-full rounded-2xl shadow-lg object-contain"
-          />
-        )}
-        {isPlaying && isBlindTest && (
-          <div
-            className={`w-28 h-28 rounded-full border-8 border-slate-700 bg-gradient-to-tr from-rose-900 via-slate-950 to-indigo-900 flex items-center justify-center shadow-2xl ${
-              audioBlocked ? '' : 'animate-spin'
-            }`}
-            style={{ animationDuration: '4s' }}
-          >
-            <div className="w-10 h-10 rounded-full bg-rose-500 flex items-center justify-center text-xl">🎵</div>
-          </div>
-        )}
-        {isPlaying && hasAudioTrack && audioBlocked && (
-          <button
-            type="button"
-            onClick={retryAudio}
-            className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold"
-          >
-            ▶️ Lancer le son
-          </button>
-        )}
-        {showVideo && (
-          <p className="text-[11px] text-slate-400">Si la vidéo ne démarre pas, touche-la.</p>
-        )}
-      </div>
+          )}
+          {isPlaying && isBlindTest && (
+            <div
+              className={`rounded-full border-slate-700 bg-gradient-to-tr from-rose-900 via-slate-950 to-indigo-900 flex items-center justify-center shadow-2xl transition-all duration-200 ${
+                isAnswering ? 'w-14 h-14 border-4' : 'w-28 h-28 border-8'
+              } ${audioBlocked ? '' : 'animate-spin'}`}
+              style={{ animationDuration: '4s' }}
+            >
+              <div
+                className={`rounded-full bg-rose-500 flex items-center justify-center ${
+                  isAnswering ? 'w-6 h-6 text-sm' : 'w-10 h-10 text-xl'
+                }`}
+              >
+                🎵
+              </div>
+            </div>
+          )}
+          {isPlaying && hasAudioTrack && audioBlocked && (
+            <button
+              type="button"
+              onClick={retryAudio}
+              className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold"
+            >
+              ▶️ Lancer le son
+            </button>
+          )}
+          {showVideo && !isAnswering && (
+            <p className="text-[11px] text-slate-400">Si la vidéo ne démarre pas, touche-la.</p>
+          )}
+        </div>
+      )}
 
       {stage === 'reading' && (
-        <div className="flex flex-col items-center justify-center py-4 gap-2">
+        <div className="flex-1 flex flex-col items-center justify-center py-4 gap-2">
           <CountdownCircleTimer
             key={`solo_preview_${question.id}`}
             isPlaying
@@ -234,37 +275,28 @@ export default function SoloQuestion({
         </div>
       )}
 
-      {stage === 'answering' && (
-        <div className="mt-auto">
-          <div className="flex justify-center pb-1">
-            <CountdownCircleTimer
-              key={`solo_answer_${question.id}`}
-              isPlaying
-              duration={durationSec}
-              size={64}
-              strokeWidth={6}
-              colors={['#f43f5e', '#6366f1', '#F7B801', '#ef4444']}
-              colorsTime={[Math.round(durationSec * 0.6), Math.round(durationSec * 0.3), 3, 0]}
-            >
-              {({ remainingTime }) => <span className="text-xl font-black">{remainingTime}</span>}
-            </CountdownCircleTimer>
-          </div>
+      {isAnswering && (
+        <div className="flex-1 min-h-0 flex flex-col px-3.5 pt-1 pb-4">
           {locked && (
-            <p className="text-center text-sm font-bold text-slate-300">
+            <p className="text-center text-sm font-bold text-slate-300 mb-2 flex-shrink-0">
               Réponse enregistrée : profite du live jusqu’au bout 🎤
             </p>
           )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5">
+          {/* Grille extensible mobile-first, alignée sur la Manette live (D91, D94) */}
+          <div
+            data-testid="solo-choices-grid"
+            className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-[repeat(4,minmax(68px,1fr))] sm:grid-rows-[repeat(2,minmax(100px,1fr))] gap-2 sm:gap-3 w-full max-w-3xl mx-auto max-h-[580px]"
+          >
             {question.choices.map((choice, index) => (
               <button
                 key={choice.id}
                 onClick={() => choose(choice)}
                 disabled={Boolean(locked)}
-                className={`px-4 py-5 w-full text-lg rounded-2xl text-white font-black text-left leading-snug shadow-lg active:scale-95 transition ${CHOICE_COLORS[index] ?? 'bg-slate-600'} ${
+                className={`px-4 py-2.5 sm:py-3.5 w-full h-full text-lg sm:text-2xl rounded-2xl text-white font-black flex items-center justify-center text-center leading-snug shadow-lg active:scale-95 transition select-none touch-manipulation ${CHOICE_COLORS[index] ?? 'bg-slate-600'} ${
                   locked ? (locked.id === choice.id ? 'ring-4 ring-white' : 'opacity-40') : ''
                 }`}
               >
-                {choice.body}
+                <span>{choice.body}</span>
               </button>
             ))}
           </div>
@@ -272,7 +304,7 @@ export default function SoloQuestion({
       )}
 
       {stage === 'revealed' && (
-        <div className="mt-auto p-3.5 space-y-3">
+        <div className="flex-1 flex flex-col px-3.5 pt-2 pb-5 gap-3 w-full max-w-3xl mx-auto">
           <div className="text-center">
             <div className="text-2xl font-black">
               {chosen?.is_correct ? `Exact ! +${earned} pts` : chosen ? 'Dommage !' : 'Temps écoulé !'}
@@ -320,7 +352,7 @@ export default function SoloQuestion({
 
           <button
             onClick={onNext}
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-indigo-600 font-black text-lg shadow-xl active:scale-95 transition"
+            className="mt-auto w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-indigo-600 font-black text-lg shadow-xl active:scale-95 transition"
           >
             {isLast ? '🏆 Voir mon score' : 'Manche suivante →'}
           </button>

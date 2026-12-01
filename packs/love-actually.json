@@ -7,12 +7,12 @@
     {
       "order": 0,
       "question_type": "quiz",
-      "body": "Quelle chanson la petite Joanna interprète-t-elle au spectacle de Noël de l'école ?",
-      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/love-actually/q12.png",
+      "body": "🎬 Quelle chanson la petite Joanna interprète-t-elle au spectacle de Noël de l'école ?",
+      "image_url": null,
       "audio_url": null,
-      "audio_start_sec": 0,
+      "audio_start_sec": 63,
       "audio_duration_sec": 20,
-      "video_url": null,
+      "video_url": "https://www.youtube.com/watch?v=6qCC7B0xtIw",
       "reveal_title": null,
       "reveal_artist": null,
       "reveal_cover_url": null,
@@ -25,16 +25,16 @@
     },
     {
       "order": 1,
-      "question_type": "blind_test",
-      "body": "🎵 Blind Test : Sur quel tube des Pointer Sisters le Premier ministre se déhanche-t-il dans les couloirs du 10 Downing Street ?",
+      "question_type": "quiz",
+      "body": "🎬 Blind Test vidéo : Sur quel tube des Pointer Sisters le Premier ministre se déhanche-t-il dans les couloirs du 10 Downing Street ?",
       "image_url": null,
-      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a9/b6/16/a9b61684-87c1-2b2a-b255-5b951a4dcaff/mzaf_17251563327851743190.plus.aac.p.m4a",
-      "audio_start_sec": 0,
+      "audio_url": null,
+      "audio_start_sec": 25,
       "audio_duration_sec": 30,
-      "video_url": null,
-      "reveal_title": "Jump (For My Love)",
-      "reveal_artist": "The Pointer Sisters",
-      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Features124/v4/95/09/e9/9509e928-9968-3741-6007-64db9481c5af/dj.xwzhbsih.jpg/600x600bb.jpg",
+      "video_url": "https://www.youtube.com/watch?v=NxfkdHO0l3M",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
       "choices": [
         { "body": "Jump (For My Love)", "is_correct": true },
         { "body": "I'm So Excited", "is_correct": false },
@@ -296,20 +296,20 @@
     {
       "order": 15,
       "question_type": "quiz",
-      "body": "🎬 Regardez l'extrait : Combien de temps dure l'emballage du collier dans le film (temps réel, pas ressenti) ?",
-      "image_url": null,
+      "body": "Dans le spectacle de la Nativité de l'école, quel super-héros s'invite parmi les personnages autour de la crèche ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/love-actually/nativite-creche.jpg",
       "audio_url": null,
-      "audio_start_sec": 72,
+      "audio_start_sec": 0,
       "audio_duration_sec": 30,
-      "video_url": "https://www.youtube.com/watch?v=1C_hd1y8ncU",
+      "video_url": null,
       "reveal_title": null,
       "reveal_artist": null,
       "reveal_cover_url": null,
       "choices": [
-        { "body": "Moins d'une minute", "is_correct": false },
-        { "body": "Entre 1 et 2 minutes", "is_correct": false },
-        { "body": "Entre 2 et 3 minutes", "is_correct": true },
-        { "body": "Deux bonnes heures", "is_correct": false }
+        { "body": "Batman", "is_correct": false },
+        { "body": "Spider-Man", "is_correct": true },
+        { "body": "Superman", "is_correct": false },
+        { "body": "Zorro", "is_correct": false }
       ]
     },
     {
@@ -440,10 +440,10 @@
       "reveal_artist": null,
       "reveal_cover_url": null,
       "choices": [
-        { "body": "Chubby", "is_correct": false },
-        { "body": "Plumpy", "is_correct": true },
-        { "body": "Piggy", "is_correct": false },
-        { "body": "Dumpling", "is_correct": false }
+        { "body": "Chubby (Rondouillette)", "is_correct": false },
+        { "body": "Plumpy (Bouboule)", "is_correct": true },
+        { "body": "Piggy (Cochonnette)", "is_correct": false },
+        { "body": "Dumpling (Boulette)", "is_correct": false }
       ]
     },
     {

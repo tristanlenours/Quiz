@@ -208,10 +208,10 @@ test('3. Grand Quiz « 🎄 Love Actually — Le Grand Quiz (20 manches) » : in
   assert.equal(questions.length, 20, 'Le grand quiz Love actually doit avoir 20 questions actives (D69)')
   assert.equal(mainPack.questions.length, 26, 'Les questions désactivées restent en base (D38)')
 
-  // D30 : des blind tests et des extraits vidéo ponctuent le quiz
+  // D30 / D95 : au moins 1 Blind Test audio + des extraits vidéo ponctuent le quiz
   assert.ok(
-    questions.filter((q) => q.question_type === 'blind_test' && q.audio_url && q.reveal_title).length >= 2,
-    'Le grand quiz doit inclure au moins 2 Blind Tests'
+    questions.filter((q) => q.question_type === 'blind_test' && q.audio_url && q.reveal_title).length >= 1,
+    'Le grand quiz doit inclure au moins 1 Blind Test audio'
   )
   assert.ok(
     questions.filter((q) => q.video_url).length >= 5,
