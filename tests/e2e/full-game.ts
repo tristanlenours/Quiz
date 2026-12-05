@@ -746,12 +746,12 @@ export async function runFullGame(
           })
         )
 
-        // 8. Top 5 provisoire de l'hôte = la base (D106)
+        // 8. Top 9 provisoire de l'hôte = la base (D107)
         if (standings.length > 0) {
-          const top5 = host.getByText('🏆 Top 5 Provisoire').locator('..')
-          await expect(top5).toBeVisible({ timeout: 8000 })
-          for (const s of standings.slice(0, 5)) {
-            await expect(top5).toContainText(`${s.total_score} pts`)
+          const top9 = host.getByText('🏆 Top 9 Provisoire').locator('..')
+          await expect(top9).toBeVisible({ timeout: 8000 })
+          for (const s of standings.slice(0, 9)) {
+            await expect(top9).toContainText(`${s.total_score} pts`)
           }
         }
         log(

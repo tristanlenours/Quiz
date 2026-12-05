@@ -591,14 +591,26 @@ export default function Quiz({
               ))}
             </div>
 
-            {/* Classement Top 5 provisoire en direct sur l'Écran Hôte (Décisions D21, D106) */}
+            {/* Classement Top 9 provisoire en direct sur l'Écran Hôte (Décisions D21, D107) */}
             {liveStandings.length > 0 && (
-              <div className="bg-slate-950/90 border border-white/15 rounded-2xl p-3.5 min-w-[300px] shadow-xl">
+              <div
+                className={`bg-slate-950/90 border border-white/15 rounded-2xl p-3.5 shadow-xl ${
+                  liveStandings.length > 5
+                    ? 'min-w-[500px] max-w-xl'
+                    : 'min-w-[300px]'
+                }`}
+              >
                 <div className="text-xs font-bold uppercase tracking-widest text-amber-300 text-center mb-2.5">
-                  🏆 Top 5 Provisoire
+                  🏆 Top 9 Provisoire
                 </div>
-                <div className="space-y-1.5">
-                  {liveStandings.slice(0, 5).map((row, idx) => {
+                <div
+                  className={
+                    liveStandings.length > 5
+                      ? 'grid grid-flow-col grid-rows-5 grid-cols-2 gap-1.5'
+                      : 'space-y-1.5'
+                  }
+                >
+                  {liveStandings.slice(0, 9).map((row, idx) => {
                     const pRow = row.participant_id
                       ? participantById.get(row.participant_id)
                       : null
@@ -610,9 +622,9 @@ export default function Quiz({
                     return (
                       <div
                         key={row.participant_id}
-                        className="flex items-center justify-between gap-3 bg-slate-900/90 border border-white/10 px-3 py-1.5 rounded-xl"
+                        className="flex items-center justify-between gap-2.5 bg-slate-900/90 border border-white/10 px-2.5 py-1.5 rounded-xl min-w-0"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="flex items-center gap-2 min-w-0">
                           <span
                             className={`w-6 text-center flex-shrink-0 ${
                               idx < 3

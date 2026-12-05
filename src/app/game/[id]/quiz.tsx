@@ -355,11 +355,11 @@ export default function Quiz({
             </div>
           )}
 
-          {/* Top 5 provisoire en direct à chaque révélation (Décisions D21, D106) */}
+          {/* Top 9 provisoire en direct à chaque révélation (Décisions D21, D107) */}
           {leaderboard.length > 0 && (
             <div className="bg-slate-950/90 border border-white/10 rounded-2xl p-3.5 max-w-sm w-full">
               <div className="text-[11px] font-bold uppercase tracking-widest text-amber-300 text-center mb-2.5">
-                🏆 Top 5 Provisoire
+                🏆 Top 9 Provisoire
               </div>
               <div className="flex justify-center items-end gap-3">
                 {[1, 0, 2].map((podiumIdx) => {
@@ -405,15 +405,15 @@ export default function Quiz({
                 })}
               </div>
               {leaderboard.length > 3 && (
-                <div className="mt-2.5 space-y-1.5">
-                  {leaderboard.slice(3, 5).map((row, idx) => {
+                <div className="mt-2.5 space-y-1">
+                  {leaderboard.slice(3, 9).map((row, idx) => {
                     const idInfo = getParticipantIdentity(row)
                     const rank = idx + 4
                     const isMe = row.participant_id === playerId
                     return (
                       <div
                         key={row.participant_id}
-                        className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${
+                        className={`flex items-center justify-between gap-2 px-2.5 py-1 rounded-xl border ${
                           isMe
                             ? 'bg-indigo-500/20 border-indigo-400/50'
                             : 'bg-slate-900/80 border-white/10'
@@ -427,10 +427,10 @@ export default function Quiz({
                             <img
                               src={idInfo.avatar.imageUrl}
                               alt={idInfo.avatar.name}
-                              className="w-7 h-7 rounded-full object-cover border border-slate-500 flex-shrink-0"
+                              className="w-6 h-6 rounded-full object-cover border border-slate-500 flex-shrink-0"
                             />
                           ) : (
-                            <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-xs flex-shrink-0">
+                            <div className="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-[10px] flex-shrink-0">
                               🎮
                             </div>
                           )}
