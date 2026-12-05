@@ -25,8 +25,9 @@ const db = createClient(
 const UNIVERSES = [
   { theme: 'lives', badge: 'Thème Lives', folder: 'lives' },
   { theme: 'scenes_films', badge: 'Thème Scènes musicales de films', folder: 'scenes-films' },
+  { theme: 'la_noelle', badge: 'Thème La Noëlle', folder: 'la-noelle' },
 ]
-const OTHER_FOLDERS = ['love-actually', 'harry-potter', 'retro-2026', 'lives', 'scenes-films']
+const OTHER_FOLDERS = ['love-actually', 'harry-potter', 'retro-2026', 'lives', 'scenes-films', 'la-noelle']
 
 for (const u of UNIVERSES) {
   test(`${u.badge} : le Salon propose les 15 avatars de l’univers`, async ({ page }) => {

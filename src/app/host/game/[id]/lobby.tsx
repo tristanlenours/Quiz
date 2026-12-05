@@ -24,6 +24,8 @@ export default function Lobby({
 }) {
   const theme = getUniverseTheme(themeId)
   const isLoveActually = theme.id === 'love_actually'
+  const isLaNoelle = theme.id === 'la_noelle'
+  const isFestive = isLoveActually || isLaNoelle
   const LOBBY_PLAYLIST = theme.lobbyPlaylist
   const { Canvas } = useQRCode()
   const [joinUrl, setJoinUrl] = useState('')
@@ -106,8 +108,8 @@ export default function Lobby({
         preload="auto"
       />
 
-      {isLoveActually && <Snowfall flakes={36} />}
-      {isLoveActually && (
+      {isFestive && <Snowfall flakes={36} />}
+      {isFestive && (
         <Garland
           bulbs={30}
           lit
@@ -118,7 +120,7 @@ export default function Lobby({
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 max-w-6xl w-full mx-auto">
         <div
           className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border ${
-            isLoveActually
+            isFestive
               ? 'bg-rose-500/20 border-amber-400/40 text-amber-200'
               : 'bg-rose-500/20 border-rose-400/30 text-rose-300'
           }`}
@@ -169,6 +171,21 @@ export default function Lobby({
           </div>
           <ChristmasTree className="hidden sm:block h-36 md:h-40 w-auto shrink-0 drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]" />
         </div>
+      ) : isLaNoelle ? (
+        <div className="relative z-10 max-w-6xl w-full mx-auto flex items-center justify-center gap-6 md:gap-10 my-2">
+          <ChristmasTree className="hidden sm:block h-32 md:h-36 w-auto shrink-0 drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]" />
+          <div className="text-center flex-1 min-w-0">
+            <h1 className="text-3xl md:text-5xl font-black tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]">
+              {quizName || 'Prêts à jouer ?'}
+            </h1>
+            <p className="text-amber-100/90 text-sm md:text-base mt-1.5">
+              Scannez le QR code sur votre téléphone et{' '}
+              <strong className="text-white">{theme.hostLobbyIntro}</strong>{' '}
+              avant qu&apos;on vous le pique !
+            </p>
+          </div>
+          <ChristmasTree className="hidden sm:block h-32 md:h-36 w-auto shrink-0 drop-shadow-[0_12px_24px_rgba(0,0,0,0.55)]" />
+        </div>
       ) : (
         <div className="relative z-10 text-center my-3">
           <h1 className="text-3xl md:text-5xl font-black tracking-tight">
@@ -184,7 +201,7 @@ export default function Lobby({
 
       <div
         className={`relative z-10 max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch my-3 rounded-3xl p-6 md:p-8 shadow-2xl border ${
-          isLoveActually
+          isFestive
             ? 'bg-slate-900/85 backdrop-blur-sm border-amber-400/25'
             : 'bg-slate-900/90 border-white/15'
         }`}
@@ -194,7 +211,7 @@ export default function Lobby({
             {pinCode && (
               <div
                 className={`bg-slate-950 rounded-2xl px-6 py-3 text-center border ${
-                  isLoveActually
+                  isFestive
                     ? 'border-amber-400/40 shadow-lg shadow-amber-950/30'
                     : 'border-rose-500/40'
                 }`}
@@ -204,7 +221,7 @@ export default function Lobby({
                 </div>
                 <div
                   className={`text-3xl md:text-4xl font-mono font-black tracking-widest ${
-                    isLoveActually ? 'text-amber-300' : 'text-rose-400'
+                    isFestive ? 'text-amber-300' : 'text-rose-400'
                   }`}
                 >
                   {pinCode}

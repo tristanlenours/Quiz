@@ -136,30 +136,30 @@
       "order": 4,
       "question_type": "quiz",
       "is_disabled": false,
-      "body": "🌊 Reconversion après Poudlard : dans Swiss Army Man, Harry joue un cadavre qui devient…",
-      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/harry-potter/acteur-harry.jpg",
-      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e7/3f/f6/e73ff637-6770-63d1-54b1-f58ba11167fb/mzaf_1920378698193191158.plus.aac.p.m4a",
-      "audio_start_sec": 0,
+      "body": "🌊 Après le quidisch, Harry s'est reconverti en cadavre multi-fonctions (ici en jet-ski péteur). Dans la suite du film, à quoi d'autre son corps sert-il vraiment ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 125,
       "audio_duration_sec": 30,
-      "video_url": null,
+      "video_url": "https://www.youtube.com/watch?v=JMBOsy-uZ5g",
       "reveal_title": null,
       "reveal_artist": null,
       "reveal_cover_url": null,
       "choices": [
         {
-          "body": "Un deltaplane à hoquet",
+          "body": "De barbecue à saucisses",
           "is_correct": false
         },
         {
-          "body": "Un pédalo de compétition",
+          "body": "De borne Wi-Fi 5G",
           "is_correct": false
         },
         {
-          "body": "Un jet-ski péteur",
+          "body": "De boussole (grâce à son érection)",
           "is_correct": true
         },
         {
-          "body": "Le sosie officiel de Frodon",
+          "body": "De balai de quidisch homologué",
           "is_correct": false
         }
       ]

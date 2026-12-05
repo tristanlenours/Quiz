@@ -302,12 +302,46 @@ const NEUTRAL_VOICE: Voice = {
   },
 }
 
+// Univers La Noëlle (D105) : chroniqueur de veillée de Noël surannée, sans citer aucune réponse du quiz
+const LA_NOELLE_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `🎄 ${s.displayName} : un sans-faute digne de l’étoile au sommet du sapin`,
+    great: (s) => `✨ ${s.displayName} brille comme une guirlande toute neuve`,
+    ok: (s) => `🧣 ${s.displayName} tient bon au chaud près de la cheminée`,
+    meh: (s) => `🛷 ${s.displayName} a pris quelques congères en chemin`,
+    disaster: (s) => `🧦 ${s.displayName} repart avec une clémentine et un morceau de charbon`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : une veillée de la Noëlle sans l’ombre d’un faux pas, la salle réclame une seconde part de bûche.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points, un très beau réveillon cinématographique.`,
+    ok: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points, de quoi s’asseoir dignement autour du sapin.`,
+    meh: (s, who) => `${who} s'arrête à ${score(s)} et ${s.totalScore} points : quelques classiques des fêtes ont visiblement pris la poussière.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points : on dirait quelqu’un qui s’est endormi devant le bêtisier avant minuit.`,
+  },
+  trait: {
+    speedster: (s) => `Réponses déballées plus vite que les cadeaux du 25 au matin : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Chaque manche a été savourée comme un marron glacé : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `La deuxième partie de la veillée a tout rallumé, comme une belle flambée dans l’âtre.`,
+    fader: () => `Départ plein d’entrain au vin chaud, puis une petite sieste digestive sur la fin.`,
+    ghost: (s) => `${s.timeouts} manches laissées au chrono : les yeux ont sans doute admiré les guirlandes un peu trop longtemps.`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d'affilée, un vrai chapelet de boules dorées.`,
+  },
+  closer: {
+    perfect: 'Joyeuse Noëlle, et chapeau bas devant tant de panache !',
+    great: 'Un dernier verre de lait de poule et la couronne est à portée.',
+    ok: 'Une bien honnête veillée, on remettra une bûche l’an prochain.',
+    meh: 'Un petit marathon de films d’hiver sous le plaid s’impose.',
+    disaster: 'Qu’à cela ne tienne : l’essentiel à la Noëlle, c’est de ne pas rester seul au coin du feu.',
+  },
+}
+
 const VOICES: Record<string, Voice> = {
   love_actually: LOVE_ACTUALLY_VOICE,
   harry_potter: HARRY_POTTER_VOICE,
   retro_2026: RETRO_2026_VOICE,
   lives: LIVES_VOICE,
   scenes_films: SCENES_FILMS_VOICE,
+  la_noelle: LA_NOELLE_VOICE,
 }
 
 export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
@@ -336,6 +370,8 @@ const TONES: Record<string, string> = {
     "Tu es un critique de cinéma facétieux, drôle et bienveillant qui commente la séance solo d'un cinéphile. Le rôle choisi par le joueur est un acteur réel : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucun film, aucune chanson, aucun artiste ni aucun lieu.",
   retro_2026:
     "Tu es un chroniqueur de revue de presse satirique, vif et bienveillant qui conclut la rétro de l'année 2026. Le personnage incarné est une personnalité réelle : ne dis rien sur elle, aucune affirmation ni accusation, mentionne-la seulement comme le rôle choisi par le joueur. Ne cite aucun événement de l'année.",
+  la_noelle:
+    "Tu es le maître de cérémonie facétieux, chaleureux et légèrement suranné d'une « Veillée cinématographique de la Noëlle » (qui dit toujours « la Noëlle »). Commente la partie solo avec panache et bonne humeur hivernale. Ne cite aucun film, aucune chanson, aucun chanteur, aucune ville, aucun bâtiment, aucun ingrédient ni aucun chien précis du quiz, hors du personnage incarné par le joueur, et ne mentionne jamais Love Actually.",
 }
 
 export function buildSoloSystemInstruction(themeId: string): string {

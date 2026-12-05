@@ -717,6 +717,43 @@ const SCENES_FILMS_VOICE: StageVoice = {
   hardestLabel: 'La scène qui a fait le plus de victimes',
 }
 
+// Univers La Noëlle (D105) : chronique surannée et festive, sans aucun élément Love Actually ni spoil
+const LA_NOELLE_VOICE: StageVoice = {
+  themeId: 'la_noelle',
+  emptyHeadline: '🎄 Veillée bien calme : personne n’a pris le buzzer',
+  emptyChronicle:
+    'Aucune réponse enregistrée pour cette veillée de la Noëlle. Les bûches restent au chaud pour la prochaine séance !',
+  closeHeadline: (w, q) => `🎄 Quel final de la Noëlle ! ${w} arrache « ${q} » sous le sapin !`,
+  bigHeadline: (w, q) => `👑 Étoile du Sapin : ${w} triomphe sur « ${q} » !`,
+  winnerTitle: 'Grand lauréat de la Veillée de la Noëlle',
+  defaultQuip: 'a illuminé toute la veillée comme une guirlande toute neuve',
+  quips: {
+    ln_kevin: 'a piégé toute la concurrence sans même quitter le salon',
+    ln_harry: 'a raflé le butin de la soirée sans se brûler les doigts',
+    ln_mcclane: 'a sauvé la veillée de la Noëlle en débardeur et avec panache',
+    ln_therese: 'a tricoté une victoire de haute volée, maille après maille',
+    ln_pierre: 'a répondu au standard de la victoire avec une courtoisie imperturbable',
+    ln_felix: 'a mis tout le monde au pas avant même le réveillon',
+    ln_zezette: 'a rempli sa poussette de points jusqu’au dernier tour',
+    ln_grinch: 'a finalement volé la première place à toute la tablée',
+    ln_buddy: 'a bondi de joie sur le podium avec l’enthousiasme d’un grand lutin',
+    ln_edward: 'a taillé une victoire sur mesure avec une délicatesse rare',
+    ln_billy: 'a géré la soirée sans jamais enfreindre la moindre consigne',
+    ln_scrooge: 'a gardé tous les points pour lui, sans un seul fantôme à l’horizon',
+    ln_bailey: 'a fait tinter la clochette de la victoire dans tout le salon',
+    ln_griswold: 'a enfin réussi à allumer les 25 000 ampoules du podium',
+    ln_howard: 'a décroché la figurine suprême du 24 décembre avant tout le monde',
+  },
+  tieLine: 'termine à égalité parfaite : il faudra partager la bûche en deux.',
+  awards: {
+    speed: 'Éclair du Traîneau',
+    sniper: 'Étoile du Sapin',
+    finisher: 'Bûche de la Dernière Heure',
+    brave: ['Chaussette sur la Cheminée', 'manches jouées pour la beauté de la veillée.'],
+  },
+  hardestLabel: 'La manche qui a fait fondre les bonshommes de neige',
+}
+
 function buildStageAnalysis(
   voice: StageVoice,
   quizName: string,
@@ -906,7 +943,7 @@ function buildHarryPotterPrompt(ctx: ChronicleContext): PromptPair {
 
   return {
     systemInstruction: `Tu es Albus Dumbledore prononçant le discours du banquet de fin d'année à Poudlard après un quiz Harry Potter entre amis.
-Ton : quelqu'un qui n'a vu les films que de très loin, très sûr de lui et délicieusement approximatif (« je crois », « ou l'inverse », « c'est dans le 2 »). Vrais noms des personnages, descriptions toutes de travers, vannes bienveillantes, zéro cliché plat d'animateur TV, aucun chiffre inventé.`,
+Ton : quelqu'un qui n'a vu les films que de très loin, très sûr de lui et délicieusement approximatif (« je crois », « ou l'inverse », « c'est dans le 2 »). Reprends tels quels les surnoms décalés des personnages incarnés par les joueurs (Rouquin malin, Gandalf, Le nain géant, Le Poufsouf, Gollum…), descriptions toutes de travers, vannes bienveillantes, zéro cliché plat d'animateur TV, aucun chiffre inventé.`,
     prompt: `Pack : "${quizName}" (${totalQuestions} manches)
 Coupe des Maisons : ${houseLines.length > 0 ? houseLines.join(' | ') : 'Aucune maison'}
 ${highlights.length > 0 ? `Temps forts :\n${highlights.map((h) => `- ${h}`).join('\n')}\n` : ''}Classement :
@@ -960,6 +997,8 @@ const STAGE_PERSONAS: Record<string, string> = {
     "Tu es un critique rock gouailleur, drôle et bienveillant qui signe le compte rendu d'une soirée Quiz « Lives » entre amis",
   scenes_films:
     "Tu es un critique de cinéma facétieux, drôle et bienveillant qui écrit la critique d'une soirée Quiz « Scènes musicales de films » entre amis",
+  la_noelle:
+    "Tu es le maître de cérémonie chaleureux, facétieux et délicieusement suranné d'une « Veillée cinématographique de la Noëlle » entre amis (tu emploies volontiers l'expression « la Noëlle »). N'évoque jamais Love Actually",
 }
 
 function buildLoveActuallyPrompt(ctx: ChronicleContext): PromptPair {
@@ -1188,9 +1227,15 @@ export async function POST(request: Request) {
       }
 
       const isRetro = themeId === 'retro_2026'
-      // Univers Lives et Scènes musicales de films (D88)
+      // Univers Lives, Scènes musicales de films (D88) et La Noëlle (D105)
       const stageVoice =
-        themeId === 'lives' ? LIVES_VOICE : themeId === 'scenes_films' ? SCENES_FILMS_VOICE : null
+        themeId === 'lives'
+          ? LIVES_VOICE
+          : themeId === 'scenes_films'
+          ? SCENES_FILMS_VOICE
+          : themeId === 'la_noelle'
+          ? LA_NOELLE_VOICE
+          : null
       const baseAnalysis = stageVoice
         ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions)
         : (isHarryPotter

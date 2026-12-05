@@ -132,10 +132,15 @@ export default function Lobby({
                 </h1>
                 {identity.characterName && (
                   <div className="text-sm font-bold text-rose-300 mt-0.5">
-                    alias {identity.characterName}{' '}
-                    <span className="text-slate-400 font-normal">
-                      ({identity.avatar?.actor})
-                    </span>
+                    alias {identity.characterName}
+                    {identity.avatar?.actor && (
+                      <>
+                        {' '}
+                        <span className="text-slate-400 font-normal">
+                          ({identity.avatar.actor})
+                        </span>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -390,10 +395,15 @@ function Register({
               {selectedAvatar.emoji} Ton rôle sélectionné
             </div>
             <div className="text-base font-black text-white truncate">
-              {selectedAvatar.name}{' '}
-              <span className="text-xs font-normal text-slate-400">
-                ({selectedAvatar.actor})
-              </span>
+              {selectedAvatar.name}
+              {selectedAvatar.actor && (
+                <>
+                  {' '}
+                  <span className="text-xs font-normal text-slate-400">
+                    ({selectedAvatar.actor})
+                  </span>
+                </>
+              )}
             </div>
             <div className="text-xs text-slate-300 italic line-clamp-1">
               {selectedAvatar.tagline}
@@ -436,18 +446,18 @@ function Register({
                   {takenBy ? '🔒' : isSelected ? '✅' : avatar.emoji}
                 </span>
               </div>
-              <div className="mt-1.5 text-[11px] font-black text-white leading-tight line-clamp-2">
+              <div className="mt-1.5 text-[11px] font-black text-white leading-tight line-clamp-3">
                 {avatar.name}
               </div>
               {takenBy ? (
                 <div className="mt-0.5 text-[9px] font-bold text-amber-300 bg-amber-950/80 px-1.5 py-0.5 rounded-full truncate max-w-full">
                   Pris par {takenBy}
                 </div>
-              ) : (
+              ) : avatar.actor ? (
                 <div className="mt-0.5 text-[9px] text-slate-400 truncate max-w-full">
                   {avatar.actor}
                 </div>
-              )}
+              ) : null}
             </button>
           )
         })}

@@ -283,7 +283,8 @@ function Results({
           </h2>
           {identity.characterName && (
             <div className="text-xs font-bold text-rose-300">
-              alias {identity.characterName} ({identity.avatar?.actor})
+              alias {identity.characterName}
+              {identity.avatar?.actor ? ` (${identity.avatar.actor})` : ''}
             </div>
           )}
         </div>

@@ -191,22 +191,23 @@ function wizard(
 }
 
 // Identifiants préfixés `hp_` : pas de collision avec Love Actually (ex. `harry`)
+// Ton « à peu près » (D103) : surnoms décalés, zéro nom d'acteur (ça ferait trop vrai connaisseur)
 export const HARRY_POTTER_AVATARS: AvatarCharacter[] = [
-  wizard('hp_harry', 'Harry Potter', 'Daniel Radcliffe', 'Le petit à lunettes. Il a un truc au front, un éclair ou une griffure', 'gryffondor'),
-  wizard('hp_hermione', 'Hermione Granger', 'Emma Watson', 'Celle qui sait tout. Elle lève la main, ça c’est sûr', 'gryffondor'),
-  wizard('hp_ron', 'Ron Weasley', 'Rupert Grint', 'Le copain. Il est dans tous les films, je crois, il mange', 'gryffondor'),
-  wizard('hp_neville', 'Neville Londubat', 'Matthew Lewis', 'Au début il est nul, à la fin il est bien. Ou l’inverse', 'gryffondor'),
-  wizard('hp_twins', 'Fred & George', 'James & Oliver Phelps', 'Deux frères, ou le même en deux fois. Ils font des blagues', 'gryffondor'),
-  wizard('hp_hagrid', 'Rubeus Hagrid', 'Robbie Coltrane', 'Le grand barbu. Il est gentil, mais il a l’air sale', 'gryffondor'),
-  wizard('hp_dumbledore', 'Albus Dumbledore', 'Michael Gambon', 'Le directeur. Il est vieux, à un moment il part, je crois', 'gryffondor'),
-  wizard('hp_mcgonagall', 'Minerva McGonagall', 'Maggie Smith', 'La prof sévère avec le chapeau. Il paraît qu’elle est sympa', 'gryffondor'),
-  wizard('hp_draco', 'Drago Malefoy', 'Tom Felton', 'Le blond pas sympa. Son père a un souci avec quelqu’un', 'serpentard'),
-  wizard('hp_snape', 'Severus Rogue', 'Alan Rickman', 'Le prof qui fait la tête. À la fin on apprend un truc, j’ai pas suivi', 'serpentard'),
-  wizard('hp_bellatrix', 'Bellatrix Lestrange', 'Helena Bonham Carter', 'La dame aux cheveux. Elle crie beaucoup, elle a l’air fatiguée', 'serpentard'),
-  wizard('hp_voldemort', 'Lord Voldemort', 'Ralph Fiennes', 'Le méchant sans nez. C’est très bien expliqué dans le 2, ou le 4', 'serpentard'),
-  wizard('hp_luna', 'Luna Lovegood', 'Evanna Lynch', 'La blonde un peu à côté. On l’aime bien, sans trop savoir pourquoi', 'serdaigle'),
-  wizard('hp_cedric', 'Cedric Diggory', 'Robert Pattinson', 'Le beau gosse. C’est pas lui dans Twilight ?', 'poufsouffle'),
-  wizard('hp_dobby', 'Dobby', 'Toby Jones', 'Le petit truc avec les oreilles. Il y a une histoire de chaussette', 'aucune'),
+  wizard('hp_harry', 'Harry Péteur', '', 'Le petit à lunettes. Il a un truc au front, un éclair ou une griffure', 'gryffondor'),
+  wizard('hp_hermione', 'Miss Je-sais-tout', '', 'Elle lève tout le temps la main. Elle a sûrement lu les livres', 'gryffondor'),
+  wizard('hp_ron', 'Rouquin malin', '', 'Le copain. Il est dans tous les films, je crois, il mange', 'gryffondor'),
+  wizard('hp_neville', 'Le beau gosse en vrai', '', 'Au début il est nul, à la fin il est bien. Ou l’inverse, j’ai décroché au 3', 'gryffondor'),
+  wizard('hp_twins', 'Les 2 rouquins pas malins', '', 'Deux frères, ou le même en deux fois. Ils font des blagues', 'gryffondor'),
+  wizard('hp_hagrid', 'Le nain géant', '', 'Le grand barbu. Il est gentil, mais il a l’air sale', 'gryffondor'),
+  wizard('hp_dumbledore', 'Gandalf', '', 'Le vieux directeur. À un moment il part, ou il revient en blanc, je crois', 'gryffondor'),
+  wizard('hp_mcgonagall', 'La vieille sévère', '', 'Elle a un grand chapeau et l’air strict. Il paraît qu’elle est sympa', 'gryffondor'),
+  wizard('hp_draco', 'Le blondinet insupportable', '', 'Toujours coiffé au gel. Son père a un souci avec quelqu’un', 'serpentard'),
+  wizard('hp_snape', 'Le prof aux cheveux gras', '', 'Il fait la tête tout le film. À la fin on apprend un truc, j’ai pas suivi', 'serpentard'),
+  wizard('hp_bellatrix', 'La dame mal coiffée', '', 'Elle crie beaucoup et elle a l’air fatiguée. Faut dormir, madame', 'serpentard'),
+  wizard('hp_voldemort', 'Celui dont j’ai oublié le nom', '', 'Le grand méchant sans nez. C’est très bien expliqué dans le 2, ou le 4', 'serpentard'),
+  wizard('hp_luna', 'La blonde perchée', '', 'Un peu à côté de la plaque. On l’aime bien, sans trop savoir pourquoi', 'serdaigle'),
+  wizard('hp_cedric', 'Le Poufsouf', '', 'Le beau gosse de la pire maison. C’est pas lui dans Twilight ?', 'poufsouffle'),
+  wizard('hp_dobby', 'Gollum', '', 'Le petit truc avec les oreilles. Il y a une histoire de chaussette ou d’anneau', 'aucune'),
 ]
 
 // Personnalités de l'année (D46) : photos Wikimedia Commons recadrées en carré sur le visage
@@ -334,6 +335,48 @@ export const SCENES_FILMS_AVATARS: AvatarCharacter[] = [
   screenDancer('sf_walken', 'Christopher Walken', 'Danseur caché', 'Acteur inquiétant, danseur de génie', '🎩'),
 ]
 
+// Univers La Noëlle (D105) : 15 figures cultes des films de Noël (hors Love Actually).
+// Photos Wikimedia Commons recadrées en carré. Aucune réponse du pack dans les noms ou sous-titres.
+const LA_NOELLE_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/la-noelle'
+
+function noelleHero(
+  id: string,
+  name: string,
+  actor: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor,
+    tagline,
+    emoji,
+    accent: 'from-emerald-500 to-amber-600 border-amber-400',
+    imageUrl: `${LA_NOELLE_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `ln_` : aucune collision avec les autres univers
+export const LA_NOELLE_AVATARS: AvatarCharacter[] = [
+  noelleHero('ln_kevin', 'Kevin McCallister', 'Macaulay Culkin', 'Stratège en pièges domestiques et amateur de pizzas au fromage', '🏠'),
+  noelleHero('ln_harry', 'Harry Lyme', 'Joe Pesci', 'Cambrioleur du réveillon allergique aux poignées brûlantes', '🔦'),
+  noelleHero('ln_mcclane', 'John McClane', 'Bruce Willis', 'Flic new-yorkais en débardeur, réveillon musclé à Los Angeles', '🔥'),
+  noelleHero('ln_therese', 'Thérèse', 'Anémone', 'Standardiste au grand cœur et championne incontestée du tricot', '🧶'),
+  noelleHero('ln_pierre', 'Pierre Mortez', 'Thierry Lhermitte', 'Détresse-Amitié bonjour, un sourire à toute épreuve', '☎️'),
+  noelleHero('ln_felix', 'Félix', 'Gérard Jugnot', 'Père Noël au tempérament légèrement volcanique', '🎅'),
+  noelleHero('ln_zezette', 'Zézette', 'Marie-Anne Chazel', 'Poussette bien garnie et sens inné de la fête', '🛒'),
+  noelleHero('ln_grinch', 'Le Grinch', 'Jim Carrey', 'Allergique aux cantiques, au gui et à la bonne humeur', '💚'),
+  noelleHero('ln_buddy', 'Buddy l’Elfe', 'Will Ferrell', 'Grand lutin enthousiaste qui crie « PÈRE NOËL ! » en magasin', '🧝'),
+  noelleHero('ln_edward', 'Edward', 'Johnny Depp', 'Coiffeur de haies au cœur tendre et aux doigts affûtés', '✂️'),
+  noelleHero('ln_billy', 'Billy Peltzer', 'Zach Galligan', 'A reçu une étrange boîte à fourrure sous le sapin', '🎁'),
+  noelleHero('ln_scrooge', 'Ebenezer Scrooge', 'Michael Caine', 'Vieux grincheux visité par trois fantômes la veille de la Noëlle', '🕯️'),
+  noelleHero('ln_bailey', 'George Bailey', 'James Stewart', 'Un ange lui a prouvé que la vie est belle en hiver', '🔔'),
+  noelleHero('ln_griswold', 'Clark Griswold', 'Chevy Chase', '25 000 ampoules sur le toit, et ça va finir par s’allumer', '💡'),
+  noelleHero('ln_howard', 'Howard Langston', 'Arnold Schwarzenegger', 'Prêt à tout pour dégoter un Turbo-Man le 24 décembre', '🤖'),
+]
+
 export const DEFAULT_AVATAR_THEME = 'love_actually'
 
 export const AVATAR_THEMES: Record<
@@ -365,6 +408,11 @@ export const AVATAR_THEMES: Record<
     label: '🎬 Scènes musicales de films (15 acteurs)',
     avatars: SCENES_FILMS_AVATARS,
   },
+  la_noelle: {
+    id: 'la_noelle',
+    label: '🎄 La Noëlle (15 figures des films de Noël)',
+    avatars: LA_NOELLE_AVATARS,
+  },
 }
 
 /**
@@ -379,6 +427,7 @@ export function resolveAvatarTheme(
   if (/r[ée]tro\s*2026/i.test(set?.name ?? '')) return 'retro_2026'
   if (/sc[eè]nes\s+musicales/i.test(set?.name ?? '')) return 'scenes_films'
   if (/^lives\b/i.test(set?.name ?? '')) return 'lives'
+  if (/la\s+no[eë]lle/i.test(set?.name ?? '')) return 'la_noelle'
   return DEFAULT_AVATAR_THEME
 }
 

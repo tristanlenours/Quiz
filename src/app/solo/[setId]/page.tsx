@@ -355,7 +355,7 @@ function Intro({
                 alt={avatar.name}
                 className="w-14 h-14 rounded-full object-cover border-2 border-slate-700"
               />
-              <div className="mt-1.5 text-[11px] font-black leading-tight line-clamp-2">{avatar.name}</div>
+              <div className="mt-1.5 text-[11px] font-black leading-tight line-clamp-3">{avatar.name}</div>
             </button>
           ))}
         </div>

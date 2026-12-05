@@ -205,12 +205,55 @@ const SCENES_FILMS_THEME: UniverseTheme = {
   deterministicChronicleLabel: '🎬 La critique cinéma de la soirée',
 }
 
+// Univers La Noëlle (D105) : films de Noël hors Love Actually, ton suranné & crooners des fêtes (zéro spoil)
+const LA_NOELLE_THEME: UniverseTheme = {
+  id: 'la_noelle',
+  universe: 'La Noëlle',
+  avatars: getThemeAvatars('la_noelle'),
+  pageBg: 'from-emerald-950 via-slate-950 to-amber-950',
+  hostLobbyBadge: '📺 ÉCRAN HÔTE (TV) • VEILLÉE DE LA NOËLLE',
+  hostLobbyIntro: 'choisissez votre figure culte de la Noëlle',
+  hostLobbyEmpty:
+    '🎄 Les bûches crépitent dans l’âtre... Scannez le QR code avec votre téléphone pour choisir votre héros de la Noëlle !',
+  hostLobbyQuote:
+    '« Joyeuse Noëlle, chers convives ! Installez-vous près du sapin, la séance va commencer. » 🎄',
+  playerRegisterBadge: '🎄 Thème La Noëlle',
+  playerRegisterMissing: 'Choisis ta figure culte de la Noëlle !',
+  playerLobbyBadge: '🎄 En place pour la Veillée de la Noëlle',
+  lobbyPlaylist: [
+    {
+      title: 'Have Yourself a Merry Little Christmas — Frank Sinatra',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ac/25/00/ac250086-6198-299c-fb70-7a66cc460c78/mzaf_11258490610404903809.plus.aac.p.m4a',
+    },
+    {
+      title: 'The Christmas Song — Nat "King" Cole',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/45/55/82/455582c5-fc67-5823-6312-d9580c476fb6/mzaf_17298526205809974632.plus.aac.p.m4a',
+    },
+    {
+      title: 'Rockin’ Around the Christmas Tree — Brenda Lee',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d2/54/09/d25409a9-2b52-62a7-9da9-e90ab623d17a/mzaf_12765133818183397328.plus.aac.p.m4a',
+    },
+    {
+      title: 'It’s the Most Wonderful Time of the Year — Andy Williams',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5e/7d/09/5e7d0912-1ce7-02bf-693b-c8e245d7b2f2/mzaf_14687228899021299883.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'Jingle Bell Rock — Bobby Helms',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/02/9c/34/029c34a9-7dd3-497d-2069-7d08c21c3641/mzaf_11113220787373983410.plus.aac.p.m4a',
+  },
+  quizModeLabel: '🎄 Mode Quiz de la Noëlle',
+  debriefBadge: '🎄 La Gazette de la Noëlle & Trophées',
+  deterministicChronicleLabel: '🎄 Chronique de la Veillée de la Noëlle',
+}
+
 const THEMES: Record<string, UniverseTheme> = {
   love_actually: LOVE_ACTUALLY_THEME,
   harry_potter: HARRY_POTTER_THEME,
   retro_2026: RETRO_2026_THEME,
   lives: LIVES_THEME,
   scenes_films: SCENES_FILMS_THEME,
+  la_noelle: LA_NOELLE_THEME,
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {

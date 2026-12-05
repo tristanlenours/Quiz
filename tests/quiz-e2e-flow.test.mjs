@@ -70,7 +70,7 @@ test('1. Catalogue des 15 Avatars Love Actually : fichier source et images Supab
   }
 })
 
-test('1 bis. Catalogue des 15 sorciers Harry Potter : photos des films sur Supabase Storage (D34, D35)', async () => {
+test('1 bis. Catalogue des 15 sorciers Harry Potter : photos des films, surnoms « à peu près », sans nom d’acteur ni spoil (D34, D35, D103)', async () => {
   const avatarsSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/avatars.ts'),
     'utf8'
@@ -78,6 +78,24 @@ test('1 bis. Catalogue des 15 sorciers Harry Potter : photos des films sur Supab
   const ids = [...avatarsSrc.matchAll(/wizard\('(hp_[a-z]+)'/g)].map((m) => m[1])
   assert.equal(ids.length, 15, 'Le thème Harry Potter doit compter 15 sorciers (D35)')
   assert.ok(ids.includes('hp_dobby'), 'Dobby doit rester au casting (D35)')
+
+  const { HARRY_POTTER_AVATARS } = await import('../src/avatars.ts')
+  const fold = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const pack = JSON.parse(
+    fs.readFileSync(path.resolve(process.cwd(), 'packs/harry-potter-connaisseur.json'), 'utf8')
+  )
+  const activeAnswers = pack.questions
+    .filter((q) => !q.is_disabled)
+    .flatMap((q) => q.choices.filter((c) => c.is_correct).map((c) => fold(c.body)))
+    .filter((a) => a.length >= 4)
+
+  for (const a of HARRY_POTTER_AVATARS) {
+    assert.equal(a.actor, '', `L'avatar ${a.id} ne doit pas afficher de nom d'acteur (D103)`)
+    const text = fold(`${a.name} ${a.tagline}`)
+    for (const answer of activeAnswers) {
+      assert.ok(!text.includes(answer), `L'avatar ${a.id} dévoile « ${answer} »`)
+    }
+  }
 
   for (const id of ids) {
     const imgUrl = `${supabaseUrl}/storage/v1/object/public/quiz-media/avatars/harry-potter/${id}.jpg`
@@ -102,12 +120,13 @@ test('1 ter. Catalogue des 15 personnalités Rétro 2026 : photos sur Supabase S
   }
 })
 
-test('1 quater. Univers Lives et Scènes musicales de films : 15 photos chacun, aucune réponse dans les avatars (D88)', async () => {
-  const { LIVES_AVATARS, SCENES_FILMS_AVATARS } = await import('../src/avatars.ts')
+test('1 quater. Univers Lives, Scènes musicales de films et La Noëlle : 15 photos chacun, aucune réponse dans les avatars (D88, D105)', async () => {
+  const { LIVES_AVATARS, SCENES_FILMS_AVATARS, LA_NOELLE_AVATARS } = await import('../src/avatars.ts')
   const fold = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   for (const [avatars, folder, packFile] of [
     [LIVES_AVATARS, 'lives', 'packs/lives.json'],
     [SCENES_FILMS_AVATARS, 'scenes-films', 'packs/scenes-films.json'],
+    [LA_NOELLE_AVATARS, 'la-noelle', 'packs/la-noelle.json'],
   ]) {
     assert.equal(avatars.length, 15, `${folder} : 15 avatars (D35)`)
     const pack = JSON.parse(fs.readFileSync(path.resolve(packFile), 'utf8'))
@@ -121,6 +140,42 @@ test('1 quater. Univers Lives et Scènes musicales de films : 15 photos chacun, 
       for (const answer of answers) {
         assert.ok(!text.includes(answer), `L'avatar ${a.id} dévoile « ${answer} »`)
       }
+    }
+  }
+})
+
+test('1 quinquies. Pack « 🎄 La Noëlle — Le Quiz des Films de Noël (10 manches) » : présence en base, médias HTTP 200, 7 vidéos et 2 Blind Tests (D105)', async () => {
+  const { data: sets, error } = await supabase
+    .from('quiz_sets')
+    .select('*, questions:quiz_questions(*, choices:quiz_choices(*))')
+    .ilike('name', '%La Noëlle%')
+
+  assert.ifError(error)
+  assert.ok(sets && sets.length >= 1, 'Le pack La Noëlle doit exister en base')
+  const pack = sets[0]
+  assert.equal(pack.avatar_theme, 'la_noelle', 'Le pack La Noëlle doit porter avatar_theme = la_noelle')
+
+  const questions = pack.questions.filter((q) => !q.is_disabled).sort((a, b) => a.order - b.order)
+  assert.equal(questions.length, 10, 'Le pack La Noëlle doit compter 10 manches actives')
+  assert.ok(
+    questions.filter((q) => q.video_url).length >= 7,
+    'Le pack La Noëlle doit faire la part belle aux extraits vidéo (au moins 7)'
+  )
+  assert.ok(
+    questions.filter((q) => q.question_type === 'blind_test' && q.audio_url && q.reveal_title && q.reveal_cover_url).length >= 2,
+    'Le pack La Noëlle doit compter au moins 2 Blind Tests musicaux'
+  )
+
+  for (const q of questions) {
+    assert.equal(q.choices.length, 4, `Question "${q.body}" doit avoir 4 choix`)
+    assert.equal(
+      q.choices.filter((c) => c.is_correct).length,
+      1,
+      `Question "${q.body}" doit avoir exactement 1 bonne réponse`
+    )
+    for (const url of [q.image_url, q.audio_url, q.reveal_cover_url].filter(Boolean)) {
+      const res = await fetch(url, { method: 'HEAD' })
+      assert.equal(res.status, 200, `Le média de "${q.body}" doit répondre HTTP 200 (${url})`)
     }
   }
 })
@@ -479,7 +534,7 @@ test('9. Commentaire solo (D66) : statistiques individuelles, repli déterminist
     [990, 980, 970, 960, 0, null, null, 0],
     [0, null, 0, null, 0, null, 0, null],
   ]
-  for (const themeId of ['love_actually', 'harry_potter', 'retro_2026', 'lives', 'scenes_films', 'inconnu']) {
+  for (const themeId of ['love_actually', 'harry_potter', 'retro_2026', 'lives', 'scenes_films', 'la_noelle', 'inconnu']) {
     const secrets = (sets ?? [])
       .filter((s) => s.avatar_theme === themeId && !/^E2E/.test(s.name))
       .flatMap((s) =>

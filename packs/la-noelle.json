@@ -1,0 +1,198 @@
+{
+  "name": "🎄 La Noëlle — Le Quiz des Films de Noël (10 manches)",
+  "description": "10 manches abordables, fun et multimédias (extraits vidéo cultes, Blind Tests et bande-son de la Noëlle) sur les grands films de Noël, hors Love Actually.",
+  "mode": "mixed",
+  "avatar_theme": "la_noelle",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Maman, j'ai raté l'avion », vers quelle ville la famille McCallister s'envole-t-elle pour les fêtes en oubliant Kevin à la maison ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 32,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=_qu4ZBCU6Fc",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Londres", "is_correct": false },
+        { "body": "Paris", "is_correct": true },
+        { "body": "New York", "is_correct": false },
+        { "body": "Rome", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test de la Noëlle : Quel duo britannique des années 80 signe ce tube incontournable des fêtes (et fléau du jeu « Whamageddon ») ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0a/59/f2/0a59f205-382d-f0a0-32ac-e7a61ad840d0/mzaf_7929677222644259686.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Last Christmas",
+      "reveal_artist": "Wham!",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/eb/4a/f9/eb4af984-fc68-56ab-7b89-1d070c04e1dd/5099765318524.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Tears for Fears", "is_correct": false },
+        { "body": "Duran Duran", "is_correct": false },
+        { "body": "Wham!", "is_correct": true },
+        { "body": "Pet Shop Boys", "is_correct": false }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Piège de cristal » (Die Hard), comment s'appelle le gratte-ciel de Los Angeles où John McClane affronte les terroristes le soir du réveillon ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 16,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=phs3i0onDDg",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le Nakatomi Plaza", "is_correct": true },
+        { "body": "La Tour Gruber", "is_correct": false },
+        { "body": "Le Pacific Plaza", "is_correct": false },
+        { "body": "L'Empire Tower", "is_correct": false }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Le Père Noël est une ordure », comment s'appelle la spécialité bulgare de M. Preskovitch « roulée à la main sous les aisselles » ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 1,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=NgqV2CbcRL0",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Les klougs de Belgrade", "is_correct": false },
+        { "body": "Les feuilletés de Prague", "is_correct": false },
+        { "body": "Les roulés de Bucarest", "is_correct": false },
+        { "body": "Les doubitchous de Sofia", "is_correct": true }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "quiz",
+      "body": "🎬 Parmi ces règles pour s'occuper d'un Mogwaï comme Gizmo dans « Gremlins », laquelle est une FAUSSE règle inventée pour ce quiz ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 19,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=d9pEl-ySGIw",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Ne jamais l'exposer à la lumière vive", "is_correct": false },
+        { "body": "Ne jamais lui chanter de chant de Noël", "is_correct": true },
+        { "body": "Ne jamais le mouiller", "is_correct": false },
+        { "body": "Ne jamais le nourrir après minuit", "is_correct": false }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "🎬 Dans « L'Étrange Noël de monsieur Jack », de quelle ville Jack Skellington est-il le roi avant de découvrir Noël ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 16,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=o36k8upu3Ks",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "La ville de Pâques", "is_correct": false },
+        { "body": "La ville des Fantômes", "is_correct": false },
+        { "body": "La ville d'Halloween", "is_correct": true },
+        { "body": "La ville d'Automne", "is_correct": false }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Le Grinch » (2000), comment s'appelle le fidèle chien du Grinch, qu'il affuble d'un faux bois de renne ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=7-nzlKUQ1QQ",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Max", "is_correct": true },
+        { "body": "Rex", "is_correct": false },
+        { "body": "Rudolphe", "is_correct": false },
+        { "body": "Milo", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Elfe », quel ingrédient sucré Buddy l'Elfe verse-t-il généreusement sur ses spaghettis (et à peu près partout) ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 14,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=HebbNljYRzE",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Du chocolat fondu", "is_correct": false },
+        { "body": "De la chantilly", "is_correct": false },
+        { "body": "Du caramel au beurre salé", "is_correct": false },
+        { "body": "Du sirop d'érable", "is_correct": true }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "❄️ Dans « Edward aux mains d'argent », comment Edward fait-il tomber la neige sur la ville à Noël dans la scène culte où Kim danse ?",
+      "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/2e/ec/0b/2eec0b4b-cac1-5d51-2ab8-4e83a1f56b94/00008811013325.rgb.jpg/600x600bb.jpg",
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d7/8f/83/d78f83ca-8ed3-4bbd-531a-37f71ca5b997/mzaf_310250659656718187.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Il secoue des oreillers en plumes depuis le château", "is_correct": false },
+        { "body": "Il sculpte un bloc de glace avec ses ciseaux", "is_correct": true },
+        { "body": "Il déclenche une machine à neige sur le toit", "is_correct": false },
+        { "body": "Il ouvre les fenêtres d'un grenier glacé", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test final de la Noëlle : Quel chanteur a immortalisé « Petit Papa Noël » en 1946, record absolu des ventes en France ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/72/89/bb/7289bb1a-2ef0-d0b9-90d1-9e2821532710/mzaf_13420760860007250475.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Petit Papa Noël (1946)",
+      "reveal_artist": "Tino Rossi",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/3a/04/98/3a0498b2-78d7-bef4-7f4b-6df3c653d541/190295545222.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Luis Mariano", "is_correct": false },
+        { "body": "Charles Trenet", "is_correct": false },
+        { "body": "Tino Rossi", "is_correct": true },
+        { "body": "Yves Montand", "is_correct": false }
+      ]
+    }
+  ]
+}
