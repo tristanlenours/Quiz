@@ -1,5 +1,7 @@
 'use client'
 
+import { GROOVE_SEQUENCE_MARKER } from '@/groove'
+import { WRAP_SEQUENCE_MARKER } from '@/wrap'
 import { supabase } from '@/types/types'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -41,8 +43,13 @@ export default function Home() {
       return
     }
 
-    if (data.current_question_sequence === -1) {
+    if (data.current_question_sequence === GROOVE_SEQUENCE_MARKER) {
       router.push(`/groove/${data.id}`)
+      return
+    }
+
+    if (data.current_question_sequence === WRAP_SEQUENCE_MARKER) {
+      router.push(`/wrap/${data.id}`)
       return
     }
 

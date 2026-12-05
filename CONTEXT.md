@@ -61,6 +61,9 @@ Analyse humoristique de fin de partie générée à partir des statistiques rée
 **Downing Street Groove (`/host/groove/[id]`, `/groove/[id]`, `src/groove.ts`)** :
 Mini-jeu de soirée (style *Lapins Crétins*) sur le thème *Love Actually* : course de 100 m (60 s max) dans les couloirs du 10 Downing Street projetée sur l'Écran Hôte (TV), avec deux variantes au choix avant de démarrer — **Aux pouces** (alterner GAUCHE / DROITE sur la Manette mobile) ou **Téléphone en poche** (glisser son téléphone écran allumé en poche ou contre la hanche et se déhancher de droite à gauche) — tout en s'arrêtant net dès que la secrétaire ouvre la porte (« 1, 2, 3 Soleil »).
 
+**L'Emballage de trop (`/host/wrap/[id]`, `/wrap/[id]`, `src/wrap.ts`)** :
+Second mini-jeu de soirée sur le thème *Love Actually* (scène de Rufus chez Selfridges, *Stop ou Encore* en 5 manches) : la TV affiche le comptoir de Noël où Rufus empile des couches d'emballage de plus en plus extravagantes pendant que la cagnotte grimpe, et chaque joueur appuie sur le gros bouton de son téléphone pour « Prendre le paquet et fuir » avant que Karen ne surgisse au comptoir (sinon 0 pt sur la manche). Zéro spoil du Grand Quiz.
+
 ---
 
 ## 3. Architecture & Cohabitation Supabase / Railway

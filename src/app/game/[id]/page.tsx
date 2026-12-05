@@ -8,6 +8,7 @@ import {
 } from '@/avatars'
 import { FunPodiumAndAnalysis } from '@/components/FunPodiumAndAnalysis'
 import { GROOVE_SEQUENCE_MARKER } from '@/groove'
+import { WRAP_SEQUENCE_MARKER } from '@/wrap'
 import { getUniverseTheme } from '@/themes'
 import {
   Game,
@@ -48,9 +49,13 @@ export default function PlayerGamePage({
         .select('quiz_set_id, current_question_sequence')
         .eq('id', gameId)
         .single()
-      // Lien d'un salon Downing Street Groove ouvert ici par erreur : manette du mini-jeu (D71)
+      // Lien d'un salon mini-jeu ouvert ici par erreur : manette du mini-jeu (D71, D100)
       if (game?.current_question_sequence === GROOVE_SEQUENCE_MARKER) {
         window.location.replace(`/groove/${gameId}`)
+        return
+      }
+      if (game?.current_question_sequence === WRAP_SEQUENCE_MARKER) {
+        window.location.replace(`/wrap/${gameId}`)
         return
       }
       if (!game?.quiz_set_id) return

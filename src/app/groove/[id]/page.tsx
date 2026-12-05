@@ -20,6 +20,7 @@ import {
 } from '@/groove'
 import { StaffLady } from '@/components/DowningStreetScene'
 import { ChristmasTree, Garland, Snowfall } from '@/components/GrooveDecor'
+import { WRAP_SEQUENCE_MARKER } from '@/wrap'
 import { getClientSessionId, Participant, supabase } from '@/types/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -367,9 +368,13 @@ export default function PlayerGroovePage({
       .eq('id', gameId)
       .single()
 
-    // Code d'une partie de quiz ouvert ici : manette du quiz live
+    // Code d'une autre partie ouvert ici : rediriger vers la bonne manette
     if (gData && gData.current_question_sequence !== GROOVE_SEQUENCE_MARKER) {
-      window.location.replace(`/game/${gameId}`)
+      if (gData.current_question_sequence === WRAP_SEQUENCE_MARKER) {
+        window.location.replace(`/wrap/${gameId}`)
+      } else {
+        window.location.replace(`/game/${gameId}`)
+      }
       return
     }
 

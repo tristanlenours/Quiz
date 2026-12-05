@@ -3,6 +3,7 @@
 import { resolveAvatarTheme } from '@/avatars'
 import { DEFAULT_QUESTION_DURATION_SEC } from '@/constants'
 import { GROOVE_SEQUENCE_MARKER } from '@/groove'
+import { WRAP_SEQUENCE_MARKER } from '@/wrap'
 import { purgePackScores, purgeStaleTrainingGames } from '@/leaderboard'
 import {
   isSupabaseClientConfigured,
@@ -221,6 +222,36 @@ export default function HostDashboardPage() {
     }
 
     window.open(`/host/groove/${data.id}`, '_blank', 'noopener,noreferrer')
+  }
+
+  // Second Mini-jeu Party-Game TV « L'Emballage de trop » (D100)
+  const startWrapGame = async () => {
+    const loveActuallySet =
+      quizSets.find((s) => resolveAvatarTheme(s) === 'love_actually') ||
+      quizSets[0]
+    if (!loveActuallySet) {
+      alert('Créez ou importez au moins un pack pour initialiser le salon.')
+      return
+    }
+    const pinCode = Math.floor(100000 + Math.random() * 900000).toString()
+    const { data, error } = await supabase
+      .from('quiz_games')
+      .insert({
+        quiz_set_id: loveActuallySet.id,
+        pin_code: pinCode,
+        current_question_sequence: WRAP_SEQUENCE_MARKER,
+        is_training: true,
+      })
+      .select()
+      .single()
+
+    if (error || !data) {
+      console.error(error)
+      alert(`Impossible de lancer L'Emballage de trop : ${error?.message}`)
+      return
+    }
+
+    window.open(`/host/wrap/${data.id}`, '_blank', 'noopener,noreferrer')
   }
 
   const [copiedSoloSetId, setCopiedSoloSetId] = useState<string | null>(null)
@@ -803,6 +834,45 @@ export default function HostDashboardPage() {
                 className="px-5 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black text-sm shadow-lg shadow-rose-600/30 transition shrink-0"
               >
                 🕺 Lancer Downing Street Groove
+              </button>
+            </div>
+          )}
+
+          {quizSets.length > 0 && (
+            <div className="bg-gradient-to-r from-emerald-950/90 via-slate-900/90 to-amber-950/85 border border-amber-400/35 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-3xl shrink-0">
+                  🎁
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-500/30 text-amber-200 border border-amber-400/40">
+                      Party-Game TV • Thème Love Actually
+                    </span>
+                    <span className="text-xs text-emerald-300 font-bold">
+                      🧊 Zéro culture G • 100 % sang-froid &amp; bluff
+                    </span>
+                  </div>
+                  <h2 className="text-xl font-black text-white mt-1">
+                    L’Emballage de trop — « Stop ou Encore » chez Selfridges
+                  </h2>
+                  <p className="text-slate-300 text-xs sm:text-sm mt-0.5">
+                    5 manches express : Rufus empile les couches sur le paquet et fait grimper les points… appuyez pour fuir avant que Karen ne surgisse au comptoir !
+                  </p>
+                  <p
+                    data-testid="wrap-no-spoiler-badge"
+                    className="mt-1.5 text-[11px] sm:text-xs font-bold text-emerald-300"
+                  >
+                    ✅ Zéro spoil du Grand Quiz (ni végétal, ni musique des manches) : jouable avant ou après !
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={startWrapGame}
+                className="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white font-black text-sm shadow-lg shadow-amber-600/30 transition shrink-0"
+              >
+                🎁 Lancer L’Emballage de trop
               </button>
             </div>
           )}

@@ -109,8 +109,8 @@ export async function fetchPackScores(quizSetId: string): Promise<ScoreEntry[]> 
     )
     .eq('quiz_set_id', quizSetId)
     .eq('is_training', false)
-    // Un salon Downing Street Groove (séquence -1, D71) n'est jamais une partie de quiz
-    .neq('current_question_sequence', -1)
+    // Les mini-jeux Party-Game (Groove -1 D71, L'Emballage de trop -2 D100) ne sont jamais des parties de quiz
+    .gte('current_question_sequence', 0)
   if (error) throw new Error(error.message)
   return rankPackGames((data ?? []) as unknown as GameRow[])
 }

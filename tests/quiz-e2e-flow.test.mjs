@@ -915,3 +915,114 @@ test('14. Scènes musicales de films (D85) : même cadence que Lives, 4 choix et
   }
 })
 
+test('15. L’Emballage de trop (D100) : moteur Stop ou Encore, bonus Nerfs d’acier, bande son HTTP & zéro spoil Q14', async () => {
+  const {
+    WRAP_SEQUENCE_MARKER,
+    WRAP_LAYERS,
+    WRAP_GRACE_MS,
+    STEEL_NERVES_BONUS,
+    TOTAL_WRAP_ROUNDS,
+    createInitialWrapPlayer,
+    createMatchRoundPlans,
+    applyPlayerFlee,
+    resolveWrapRound,
+    rankWrapPlayers,
+    computeWrapTrophies,
+    buildWrapChronicle,
+  } = await import('../src/wrap.ts')
+
+  assert.equal(WRAP_SEQUENCE_MARKER, -2)
+  assert.equal(TOTAL_WRAP_ROUNDS, 5)
+  assert.equal(WRAP_LAYERS.length, 10)
+
+  // Progression strictement croissante de la valeur du paquet
+  for (let i = 1; i < WRAP_LAYERS.length; i++) {
+    assert.ok(
+      WRAP_LAYERS[i].totalPoints > WRAP_LAYERS[i - 1].totalPoints,
+      'La cagnotte doit grimper à chaque couche',
+    )
+  }
+
+  // Plans de 5 manches variés et valides
+  const plans = createMatchRoundPlans()
+  assert.equal(plans.length, 5)
+  for (const plan of plans) {
+    assert.ok(
+      plan.bustAtLayer === null || (plan.bustAtLayer >= 3 && plan.bustAtLayer <= 10),
+      `bustAtLayer hors bornes : ${plan.bustAtLayer}`,
+    )
+  }
+
+  // Scénario de manche : J1 fuit tôt (étape 3), J2 fuit tard dans la grâce (étape 6), J3 se fait griller
+  let p1 = createInitialWrapPlayer({ id: 'w1', nickname: '[#harry]Alan', avatar_id: 'harry' })
+  let p2 = createInitialWrapPlayer({ id: 'w2', nickname: '[#rufus]Rowan', avatar_id: 'rufus' })
+  let p3 = createInitialWrapPlayer({ id: 'w3', nickname: '[#karen]Emma', avatar_id: 'karen' })
+
+  const karenAt = 20_000
+  let res = applyPlayerFlee(p1, 3, 14_000, null)
+  assert.equal(res.outcome, 'fled')
+  p1 = res.player
+  assert.equal(p1.roundScore, WRAP_LAYERS[2].totalPoints)
+
+  // Double appui ignoré
+  const dup = applyPlayerFlee(p1, 4, 15_000, null)
+  assert.equal(dup.outcome, 'already_resolved')
+
+  // Fuite dans la fenêtre de grâce réseau (karenAt + 150 ms <= 220 ms) : acceptée !
+  res = applyPlayerFlee(p2, 6, karenAt + Math.min(150, WRAP_GRACE_MS - 10), karenAt)
+  assert.equal(res.outcome, 'fled')
+  p2 = res.player
+
+  // Fuite trop tard (au-delà de la grâce) : refusée
+  const late = applyPlayerFlee(p3, 6, karenAt + WRAP_GRACE_MS + 80, karenAt)
+  assert.equal(late.outcome, 'too_late')
+
+  // Résolution `busted` : J3 grillé (0 pt), J2 gagne le bonus Nerfs d'acier (+250)
+  const resolved = resolveWrapRound([p1, p2, p3], 'busted', karenAt)
+  assert.deepEqual(resolved.bustedIds, ['w3'])
+  assert.deepEqual(resolved.steelNervesIds, ['w2'])
+  const ranked = rankWrapPlayers(resolved.players)
+  assert.equal(ranked[0].participantId, 'w2')
+  assert.equal(ranked[0].totalScore, WRAP_LAYERS[5].totalPoints + STEEL_NERVES_BONUS)
+  assert.equal(ranked[2].participantId, 'w3')
+  assert.equal(ranked[2].totalScore, 0)
+  assert.equal(ranked[2].bustedCount, 1)
+
+  // Trophées et chronique déterministe
+  const trophies = computeWrapTrophies(resolved.players)
+  assert.ok(trophies.length >= 3, 'Au moins 3 trophées calculés')
+  const chronicle = buildWrapChronicle(resolved.players)
+  assert.ok(chronicle.includes('Rowan') && chronicle.includes('Karen'))
+
+  // Vérification HTTP des 2 pistes audio Selfridges (Let It Snow & Sleigh Ride)
+  const hostSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/app/host/wrap/[id]/page.tsx'),
+    'utf8',
+  )
+  const audioUrls = [...hostSrc.matchAll(/https:\/\/audio-ssl\.itunes\.apple\.com\/[^\s'"]+/g)].map(
+    (m) => m[0],
+  )
+  assert.equal(audioUrls.length, 2, '2 pistes audio iTunes attendues dans /host/wrap/[id]')
+  for (const url of audioUrls) {
+    const r = await fetch(url, { method: 'HEAD' })
+    assert.equal(r.status, 200, `Piste audio inaccessible (${r.status}) : ${url}`)
+  }
+
+  // Zéro spoil de la question 14 du Grand Quiz (houx, roses, lavande, sapin) dans tous les fichiers du mini-jeu
+  const forbidden = ['houx', 'lavande', 'sapin', 'des roses', 'une rose', 'jump (for my love)', 'pointer sisters']
+  for (const relPath of [
+    'src/wrap.ts',
+    'src/components/SelfridgesScene.tsx',
+    'src/app/host/wrap/[id]/page.tsx',
+    'src/app/wrap/[id]/page.tsx',
+  ]) {
+    const src = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8').toLowerCase()
+    for (const word of forbidden) {
+      assert.ok(
+        !src.includes(word),
+        `${relPath} ne doit pas mentionner « ${word} » (anti-spoil Grand Quiz)`,
+      )
+    }
+  }
+})
+
