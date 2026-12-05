@@ -356,12 +356,56 @@ test('5. Moteur d’analyse fun des résultats (/api/game-analysis) : présence 
     )
   }
 
-  // Vérifier que les trophées spéciaux et l'intégration Gemini + fallback sont bien présents
+  // Vérifier que les trophées spéciaux et l'intégration Gemini 4 Hydrogen + fallback + déduplication sont bien présents (D22, D102)
   assert.ok(routeSrc.includes('Lucky Luke du Buzzer'))
   assert.ok(routeSrc.includes('Sniper de Downing Street'))
   assert.ok(routeSrc.includes("Prix Mr Bean de l'Emballage"))
   assert.ok(routeSrc.includes('Sprint Final à Heathrow'))
   assert.ok(routeSrc.includes('GEMINI_API_KEY'))
+  assert.ok(routeSrc.includes('inFlightAnalysis'), 'Déduplication en vol attendue dans /api/game-analysis')
+
+  const soloRouteSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/app/api/solo-analysis/route.ts'),
+    'utf8'
+  )
+  assert.ok(soloRouteSrc.includes('inFlightAnalysis'), 'Déduplication en vol attendue dans /api/solo-analysis')
+
+  const geminiSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/gemini.ts'),
+    'utf8'
+  )
+  assert.ok(geminiSrc.includes('x-goog-api-key'), 'Auth Gemini par en-tête x-goog-api-key attendue')
+  assert.ok(!geminiSrc.includes('NEXT_PUBLIC_GEMINI_API_KEY'), 'Jamais de clé Gemini dans NEXT_PUBLIC_*')
+  assert.ok(!geminiSrc.includes('gemini-2.5-flash'), 'Modèle obsolète gemini-2.5-flash retiré')
+  assert.ok(!geminiSrc.includes('gemini-2.0-flash'), 'Modèle obsolète gemini-2.0-flash retiré')
+
+  const { GEMINI_CHRONICLE_MODELS, extractChronicleFromResponse } = await import('../src/gemini.ts')
+  assert.equal(GEMINI_CHRONICLE_MODELS[0].model, 'gemini-4-hydrogen')
+  assert.equal(GEMINI_CHRONICLE_MODELS[0].thinkingLevel, 'low')
+  assert.ok(GEMINI_CHRONICLE_MODELS[0].minMaxOutputTokens >= 2048)
+
+  // L'extraction ignore les éventuelles parties de réflexion (`thought: true`)
+  const extracted = extractChronicleFromResponse({
+    candidates: [
+      {
+        content: {
+          parts: [
+            { thought: true, text: 'Réflexion interne ignorée' },
+            {
+              text: JSON.stringify({
+                headline: '⚡ Finale de feu !',
+                chronicle: 'Une chronique suffisamment longue pour être validée par le parseur JSON.',
+              }),
+            },
+          ],
+        },
+      },
+    ],
+  })
+  assert.deepEqual(extracted, {
+    headline: '⚡ Finale de feu !',
+    chronicle: 'Une chronique suffisamment longue pour être validée par le parseur JSON.',
+  })
 })
 
 test('6. Non-régression D24 : isolation des réponses par partie en cours et verrou anti-révélation prématurée', async () => {
@@ -405,9 +449,12 @@ test('8. Parties solo et training : colonnes play_mode / is_training en base (mi
 })
 
 test('9. Commentaire solo (D66) : statistiques individuelles, repli déterministe et zéro spoil', async () => {
-  const { computeSoloStats, buildDeterministicSoloComment, buildSoloPrompt } = await import(
-    '../src/soloAnalysis.ts'
-  )
+  const {
+    computeSoloStats,
+    buildDeterministicSoloComment,
+    buildSoloPrompt,
+    buildSoloSystemInstruction,
+  } = await import('../src/soloAnalysis.ts')
 
   const stats = computeSoloStats({ displayName: 'Testeur', characterName: null }, [1025, 1013, 0, null, 1000, 1020])
   assert.equal(stats.correct, 4)
@@ -452,8 +499,8 @@ test('9. Commentaire solo (D66) : statistiques individuelles, repli déterminist
       for (const secret of secrets) {
         assert.ok(!text.includes(secret), `Le commentaire ${themeId} dévoile « ${secret} »`)
       }
-      // Le prompt Gemini ne contient que des chiffres : aucune question ni réponse
-      const prompt = fold(buildSoloPrompt(themeId, 'Quiz', s))
+      // Le prompt et la consigne système Gemini ne contiennent que des chiffres : aucune question ni réponse
+      const prompt = fold(`${buildSoloSystemInstruction(themeId)} ${buildSoloPrompt(themeId, 'Quiz', s)}`)
       for (const secret of secrets) {
         assert.ok(!prompt.includes(secret), `Le prompt ${themeId} dévoile « ${secret} »`)
       }

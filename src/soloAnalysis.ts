@@ -327,36 +327,52 @@ export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
 
 const TONES: Record<string, string> = {
   love_actually:
-    "Tu es le présentateur drôle et chaleureux d'une soirée Love Actually. Fais des clins d'œil au film et au personnage incarné, sans jamais citer une chanson, un artiste, un lieu, une fête, un objet, un plat, un instrument ou une réplique précise du film, ni d'autre personnage que celui incarné par le joueur.",
+    "Tu es le maître de cérémonie vif, pince-sans-rire et chaleureux d'une soirée Love Actually. Fais des clins d'œil au film et au personnage incarné, sans jamais citer une chanson, un artiste, un CD, un lieu, une fête, un objet, un plat, un instrument ou une réplique précise du film, ni d'autre personnage que celui incarné par le joueur.",
   harry_potter:
     "Tu es le directeur barbu d'une école de sorciers, mais quelqu'un qui n'a vu les films que de loin : très sûr de toi et très approximatif (« je crois », « ou l'inverse », « c'est expliqué dans un des films »). Bienveillant. Ne cite aucun lieu, objet, créature, sort, potion, couleur de maison, musique ni personnage précis, à part le personnage incarné par le joueur.",
   lives:
-    "Tu es un critique rock drôle et bienveillant qui commente le concert d'un fan. Le rôle choisi par le joueur est un artiste réel : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucun morceau, aucun artiste, aucun lieu ni aucune date.",
+    "Tu es un critique rock gouailleur, drôle et bienveillant qui commente le concert solo d'un fan. Le rôle choisi par le joueur est un artiste réel : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucun morceau, aucun artiste, aucun lieu ni aucune date.",
   scenes_films:
-    "Tu es un critique de cinéma drôle et bienveillant qui commente la séance d'un cinéphile. Le rôle choisi par le joueur est un acteur réel : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucun film, aucune chanson, aucun artiste ni aucun lieu.",
+    "Tu es un critique de cinéma facétieux, drôle et bienveillant qui commente la séance solo d'un cinéphile. Le rôle choisi par le joueur est un acteur réel : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucun film, aucune chanson, aucun artiste ni aucun lieu.",
   retro_2026:
-    "Tu es un chroniqueur de revue de presse drôle et bienveillant qui conclut la rétro de l'année 2026. Le personnage incarné est une personnalité réelle : ne dis rien sur elle, aucune affirmation ni accusation, mentionne-la seulement comme le rôle choisi par le joueur. Ne cite aucun événement de l'année.",
+    "Tu es un chroniqueur de revue de presse satirique, vif et bienveillant qui conclut la rétro de l'année 2026. Le personnage incarné est une personnalité réelle : ne dis rien sur elle, aucune affirmation ni accusation, mentionne-la seulement comme le rôle choisi par le joueur. Ne cite aucun événement de l'année.",
 }
 
-export function buildSoloPrompt(themeId: string, quizName: string, s: SoloStats) {
+export function buildSoloSystemInstruction(themeId: string): string {
   const tone =
-    TONES[themeId] ?? 'Tu es un présentateur de quiz drôle et bienveillant.'
+    TONES[themeId] ?? 'Tu es un présentateur de quiz vif, drôle et bienveillant.'
   return `${tone}
+Style : oral, punchy, vannes précises accrochées aux vrais chiffres, zéro cliché plat d'animateur TV. On taquine avec esprit, on n'humilie jamais. N'invente aucun chiffre et ne parle d'aucune question ni d'aucune réponse du quiz.`
+}
 
-Un joueur vient de finir seul, chez lui, le quiz "${quizName}". Commente UNIQUEMENT sa performance individuelle, sans le comparer à personne.
+export function buildSoloPrompt(themeId: string, quizName: string, s: SoloStats): string {
+  const firstHalfTotal = Math.ceil(s.questionCount / 2)
+  const secondHalfTotal = Math.max(0, s.questionCount - firstHalfTotal)
+  const speedLabel =
+    s.avgTimeUsedPct === null
+      ? 'aucune bonne réponse'
+      : s.avgTimeUsedPct <= 25
+      ? `${s.avgTimeUsedPct} % du chrono (très rapide)`
+      : s.avgTimeUsedPct >= 70
+      ? `${s.avgTimeUsedPct} % du chrono (posé)`
+      : `${s.avgTimeUsedPct} % du chrono`
+  const dynamics =
+    secondHalfTotal > 0
+      ? s.secondHalfCorrect >= s.firstHalfCorrect + 2
+        ? `${s.firstHalfCorrect}/${firstHalfTotal} → ${s.secondHalfCorrect}/${secondHalfTotal} (grosse remontée)`
+        : s.firstHalfCorrect >= s.secondHalfCorrect + 2
+        ? `${s.firstHalfCorrect}/${firstHalfTotal} → ${s.secondHalfCorrect}/${secondHalfTotal} (essoufflement en fin de quiz)`
+        : `${s.firstHalfCorrect}/${firstHalfTotal} → ${s.secondHalfCorrect}/${secondHalfTotal}`
+      : `${s.correct}/${s.questionCount}`
+
+  return `Un joueur vient de finir seul, chez lui, le quiz "${quizName}" (univers : ${themeId}). Commente UNIQUEMENT sa performance individuelle, sans le comparer à personne.
 
 Joueur : ${s.displayName}${s.characterName ? ` (incarne ${s.characterName})` : ''}
 - Bonnes réponses : ${s.correct}/${s.questionCount} ; mauvaises : ${s.wrong} ; manches laissées au chrono : ${s.timeouts}
-- Score : ${s.totalScore} points (maximum théorique ${s.questionCount * 1000})
-- Plus longue série de bonnes réponses : ${s.maxStreak}
-- Part moyenne du chrono utilisée sur les bonnes réponses : ${s.avgTimeUsedPct === null ? 'aucune bonne réponse' : `${s.avgTimeUsedPct} %`}
-- Bonnes réponses en première moitié : ${s.firstHalfCorrect}, en seconde moitié : ${s.secondHalfCorrect}
-${s.bestRound ? `- Meilleure manche : n° ${s.bestRound.round} (${s.bestRound.score} points)` : ''}
+- Score : ${s.totalScore} points (max théorique ${s.questionCount * 1025})
+- Plus longue série : ${s.maxStreak}
+- Vitesse moyenne sur les bonnes réponses : ${speedLabel}
+- Dynamique (1re moitié → 2e moitié) : ${dynamics}${s.bestRound ? `\n- Meilleure manche : n° ${s.bestRound.round} (${s.bestRound.score} points)` : ''}
 
-Rédige en français un JSON strict avec 2 clés :
-- "headline": un titre drôle avec un emoji (max 90 caractères).
-- "chronicle": 3 à 4 phrases qui taquinent gentiment le joueur sur ces chiffres. On taquine, on n'humilie jamais.
-N'invente aucun chiffre. Ne parle d'aucune question ni d'aucune réponse du quiz : tu ne les connais pas.
-
-Réponds UNIQUEMENT avec l'objet JSON valide, sans balises markdown.`
+JSON en français : "headline" (titre drôle avec 1 emoji, ≤90 car.) et "chronicle" (3 à 4 phrases mordantes et chaleureuses qui jouent sur ces chiffres exacts).`
 }

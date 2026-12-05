@@ -6,6 +6,8 @@ import {
   HouseId,
   getParticipantIdentity,
 } from '@/avatars'
+import { generateGeminiChronicle } from '@/gemini'
+import { timeShareFromScore } from '@/scoring'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,7 +40,17 @@ export interface GameAnalysisPayload {
   source: 'gemini' | 'deterministic'
 }
 
+const MAX_CACHE_ENTRIES = 200
 const analysisCache = new Map<string, GameAnalysisPayload>()
+const inFlightAnalysis = new Map<string, Promise<GameAnalysisPayload>>()
+
+function setCachedAnalysis(key: string, payload: GameAnalysisPayload) {
+  if (analysisCache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = analysisCache.keys().next().value
+    if (oldestKey) analysisCache.delete(oldestKey)
+  }
+  analysisCache.set(key, payload)
+}
 
 const CHARACTER_VICTORY_QUIPS: Record<string, string> = {
   david:
@@ -78,12 +90,17 @@ interface PlayerComputedStats {
   house: HouseId | null
   totalScore: number
   rank: number
+  midGameRank: number | null
   answeredCount: number
+  timeouts: number
   correctCount: number
   accuracyPct: number
   bestSingleScore: number
   avgSpeedScore: number
+  avgTimeUsedPct: number | null
   maxStreak: number
+  firstHalfCorrect: number
+  secondHalfCorrect: number
   lateGameScore: number
 }
 
@@ -799,216 +816,172 @@ interface ChronicleContext {
   awards: GameAward[]
   hardestQ: { body: string; pct: number } | null
   totalQuestions: number
+  firstHalfCount: number
+  secondHalfCount: number
   houseCup?: HouseCupEntry[]
 }
 
-function buildHarryPotterPrompt({
-  quizName,
-  players,
-  awards,
-  hardestQ,
-  totalQuestions,
-  houseCup,
-}: ChronicleContext): string {
-  const summaryLines = players.map(
-    (p) =>
-      `- #${p.rank} ${p.displayName} (incarne ${p.characterName || 'un Moldu sans avatar'}, maison ${p.house ? HOGWARTS_HOUSES[p.house].label : 'aucune'}) : ${p.totalScore} pts, ${p.correctCount}/${totalQuestions} bonnes réponses, série max ${p.maxStreak}, pic vitesse ${p.bestSingleScore} pts`
-  )
-  const houseLines = (houseCup ?? []).map(
-    (h, i) => `- ${i + 1}. ${h.label} : ${h.points} pts (moyenne de ${h.members.join(', ')})`
-  )
-  const awardsLines = awards.map(
-    (a) => `- ${a.emoji} ${a.title} : ${a.winnerName} (${a.description})`
-  )
-
-  return `Tu incarnes Albus Dumbledore prononçant le discours du banquet de fin d'année dans la Grande Salle de Poudlard, après une soirée Quiz & Blind Test Harry Potter entre amis (pack "${quizName}", ${totalQuestions} questions).
-Ton ton : celui de quelqu'un qui n'a vu les films que de loin, qui aimerait aimer ça mais à qui ça ne prend pas. Très sûr de toi et très approximatif : « je crois », « il y a un truc avec… », « ou l'inverse », « c'est expliqué dans le 2 ». Tu gardes les vrais noms des personnages, mais tu décris tout de travers. Tu restes bienveillant : on taquine, on n'humilie jamais.
-
-Classement individuel :
-${summaryLines.join('\n')}
-
-Coupe des Quatre Maisons (moyenne des scores des membres présents) :
-${houseLines.length > 0 ? houseLines.join('\n') : '- Aucune maison représentée'}
-
-Points spéciaux déjà attribués :
-${awardsLines.join('\n')}
-${hardestQ ? `Question la plus meurtrière : "${hardestQ.body}" (${hardestQ.pct}% de réussite).` : ''}
-
-Rédige en français un JSON strict avec 2 clés :
-- "headline": Une manchette du « journal qui bouge » (tu ne sais plus son nom), sensationnaliste et drôle, avec un emoji (max 100 caractères).
-- "chronicle": Le discours de Dumbledore en 5 à 6 phrases, à la première personne, qui (1) annonce la Coupe des Quatre Maisons de la dernière à la première place avec suspense, (2) accorde les « derniers points » au vainqueur en jouant sur le personnage qu'il incarne, (3) taquine 2 ou 3 autres joueurs via leur personnage, (4) évoque la question la plus meurtrière, (5) se termine par une formule de clôture hésitante, qui se perd un peu.
-N'invente aucun score : utilise uniquement les chiffres fournis.
-
-Réponds UNIQUEMENT avec l'objet JSON valide, sans balises markdown.`
+interface PromptPair {
+  systemInstruction: string
+  prompt: string
+  maxOutputTokens: number
 }
 
-function buildRetroPrompt({
-  quizName,
-  players,
-  awards,
-  hardestQ,
-  totalQuestions,
-}: ChronicleContext): string {
-  const summaryLines = players.map(
-    (p) =>
-      `- #${p.rank} ${p.displayName} (incarne ${p.characterName || 'personne'}) : ${p.totalScore} pts, ${p.correctCount}/${totalQuestions} bonnes réponses`
-  )
-  const awardsLines = awards.map((a) => `- ${a.emoji} ${a.title} : ${a.winnerName} (${a.description})`)
-
-  return `Tu es un chroniqueur de revue de presse, drôle et bienveillant, qui conclut une soirée Quiz « Rétro 2026 » entre amis (pack "${quizName}", ${totalQuestions} questions). Les joueurs incarnent des personnalités de l'année.
-On taquine les joueurs, pas les personnalités : aucune accusation ni affirmation sur des personnes réelles, et aucune mention de maladie ou de décès.
-
-Classement :
-${summaryLines.join('\n')}
-
-Trophées :
-${awardsLines.join('\n')}
-${hardestQ ? `Question la plus difficile : "${hardestQ.body}" (${hardestQ.pct}% de réussite).` : ''}
-
-Rédige en français un JSON strict avec 2 clés :
-- "headline": Un gros titre de presse drôle, avec un emoji (max 100 caractères).
-- "chronicle": Une chronique de 4 à 5 phrases qui annonce le vainqueur et taquine 2 autres joueurs.
-N'invente aucun score : utilise uniquement les chiffres fournis.
-
-Réponds UNIQUEMENT avec l'objet JSON valide, sans balises markdown.`
-}
-
-function buildStagePrompt(
-  persona: string,
-  { quizName, players, awards, hardestQ, totalQuestions }: ChronicleContext
+function formatPlayerStatsLine(
+  p: PlayerComputedStats,
+  { totalQuestions, firstHalfCount, secondHalfCount }: ChronicleContext,
+  opts: { includeHouse?: boolean } = {}
 ): string {
-  const summaryLines = players.map(
-    (p) =>
-      `- #${p.rank} ${p.displayName} (incarne ${p.characterName || 'personne'}) : ${p.totalScore} pts, ${p.correctCount}/${totalQuestions} bonnes réponses`
+  const rolePart = p.characterName
+    ? opts.includeHouse
+      ? `${p.characterName}, ${p.house ? HOGWARTS_HOUSES[p.house].label : 'sans maison'}`
+      : p.characterName
+    : opts.includeHouse
+    ? 'Moldu sans avatar'
+    : 'sans avatar'
+  const speedPart =
+    p.avgTimeUsedPct === null
+      ? ''
+      : p.avgTimeUsedPct <= 25
+      ? `, ${p.avgTimeUsedPct}% du chrono (éclair)`
+      : p.avgTimeUsedPct >= 70
+      ? `, ${p.avgTimeUsedPct}% du chrono (posé)`
+      : `, ${p.avgTimeUsedPct}% du chrono`
+  const timeoutPart =
+    p.timeouts > 0 ? `, ${p.timeouts} chrono${p.timeouts > 1 ? 's' : ''} expiré${p.timeouts > 1 ? 's' : ''}` : ''
+  const streakPart = p.maxStreak >= 3 ? `, série ${p.maxStreak}` : ''
+  const splitPart =
+    totalQuestions >= 4 && firstHalfCount > 0 && secondHalfCount > 0
+      ? `, ${p.firstHalfCorrect}/${firstHalfCount} → ${p.secondHalfCorrect}/${secondHalfCount}`
+      : ''
+  return `- #${p.rank} ${p.displayName} (${rolePart}) : ${p.totalScore} pts, ${p.correctCount}/${totalQuestions}${speedPart}${timeoutPart}${streakPart}${splitPart}`
+}
+
+function buildGameHighlights({
+  players,
+  hardestQ,
+  totalQuestions,
+}: ChronicleContext): string[] {
+  const highlights: string[] = []
+  if (players.length >= 2) {
+    const gap = players[0].totalScore - players[1].totalScore
+    if (gap === 0) {
+      highlights.push(`Égalité parfaite en tête entre #1 ${players[0].displayName} et #2 ${players[1].displayName}`)
+    } else if (gap <= 150) {
+      highlights.push(`Photo-finish : ${gap} pts seulement entre #1 ${players[0].displayName} et #2 ${players[1].displayName}`)
+    } else if (gap >= 2000) {
+      highlights.push(`Domination nette : ${players[0].displayName} s'impose avec ${gap} pts d'avance`)
+    }
+  }
+  const perfectPlayers = players.filter((p) => p.correctCount === totalQuestions && totalQuestions >= 3)
+  if (perfectPlayers.length > 0) {
+    highlights.push(`Sans-faute (${totalQuestions}/${totalQuestions}) : ${perfectPlayers.map((p) => p.displayName).join(', ')}`)
+  }
+  if (players.length >= 3 && totalQuestions >= 4) {
+    const climber = [...players]
+      .filter((p) => p.midGameRank !== null && p.midGameRank - p.rank >= 2)
+      .sort((a, b) => (b.midGameRank! - b.rank) - (a.midGameRank! - a.rank))[0]
+    if (climber) {
+      highlights.push(`Remontada : ${climber.displayName} était #${climber.midGameRank} à mi-parcours et termine #${climber.rank}`)
+    }
+    const fader = players.find((p) => p.midGameRank === 1 && p.rank >= 2)
+    if (fader) {
+      highlights.push(`Panne sèche : ${fader.displayName} menait à mi-parcours avant de finir #${fader.rank}`)
+    }
+  }
+  if (hardestQ) {
+    highlights.push(`Manche piège : « ${hardestQ.body} » (${hardestQ.pct}% de réussite)`)
+  }
+  return highlights
+}
+
+function buildHarryPotterPrompt(ctx: ChronicleContext): PromptPair {
+  const { quizName, players, awards, totalQuestions, houseCup } = ctx
+  const summaryLines = players.map((p) => formatPlayerStatsLine(p, ctx, { includeHouse: true }))
+  const houseLines = (houseCup ?? []).map(
+    (h, i) => `${i + 1}. ${h.label} ${h.points} pts (${h.members.join(', ')})`
   )
-  const awardsLines = awards.map((a) => `- ${a.emoji} ${a.title} : ${a.winnerName} (${a.description})`)
+  const awardsLines = awards.map((a) => `${a.emoji} ${a.title} (${a.winnerName})`)
+  const highlights = buildGameHighlights(ctx)
 
-  return `${persona} (pack "${quizName}", ${totalQuestions} manches). Les joueurs incarnent des artistes ou des acteurs réels.
-On taquine les joueurs, pas les personnes réelles : aucune accusation ni affirmation sur elles, aucune mention de maladie, d'addiction ou de décès. Ne cite aucune chanson, aucun artiste, aucun film, aucun lieu ni aucune date : tu ne connais pas les réponses du quiz.
-
-Classement :
+  return {
+    systemInstruction: `Tu es Albus Dumbledore prononçant le discours du banquet de fin d'année à Poudlard après un quiz Harry Potter entre amis.
+Ton : quelqu'un qui n'a vu les films que de très loin, très sûr de lui et délicieusement approximatif (« je crois », « ou l'inverse », « c'est dans le 2 »). Vrais noms des personnages, descriptions toutes de travers, vannes bienveillantes, zéro cliché plat d'animateur TV, aucun chiffre inventé.`,
+    prompt: `Pack : "${quizName}" (${totalQuestions} manches)
+Coupe des Maisons : ${houseLines.length > 0 ? houseLines.join(' | ') : 'Aucune maison'}
+${highlights.length > 0 ? `Temps forts :\n${highlights.map((h) => `- ${h}`).join('\n')}\n` : ''}Classement :
 ${summaryLines.join('\n')}
+${awardsLines.length > 0 ? `Points spéciaux : ${awardsLines.join(', ')}\n` : ''}
+JSON en français : "headline" (manchette du « journal qui bouge », 1 emoji, ≤100 car.) et "chronicle" (discours à la 1re personne en 5 à 6 phrases : Coupe des Maisons de la dernière à la 1re avec faux suspense, derniers points douteux au vainqueur via son personnage, chambre 2-3 joueurs sur leurs vrais chiffres et personnages, mot sur la manche piège, fin hésitante qui perd le fil).`,
+    maxOutputTokens: 2600,
+  }
+}
 
-Trophées :
-${awardsLines.join('\n')}
-${hardestQ ? `Manche la plus difficile : "${hardestQ.body}" (${hardestQ.pct}% de réussite).` : ''}
+function buildRetroPrompt(ctx: ChronicleContext): PromptPair {
+  const { quizName, players, awards, totalQuestions } = ctx
+  const summaryLines = players.map((p) => formatPlayerStatsLine(p, ctx))
+  const awardsLines = awards.map((a) => `${a.emoji} ${a.title} (${a.winnerName})`)
+  const highlights = buildGameHighlights(ctx)
 
-Rédige en français un JSON strict avec 2 clés :
-- "headline": Un gros titre drôle, avec un emoji (max 100 caractères).
-- "chronicle": Une chronique de 4 à 5 phrases qui annonce le vainqueur et taquine 2 autres joueurs via le rôle qu'ils incarnent.
-N'invente aucun score : utilise uniquement les chiffres fournis.
+  return {
+    systemInstruction: `Chroniqueur de revue de presse satirique, vif et bienveillant, qui conclut une soirée quiz « Rétro 2026 » entre amis.
+Style : oral, punchy, vannes précises accrochées aux vrais chiffres, zéro cliché plat d'animateur TV, aucun chiffre inventé.
+Règle absolue : on chambre les joueurs, jamais les personnalités réelles incarnées (aucune accusation, affirmation, maladie ni décès).`,
+    prompt: `Pack : "${quizName}" (${totalQuestions} manches)
+${highlights.length > 0 ? `Temps forts :\n${highlights.map((h) => `- ${h}`).join('\n')}\n` : ''}Classement :
+${summaryLines.join('\n')}
+${awardsLines.length > 0 ? `Trophées : ${awardsLines.join(', ')}\n` : ''}
+JSON en français : "headline" (gros titre de presse drôle avec 1 emoji, ≤100 car.) et "chronicle" (4 phrases ciselées qui sacrent le vainqueur et chambrent 2 autres joueurs sur leurs stats réelles).`,
+    maxOutputTokens: 2048,
+  }
+}
 
-Réponds UNIQUEMENT avec l'objet JSON valide, sans balises markdown.`
+function buildStagePrompt(persona: string, ctx: ChronicleContext): PromptPair {
+  const { quizName, players, awards, totalQuestions } = ctx
+  const summaryLines = players.map((p) => formatPlayerStatsLine(p, ctx))
+  const awardsLines = awards.map((a) => `${a.emoji} ${a.title} (${a.winnerName})`)
+  const highlights = buildGameHighlights(ctx)
+
+  return {
+    systemInstruction: `${persona}.
+Style : oral, punchy, vannes précises accrochées aux vrais chiffres et aux rôles incarnés, zéro cliché plat d'animateur TV, bienveillant, aucun chiffre inventé.
+Règles strictes : on chambre les joueurs, pas les personnes réelles incarnées (aucune affirmation, accusation, maladie, addiction ni décès). Zéro spoil : ne cite aucune chanson, artiste, film, lieu ni date hors des rôles choisis.`,
+    prompt: `Pack : "${quizName}" (${totalQuestions} manches)
+${highlights.length > 0 ? `Temps forts :\n${highlights.map((h) => `- ${h}`).join('\n')}\n` : ''}Classement :
+${summaryLines.join('\n')}
+${awardsLines.length > 0 ? `Trophées : ${awardsLines.join(', ')}\n` : ''}
+JSON en français : "headline" (titre percutant avec 1 emoji, ≤100 car.) et "chronicle" (4 phrases rythmées qui sacrent le vainqueur et chambrent 2 autres joueurs via leurs rôles et leurs chiffres).`,
+    maxOutputTokens: 2048,
+  }
 }
 
 const STAGE_PERSONAS: Record<string, string> = {
   lives:
-    "Tu es un critique rock drôle et bienveillant qui écrit le compte rendu d'une soirée Quiz « Lives » entre amis, où l'on a écouté des concerts",
+    "Tu es un critique rock gouailleur, drôle et bienveillant qui signe le compte rendu d'une soirée Quiz « Lives » entre amis",
   scenes_films:
-    "Tu es un critique de cinéma drôle et bienveillant qui écrit la critique d'une soirée Quiz « Scènes musicales de films » entre amis",
+    "Tu es un critique de cinéma facétieux, drôle et bienveillant qui écrit la critique d'une soirée Quiz « Scènes musicales de films » entre amis",
 }
 
-function buildLoveActuallyPrompt({
-  quizName,
-  players,
-  awards,
-  hardestQ,
-  totalQuestions,
-}: ChronicleContext): string {
-  const summaryLines = players.map(
-    (p) =>
-      `- #${p.rank} ${p.displayName} (Avatar Love Actually: ${p.characterName || 'Aucun'}) : ${p.totalScore} pts, ${p.correctCount}/${totalQuestions} bonnes réponses, série max ${p.maxStreak}, pic vitesse ${p.bestSingleScore} pts`
-  )
+function buildLoveActuallyPrompt(ctx: ChronicleContext): PromptPair {
+  const { quizName, players, awards, totalQuestions } = ctx
+  const summaryLines = players.map((p) => formatPlayerStatsLine(p, ctx))
+  const awardsLines = awards.map((a) => `${a.emoji} ${a.title} (${a.winnerName})`)
+  const highlights = buildGameHighlights(ctx)
 
-  const awardsLines = awards.map(
-    (a) => `- ${a.emoji} ${a.title} attribué à ${a.winnerName} (${a.description})`
-  )
-
-  return `Tu es le présentateur survolté, drôle et bienveillant d'une soirée Quiz & Blind Test entre amis sur le thème de "Love Actually".
-Voici les résultats réels de la partie sur le pack "${quizName}" (${totalQuestions} questions) :
-
-Classement :
+  return {
+    systemInstruction: `Maître de cérémonie vif, pince-sans-rire et chaleureux d'une soirée quiz « Love Actually » entre amis.
+Style : oral, punchy, vannes précises sur les vrais chiffres et les personnages incarnés, zéro cliché plat d'animateur TV, bienveillant, aucun chiffre inventé.
+Anti-spoil absolu (ce débrief peut précéder le Grand Quiz) : n'évoque aucun détail précis du film (chanson, artiste, CD, cadeau, bijou, végétal, dessert, texte des pancartes, groupe rival, rue, ville ou pays) hors des personnages choisis comme avatars.`,
+    prompt: `Pack : "${quizName}" (${totalQuestions} manches)
+${highlights.length > 0 ? `Temps forts :\n${highlights.map((h) => `- ${h}`).join('\n')}\n` : ''}Classement :
 ${summaryLines.join('\n')}
-
-Trophées spéciaux :
-${awardsLines.join('\n')}
-${hardestQ ? `Question la plus difficile : "${hardestQ.body}" (${hardestQ.pct}% de réussite).` : ''}
-
-Rédige en français un JSON strict avec 2 clés :
-- "headline": Un titre accrocheur et fun avec un emoji (max 90 caractères).
-- "chronicle": Un débrief humoristique, chaleureux et rythmé de 3 à 4 phrases maximum qui commente le podium, taquine gentiment les joueurs en faisant des clins d'œil aux personnages de Love Actually qu'ils ont choisis comme avatars, et mentionne un fait marquant de la partie.
-Ne dévoile aucune réponse du grand quiz (le débrief du Warm-Up passe avant lui) : ne cite jamais de chanson ou d'artiste, de dessert, de texte des pancartes de Mark, de groupe rival de Billy Mack, de nom de rue, de pays ou de ville, ni le contenu du paquet cadeau de Rufus.
-
-Réponds UNIQUEMENT avec l'objet JSON valide, sans balises markdown.`
-}
-
-async function tryGenerateGeminiChronicle(
-  prompt: string,
-  maxOutputTokens: number
-): Promise<{ headline: string; chronicle: string } | null> {
-  const env = process.env
-  const apiKey = (
-    env['GEMINI_API_KEY'] ||
-    env['GOOGLE_API_KEY'] ||
-    env['NEXT_PUBLIC_GEMINI_API_KEY'] ||
-    ''
-  ).trim()
-
-  if (!apiKey) return null
-
-  const models = [
-    'gemini-3.5-flash',
-    'gemini-2.5-flash',
-    'gemini-flash-latest',
-    'gemini-2.0-flash',
-  ]
-  for (const model of models) {
-    try {
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 6500)
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.85,
-              maxOutputTokens,
-              responseMimeType: 'application/json',
-            },
-          }),
-          signal: controller.signal,
-        }
-      )
-      clearTimeout(timer)
-      if (!res.ok) continue
-      const data = await res.json()
-      const rawText: string | undefined =
-        data?.candidates?.[0]?.content?.parts?.[0]?.text
-      if (!rawText) continue
-      const cleaned = rawText
-        .replace(/^```json\s*/i, '')
-        .replace(/```$/i, '')
-        .trim()
-      const parsed = JSON.parse(cleaned)
-      if (
-        typeof parsed?.headline === 'string' &&
-        typeof parsed?.chronicle === 'string' &&
-        parsed.chronicle.length > 20
-      ) {
-        return {
-          headline: parsed.headline.trim(),
-          chronicle: parsed.chronicle.trim(),
-        }
-      }
-    } catch {
-      // Continue to fallback model or deterministic fallback
-    }
+${awardsLines.length > 0 ? `Trophées : ${awardsLines.join(', ')}\n` : ''}
+JSON en français : "headline" (titre drôle et accrocheur avec 1 emoji, ≤90 car.) et "chronicle" (3 à 4 phrases ciselées qui commentent le podium, chambrent les joueurs via leurs avatars et leurs stats réelles, et placent un mot sur la manche piège).`,
+    maxOutputTokens: 2048,
   }
-  return null
 }
+
+// Clé serveur lue via GEMINI_API_KEY dans src/gemini.ts (modèle principal : gemini-4-hydrogen)
 
 export async function POST(request: Request) {
   try {
@@ -1057,16 +1030,6 @@ export async function POST(request: Request) {
     const quizName =
       quizSetRow?.name || (isHarryPotter ? 'Quiz Harry Potter' : 'Quiz Love Actually')
 
-    let questions: { id: string; body: string; order: number }[] = []
-    if (quizSetId) {
-      const { data: qData } = await supabase
-        .from('quiz_questions')
-        .select('*')
-        .eq('quiz_set_id', quizSetId)
-        .order('order', { ascending: true })
-      questions = (qData ?? []).filter((q: any) => !q.is_disabled)
-    }
-
     const participants = participantsRes.data ?? []
     const participantMap = new Map(participants.map((p: any) => [p.id, p]))
     const results = resultsRes.data ?? []
@@ -1077,138 +1040,210 @@ export async function POST(request: Request) {
       return NextResponse.json(cached)
     }
 
-    const participantIdsList = participants.map((p: any) => p.id)
-    let gameAnswers: any[] = []
-    if (participantIdsList.length > 0) {
-      const { data: ansData } = await supabase
-        .from('quiz_answers')
-        .select('*')
-        .in('participant_id', participantIdsList)
-      gameAnswers = ansData ?? []
+    // Déduplication en vol (D102) : TV + manettes partagent un seul appel Gemini et reçoivent la même chronique
+    const existingFlight = inFlightAnalysis.get(cacheKey)
+    if (existingFlight) {
+      return NextResponse.json(await existingFlight)
     }
 
-    const totalQuestions = Math.max(questions.length, 1)
-    const lastThreeQuestionIds = new Set(questions.slice(-3).map((q) => q.id))
+    const computePromise = (async (): Promise<GameAnalysisPayload> => {
+      const participantIdsList = participants.map((p: any) => p.id)
+      const [qRes, ansRes] = await Promise.all([
+        quizSetId
+          ? supabase
+              .from('quiz_questions')
+              .select('id, body, order, is_disabled')
+              .eq('quiz_set_id', quizSetId)
+              .order('order', { ascending: true })
+          : Promise.resolve({ data: [] as any[] }),
+        participantIdsList.length > 0
+          ? supabase
+              .from('quiz_answers')
+              .select('participant_id, question_id, score')
+              .in('participant_id', participantIdsList)
+          : Promise.resolve({ data: [] as any[] }),
+      ])
 
-    const playerStats: PlayerComputedStats[] = results.map((r: any, idx: number) => {
-      const pRow = participantMap.get(r.participant_id)
-      const identity = getParticipantIdentity({
-        nickname: r.nickname ?? pRow?.nickname,
-        avatar_id: r.avatar_id ?? pRow?.avatar_id,
+      const questions: { id: string; body: string; order: number }[] = (qRes.data ?? []).filter(
+        (q: any) => !q.is_disabled
+      )
+      const gameAnswers: any[] = ansRes.data ?? []
+
+      const totalQuestions = Math.max(questions.length, 1)
+      const firstHalfCount = Math.ceil(questions.length / 2)
+      const secondHalfCount = Math.max(0, questions.length - firstHalfCount)
+      const firstHalfIds = new Set(questions.slice(0, firstHalfCount).map((q) => q.id))
+      const lastThreeQuestionIds = new Set(questions.slice(-3).map((q) => q.id))
+
+      // Classement intermédiaire à mi-parcours pour repérer remontadas et pannes sèches
+      const midGameRankByParticipant = new Map<string, number>()
+      if (questions.length >= 4 && results.length >= 2) {
+        const halfScores = results
+          .map((r: any) => {
+            const halfTotal = gameAnswers
+              .filter((a: any) => a.participant_id === r.participant_id && firstHalfIds.has(a.question_id))
+              .reduce((s: number, a: any) => s + (a.score ?? 0), 0)
+            return { participantId: r.participant_id as string, halfTotal }
+          })
+          .sort((a, b) => b.halfTotal - a.halfTotal)
+        halfScores.forEach((entry, i) => {
+          midGameRankByParticipant.set(entry.participantId, i + 1)
+        })
+      }
+
+      const playerStats: PlayerComputedStats[] = results.map((r: any, idx: number) => {
+        const pRow = participantMap.get(r.participant_id)
+        const identity = getParticipantIdentity({
+          nickname: r.nickname ?? pRow?.nickname,
+          avatar_id: r.avatar_id ?? pRow?.avatar_id,
+        })
+
+        const myAnswers = gameAnswers.filter(
+          (a: any) => a.participant_id === r.participant_id
+        )
+        const correctAnswers = myAnswers.filter((a: any) => (a.score ?? 0) > 0)
+        const bestSingleScore = correctAnswers.reduce(
+          (max: number, a: any) => Math.max(max, a.score ?? 0),
+          0
+        )
+        const avgSpeedScore =
+          correctAnswers.length > 0
+            ? Math.round(
+                correctAnswers.reduce((s: number, a: any) => s + (a.score ?? 0), 0) /
+                  correctAnswers.length
+              )
+            : 0
+        const avgTimeUsedPct =
+          correctAnswers.length > 0
+            ? Math.round(
+                (correctAnswers.reduce(
+                  (s: number, a: any) => s + timeShareFromScore(a.score ?? 0),
+                  0
+                ) /
+                  correctAnswers.length) *
+                  100
+              )
+            : null
+
+        // Compute max streak & first/second half splits across ordered questions
+        const answerByQ = new Map(myAnswers.map((a: any) => [a.question_id, a]))
+        let currentStreak = 0
+        let maxStreak = 0
+        let firstHalfCorrect = 0
+        let secondHalfCorrect = 0
+        questions.forEach((q, qIdx) => {
+          const ans = answerByQ.get(q.id)
+          if (ans && (ans.score ?? 0) > 0) {
+            currentStreak += 1
+            if (currentStreak > maxStreak) maxStreak = currentStreak
+            if (qIdx < firstHalfCount) firstHalfCorrect += 1
+            else secondHalfCorrect += 1
+          } else {
+            currentStreak = 0
+          }
+        })
+
+        const lateGameScore = myAnswers
+          .filter((a: any) => lastThreeQuestionIds.has(a.question_id))
+          .reduce((s: number, a: any) => s + (a.score ?? 0), 0)
+
+        return {
+          participantId: r.participant_id,
+          displayName: identity.displayName,
+          characterName: identity.characterName,
+          avatarId: identity.avatarId,
+          avatarUrl: identity.avatar?.imageUrl ?? null,
+          house: identity.avatar?.house ?? null,
+          totalScore: r.total_score ?? 0,
+          rank: idx + 1,
+          midGameRank: midGameRankByParticipant.get(r.participant_id) ?? null,
+          answeredCount: myAnswers.length,
+          timeouts: Math.max(0, questions.length - myAnswers.length),
+          correctCount: correctAnswers.length,
+          accuracyPct: Math.round((correctAnswers.length / totalQuestions) * 100),
+          bestSingleScore,
+          avgSpeedScore,
+          avgTimeUsedPct,
+          maxStreak,
+          firstHalfCorrect,
+          secondHalfCorrect,
+          lateGameScore,
+        }
       })
 
-      const myAnswers = gameAnswers.filter(
-        (a: any) => a.participant_id === r.participant_id
-      )
-      const correctAnswers = myAnswers.filter((a: any) => (a.score ?? 0) > 0)
-      const bestSingleScore = correctAnswers.reduce(
-        (max: number, a: any) => Math.max(max, a.score ?? 0),
-        0
-      )
-      const avgSpeedScore =
-        correctAnswers.length > 0
-          ? Math.round(
-              correctAnswers.reduce((s: number, a: any) => s + (a.score ?? 0), 0) /
-                correctAnswers.length
-            )
-          : 0
-
-      // Compute max streak across ordered questions
-      const answerByQ = new Map(myAnswers.map((a: any) => [a.question_id, a]))
-      let currentStreak = 0
-      let maxStreak = 0
-      for (const q of questions) {
-        const ans = answerByQ.get(q.id)
-        if (ans && (ans.score ?? 0) > 0) {
-          currentStreak += 1
-          if (currentStreak > maxStreak) maxStreak = currentStreak
-        } else {
-          currentStreak = 0
+      // Find hardest question
+      let hardestQ: { body: string; pct: number } | null = null
+      if (questions.length > 0 && participants.length > 0) {
+        let minPct = 101
+        for (const q of questions) {
+          const qAnswers = gameAnswers.filter((a: any) => a.question_id === q.id)
+          if (qAnswers.length === 0) continue
+          const qCorrect = qAnswers.filter((a: any) => (a.score ?? 0) > 0).length
+          const pct = Math.round((qCorrect / Math.max(participants.length, 1)) * 100)
+          if (pct < minPct) {
+            minPct = pct
+            hardestQ = { body: q.body, pct }
+          }
         }
       }
 
-      const lateGameScore = myAnswers
-        .filter((a: any) => lastThreeQuestionIds.has(a.question_id))
-        .reduce((s: number, a: any) => s + (a.score ?? 0), 0)
+      const isRetro = themeId === 'retro_2026'
+      // Univers Lives et Scènes musicales de films (D88)
+      const stageVoice =
+        themeId === 'lives' ? LIVES_VOICE : themeId === 'scenes_films' ? SCENES_FILMS_VOICE : null
+      const baseAnalysis = stageVoice
+        ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions)
+        : (isHarryPotter
+            ? buildHarryPotterAnalysis
+            : isRetro
+            ? buildRetroAnalysis
+            : buildDeterministicAnalysis)(quizName, playerStats, hardestQ, totalQuestions)
 
-      return {
-        participantId: r.participant_id,
-        displayName: identity.displayName,
-        characterName: identity.characterName,
-        avatarId: identity.avatarId,
-        avatarUrl: identity.avatar?.imageUrl ?? null,
-        house: identity.avatar?.house ?? null,
-        totalScore: r.total_score ?? 0,
-        rank: idx + 1,
-        answeredCount: myAnswers.length,
-        correctCount: correctAnswers.length,
-        accuracyPct: Math.round((correctAnswers.length / totalQuestions) * 100),
-        bestSingleScore,
-        avgSpeedScore,
-        maxStreak,
-        lateGameScore,
+      const promptContext: ChronicleContext = {
+        quizName,
+        players: playerStats,
+        awards: baseAnalysis.awards,
+        hardestQ,
+        totalQuestions,
+        firstHalfCount,
+        secondHalfCount,
+        houseCup: baseAnalysis.houseCup,
       }
-    })
 
-    // Find hardest question
-    let hardestQ: { body: string; pct: number } | null = null
-    if (questions.length > 0 && participants.length > 0) {
-      let minPct = 101
-      for (const q of questions) {
-        const qAnswers = gameAnswers.filter((a: any) => a.question_id === q.id)
-        if (qAnswers.length === 0) continue
-        const qCorrect = qAnswers.filter((a: any) => (a.score ?? 0) > 0).length
-        const pct = Math.round((qCorrect / Math.max(participants.length, 1)) * 100)
-        if (pct < minPct) {
-          minPct = pct
-          hardestQ = { body: q.body, pct }
-        }
-      }
-    }
-
-    const isRetro = themeId === 'retro_2026'
-    // Univers Lives et Scènes musicales de films (D88)
-    const stageVoice =
-      themeId === 'lives' ? LIVES_VOICE : themeId === 'scenes_films' ? SCENES_FILMS_VOICE : null
-    const baseAnalysis = stageVoice
-      ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions)
-      : (isHarryPotter
-          ? buildHarryPotterAnalysis
-          : isRetro
-          ? buildRetroAnalysis
-          : buildDeterministicAnalysis)(quizName, playerStats, hardestQ, totalQuestions)
-
-    const promptContext: ChronicleContext = {
-      quizName,
-      players: playerStats,
-      awards: baseAnalysis.awards,
-      hardestQ,
-      totalQuestions,
-      houseCup: baseAnalysis.houseCup,
-    }
-    // Le discours de Dumbledore est plus long (et les modèles "thinking" consomment des tokens)
-    const geminiOut = await tryGenerateGeminiChronicle(
-      stageVoice
+      const promptPair = stageVoice
         ? buildStagePrompt(STAGE_PERSONAS[stageVoice.themeId], promptContext)
         : isHarryPotter
         ? buildHarryPotterPrompt(promptContext)
         : isRetro
         ? buildRetroPrompt(promptContext)
-        : buildLoveActuallyPrompt(promptContext),
-      isHarryPotter ? 1500 : 450
-    )
+        : buildLoveActuallyPrompt(promptContext)
 
-    const finalPayload: GameAnalysisPayload = geminiOut
-      ? {
-          ...baseAnalysis,
-          headline: geminiOut.headline,
-          chronicle: geminiOut.chronicle,
-          source: 'gemini',
-        }
-      : baseAnalysis
+      const geminiOut = await generateGeminiChronicle({
+        systemInstruction: promptPair.systemInstruction,
+        prompt: promptPair.prompt,
+        maxOutputTokens: promptPair.maxOutputTokens,
+      })
 
-    analysisCache.set(cacheKey, finalPayload)
-    return NextResponse.json(finalPayload)
+      const finalPayload: GameAnalysisPayload = geminiOut
+        ? {
+            ...baseAnalysis,
+            headline: geminiOut.headline,
+            chronicle: geminiOut.chronicle,
+            source: 'gemini',
+          }
+        : baseAnalysis
+
+      setCachedAnalysis(cacheKey, finalPayload)
+      return finalPayload
+    })()
+
+    inFlightAnalysis.set(cacheKey, computePromise)
+    try {
+      const finalPayload = await computePromise
+      return NextResponse.json(finalPayload)
+    } finally {
+      inFlightAnalysis.delete(cacheKey)
+    }
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message || 'Internal error' },
