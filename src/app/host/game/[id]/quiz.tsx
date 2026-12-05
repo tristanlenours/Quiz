@@ -591,14 +591,14 @@ export default function Quiz({
               ))}
             </div>
 
-            {/* Mini-Podium Top 3 en direct sur l'Écran Hôte (Décision D21) */}
+            {/* Classement Top 5 provisoire en direct sur l'Écran Hôte (Décisions D21, D106) */}
             {liveStandings.length > 0 && (
-              <div className="bg-slate-950/90 border border-white/15 rounded-2xl p-4 min-w-[290px] shadow-xl">
-                <div className="text-xs font-bold uppercase tracking-widest text-amber-300 text-center mb-3">
-                  🏆 Top 3 Provisoire
+              <div className="bg-slate-950/90 border border-white/15 rounded-2xl p-3.5 min-w-[300px] shadow-xl">
+                <div className="text-xs font-bold uppercase tracking-widest text-amber-300 text-center mb-2.5">
+                  🏆 Top 5 Provisoire
                 </div>
-                <div className="space-y-2">
-                  {liveStandings.slice(0, 3).map((row, idx) => {
+                <div className="space-y-1.5">
+                  {liveStandings.slice(0, 5).map((row, idx) => {
                     const pRow = row.participant_id
                       ? participantById.get(row.participant_id)
                       : null
@@ -610,17 +610,29 @@ export default function Quiz({
                     return (
                       <div
                         key={row.participant_id}
-                        className="flex items-center justify-between gap-3 bg-slate-900/90 border border-white/10 px-3 py-2 rounded-xl"
+                        className="flex items-center justify-between gap-3 bg-slate-900/90 border border-white/10 px-3 py-1.5 rounded-xl"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-lg">
-                            {idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'}
+                          <span
+                            className={`w-6 text-center flex-shrink-0 ${
+                              idx < 3
+                                ? 'text-lg'
+                                : 'text-xs font-black text-slate-400'
+                            }`}
+                          >
+                            {idx === 0
+                              ? '🥇'
+                              : idx === 1
+                              ? '🥈'
+                              : idx === 2
+                              ? '🥉'
+                              : `#${idx + 1}`}
                           </span>
                           {idInfo.avatar ? (
                             <img
                               src={idInfo.avatar.imageUrl}
                               alt={idInfo.avatar.name}
-                              className="w-9 h-9 rounded-full object-cover border border-rose-400"
+                              className="w-8 h-8 rounded-full object-cover border border-rose-400 flex-shrink-0"
                             />
                           ) : null}
                           <div className="min-w-0">
