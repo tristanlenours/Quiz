@@ -113,10 +113,11 @@ test('L’Emballage de trop E2E : 1 TV + 2 manettes mobiles (salon, redirection 
     await expect(startBtn).toBeEnabled({ timeout: 10_000 })
     await startBtn.click()
 
-    // 5. Attendre la fin du décompte et l'apparition de la scène Selfridges + bouton Fuir
+    // 5. Attendre la fin du décompte et l'apparition de la scène Selfridges + radar Karen + bouton Fuir
     await expect(tvPage.getByTestId('selfridges-scene')).toBeVisible({
       timeout: 10_000,
     })
+    await expect(tvPage.getByTestId('wrap-karen-radar')).toBeVisible()
     const fleeBtn1 = p1Page.getByTestId('wrap-flee-btn')
     const fleeBtn2 = p2Page.getByTestId('wrap-flee-btn')
     await expect(fleeBtn1).toBeEnabled({ timeout: 10_000 })

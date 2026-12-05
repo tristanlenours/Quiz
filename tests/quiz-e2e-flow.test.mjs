@@ -924,6 +924,8 @@ test('15. L’Emballage de trop (D100) : moteur Stop ou Encore, bonus Nerfs d’
     TOTAL_WRAP_ROUNDS,
     createInitialWrapPlayer,
     createMatchRoundPlans,
+    getReflexWindowMs,
+    getKarenProximityForLayer,
     applyPlayerFlee,
     resolveWrapRound,
     rankWrapPlayers,
@@ -934,6 +936,17 @@ test('15. L’Emballage de trop (D100) : moteur Stop ou Encore, bonus Nerfs d’
   assert.equal(WRAP_SEQUENCE_MARKER, -2)
   assert.equal(TOTAL_WRAP_ROUNDS, 5)
   assert.equal(WRAP_LAYERS.length, 10)
+
+  // Option 1 (D101) : fenêtre réflexe qui se rétrécit avec la couche + radar de proximité progressif
+  assert.equal(getReflexWindowMs(4), 950)
+  assert.ok(getReflexWindowMs(5) < getReflexWindowMs(4))
+  assert.ok(getReflexWindowMs(7) < getReflexWindowMs(5))
+  assert.ok(getReflexWindowMs(9) < getReflexWindowMs(7))
+  assert.equal(getKarenProximityForLayer(1, 7, 'calm'), 'far')
+  assert.equal(getKarenProximityForLayer(3, 7, 'calm'), 'aisle')
+  assert.equal(getKarenProximityForLayer(5, 7, 'calm'), 'near')
+  assert.equal(getKarenProximityForLayer(2, 9, 'feint'), 'near')
+  assert.equal(getKarenProximityForLayer(2, 9, 'spotting'), 'near')
 
   // Progression strictement croissante de la valeur du paquet
   for (let i = 1; i < WRAP_LAYERS.length; i++) {

@@ -857,7 +857,7 @@ export default function HostDashboardPage() {
                     L’Emballage de trop — « Stop ou Encore » chez Selfridges
                   </h2>
                   <p className="text-slate-300 text-xs sm:text-sm mt-0.5">
-                    5 manches express : Rufus empile les couches sur le paquet et fait grimper les points… appuyez pour fuir avant que Karen ne surgisse au comptoir !
+                    5 manches express : Rufus empile les couches pendant que Karen approche dans l’allée. Repérez les fausses alertes et fuyez dans la fenêtre réflexe dès qu’elle tourne la tête !
                   </p>
                   <p
                     data-testid="wrap-no-spoiler-badge"

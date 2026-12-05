@@ -12,8 +12,12 @@ import {
   computeWrapTrophies,
   createInitialWrapPlayer,
   createMatchRoundPlans,
+  FEINT_LINES,
+  getKarenProximityForLayer,
   getLayerInfo,
+  getReflexWindowMs,
   KarenAlertState,
+  KarenProximity,
   MAX_WRAP_LAYER,
   rankWrapPlayers,
   resetPlayersForNextRound,
@@ -74,6 +78,9 @@ export default function HostWrapPage({
   const [roundNumber, setRoundNumber] = useState<number>(1)
   const [currentLayer, setCurrentLayer] = useState<number>(1)
   const [karenAlert, setKarenAlert] = useState<KarenAlertState>('calm')
+  const [karenProximity, setKarenProximity] = useState<KarenProximity>('far')
+  const [feintLine, setFeintLine] = useState<string>(FEINT_LINES[0])
+  const [reflexWindowMs, setReflexWindowMs] = useState<number | null>(null)
   const [players, setPlayers] = useState<WrapPlayerState[]>([])
   const [roundBannerText, setRoundBannerText] = useState<string | null>(null)
   const [steelNervesIds, setSteelNervesIds] = useState<string[]>([])
@@ -165,6 +172,7 @@ export default function HostWrapPage({
         | 'layer'
         | 'feint'
         | 'false_alarm'
+        | 'spotting'
         | 'flee'
         | 'busted'
         | 'all_fled'
@@ -232,13 +240,16 @@ export default function HostWrapPage({
             tone(78, 0.4, 0.16, 'sine', heartGain * 0.85, 48)
           }
         } else if (type === 'feint') {
-          // Clac-clac-clac de talons + note suspendue
-          tone(1350, 0, 0.045, 'square', 0.09, 650)
-          tone(1420, 0.17, 0.045, 'square', 0.1, 680)
-          tone(1480, 0.34, 0.05, 'square', 0.11, 700)
-          tone(415.3, 0.12, 0.45, 'sawtooth', 0.08, 440)
+          // Petits pas de talons légers (fausse alerte distraite, PAS menaçant)
+          tone(1250, 0, 0.04, 'triangle', 0.08, 700)
+          tone(1320, 0.19, 0.04, 'triangle', 0.08, 740)
         } else if (type === 'false_alarm') {
-          tone(466.16, 0, 0.22, 'sine', 0.14, 349.23)
+          tone(466.16, 0, 0.22, 'sine', 0.12, 349.23)
+        } else if (type === 'spotting') {
+          // VRAIE ALERTE NETTE : double coup d'alarme strident -> réflexe !
+          tone(880, 0, 0.09, 'sawtooth', 0.22)
+          tone(1174.66, 0.09, 0.12, 'sawtooth', 0.24)
+          tone(1567.98, 0.2, 0.22, 'square', 0.18)
         } else if (type === 'flee') {
           // Cha-ching tiroir-caisse joyeux
           tone(987.77, 0, 0.09, 'triangle', 0.22)
@@ -293,7 +304,8 @@ export default function HostWrapPage({
         actionAudio.volume = 0.28
         if (actionAudio.paused) actionAudio.play().catch(() => {})
       } else if (curPhase === 'wrapping') {
-        actionAudio.volume = curAlert === 'approaching' ? 0.12 : 0.36
+        actionAudio.volume =
+          curAlert === 'spotting' ? 0.06 : curAlert === 'feint' ? 0.22 : 0.36
         if (actionAudio.paused) actionAudio.play().catch(() => {})
       } else if (curPhase === 'round_end') {
         if (curAlert === 'busted') {
@@ -477,6 +489,8 @@ export default function HostWrapPage({
       setCurrentLayer(1)
       karenAlertRef.current = 'calm'
       setKarenAlert('calm')
+      setKarenProximity(getKarenProximityForLayer(1, plan.bustAtLayer, 'calm'))
+      setReflexWindowMs(null)
       roundBannerRef.current = null
       setRoundBannerText(null)
       steelNervesRef.current = []
@@ -499,30 +513,37 @@ export default function HostWrapPage({
       const scheduleStep = (layer: number) => {
         if (phaseRef.current !== 'wrapping' || roundResolvedRef.current) return
 
-        // Fausse approche de Karen au milieu de certaines couches
+        // Fausse alerte lisible (D101) : Karen passe de profil vers les vitrines
         if (plan.feintLayers.includes(layer)) {
           const feintStart = setTimeout(() => {
             if (phaseRef.current !== 'wrapping' || roundResolvedRef.current) return
-            karenAlertRef.current = 'approaching'
-            setKarenAlert('approaching')
+            const pickedLine =
+              FEINT_LINES[(roundIdx + layer) % FEINT_LINES.length]
+            setFeintLine(pickedLine)
+            karenAlertRef.current = 'feint'
+            setKarenAlert('feint')
+            setKarenProximity('near')
             playSfx('feint')
-            broadcastState({ karenAlert: 'approaching' })
+            broadcastState({ karenAlert: 'feint' })
 
             const feintEnd = setTimeout(() => {
               if (
                 phaseRef.current !== 'wrapping' ||
                 roundResolvedRef.current ||
-                karenAlertRef.current !== 'approaching'
+                karenAlertRef.current !== 'feint'
               ) {
                 return
               }
               karenAlertRef.current = 'false_alarm'
               setKarenAlert('false_alarm')
+              setKarenProximity(
+                getKarenProximityForLayer(layer, plan.bustAtLayer, 'false_alarm'),
+              )
               playSfx('false_alarm')
               broadcastState({ karenAlert: 'false_alarm' })
-            }, Math.round(plan.layerIntervalMs * 0.62))
+            }, Math.round(plan.layerIntervalMs * 0.65))
             roundTimersRef.current.push(feintEnd)
-          }, Math.round(plan.layerIntervalMs * 0.25))
+          }, Math.round(plan.layerIntervalMs * 0.22))
           roundTimersRef.current.push(feintStart)
         }
 
@@ -530,29 +551,35 @@ export default function HostWrapPage({
           if (phaseRef.current !== 'wrapping' || roundResolvedRef.current) return
           const nextLayer = layer + 1
 
-          // Karen surgit-elle à cette étape ?
+          // VRAIE ARRIVÉE IMMINENTE (D101) : Karen pivote face au comptoir et ouvre la fenêtre réflexe !
           if (plan.bustAtLayer !== null && nextLayer >= plan.bustAtLayer) {
-            // Petit délai dramatique d'approche juste avant qu'elle n'apparaisse
-            karenAlertRef.current = 'approaching'
-            setKarenAlert('approaching')
-            playSfx('feint')
-            broadcastState({ karenAlert: 'approaching' })
+            const windowMs = getReflexWindowMs(layer)
+            setReflexWindowMs(windowMs)
+            karenAlertRef.current = 'spotting'
+            setKarenAlert('spotting')
+            setKarenProximity('near')
+            playSfx('spotting')
+            broadcastState({ karenAlert: 'spotting' })
 
             const bustTimer = setTimeout(() => {
               if (phaseRef.current !== 'wrapping' || roundResolvedRef.current) return
+              setReflexWindowMs(null)
               concludeCurrentRound('busted', plan.bustAtLayer)
-            }, 580)
+            }, windowMs)
             roundTimersRef.current.push(bustTimer)
             return
           }
 
-          // Sinon Rufus ajoute la couche suivante !
+          // Sinon Rufus ajoute la couche suivante et le radar met à jour la distance de Karen !
           currentLayerRef.current = nextLayer
           setCurrentLayer(nextLayer)
-          if (karenAlertRef.current === 'false_alarm') {
+          if (karenAlertRef.current === 'false_alarm' || karenAlertRef.current === 'feint') {
             karenAlertRef.current = 'calm'
             setKarenAlert('calm')
           }
+          setKarenProximity(
+            getKarenProximityForLayer(nextLayer, plan.bustAtLayer, karenAlertRef.current),
+          )
           playSfx('layer', nextLayer)
           broadcastState({
             currentLayer: nextLayer,
@@ -911,21 +938,21 @@ export default function HostWrapPage({
                     </p>
                   </div>
                   <div className="bg-black/35 border border-white/10 rounded-2xl p-3.5">
-                    <div className="text-2xl mb-1">🏃‍♂️</div>
+                    <div className="text-2xl mb-1">👀</div>
                     <div className="font-black text-emerald-300 text-sm">
-                      2. Fuis à temps
+                      2. Observe Karen sur la TV
                     </div>
                     <p className="text-xs text-slate-300 mt-0.5 leading-snug">
-                      Un seul gros bouton sur ton téléphone : appuie pour encaisser le paquet et filer.
+                      Elle regarde la vitrine ? <strong>Fausse alerte !</strong> Elle se tourne vers le comptoir ? <strong>Fuis tout de suite !</strong>
                     </p>
                   </div>
                   <div className="bg-black/35 border border-white/10 rounded-2xl p-3.5">
-                    <div className="text-2xl mb-1">👀</div>
+                    <div className="text-2xl mb-1">⚡</div>
                     <div className="font-black text-rose-300 text-sm">
-                      3. Gare à Karen !
+                      3. Réflexe de plus en plus serré
                     </div>
                     <p className="text-xs text-slate-300 mt-0.5 leading-snug">
-                      Si elle surgit avant ta fuite : <strong>0 pt</strong> ! Le dernier survivant gagne <strong>+{STEEL_NERVES_BONUS} Nerfs d’acier</strong>.
+                      Plus le paquet grossit, plus la fenêtre réflexe rétrécit ! Grillé = <strong>0 pt</strong> • Dernier survivant = <strong>+{STEEL_NERVES_BONUS}</strong>.
                     </p>
                   </div>
                 </div>
@@ -1090,6 +1117,9 @@ export default function HostWrapPage({
             <SelfridgesCounterScene
               layer={currentLayer}
               karenAlert={karenAlert}
+              karenProximity={karenProximity}
+              feintLine={feintLine}
+              reflexWindowMs={reflexWindowMs}
               rufusLine={layerInfo.rufusLine}
               currentPoints={layerInfo.totalPoints}
               className="w-full h-full"
@@ -1120,10 +1150,10 @@ export default function HostWrapPage({
             {/* Zone danger / grillés */}
             <div
               className={`rounded-3xl border-2 p-3 flex flex-col min-h-0 transition-colors ${
-                karenAlert === 'busted'
-                  ? 'bg-rose-950/75 border-rose-500/70'
-                  : karenAlert === 'approaching'
-                    ? 'bg-amber-950/70 border-amber-400/70'
+                karenAlert === 'busted' || karenAlert === 'spotting'
+                  ? 'bg-rose-950/80 border-rose-500/80'
+                  : karenAlert === 'feint'
+                    ? 'bg-amber-950/65 border-amber-400/65'
                     : 'bg-slate-900/80 border-amber-400/25'
               }`}
             >
@@ -1133,9 +1163,14 @@ export default function HostWrapPage({
                     ? `🚨 Grillés devant le comptoir (${waitingOrBusted.length})`
                     : `😰 Encore devant le comptoir (${waitingOrBusted.length})`}
                 </div>
-                {karenAlert === 'approaching' && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black animate-pulse">
-                    👠 Bruit de talons…
+                {karenAlert === 'spotting' && (
+                  <span className="px-3 py-0.5 rounded-full bg-red-500 text-white text-xs font-black animate-pulse">
+                    👀 ELLE REGARDE ICI ! FUIS !
+                  </span>
+                )}
+                {karenAlert === 'feint' && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-xs font-black">
+                    🧣 Elle regarde la vitrine…
                   </span>
                 )}
               </div>

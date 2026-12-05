@@ -71,8 +71,65 @@ export const STEEL_NERVES_TIE_WINDOW_MS = 350
 export const ROUND_END_PAUSE_MS = 4600
 
 export type WrapPhase = 'lobby' | 'countdown' | 'wrapping' | 'round_end' | 'result'
-export type KarenAlertState = 'calm' | 'approaching' | 'false_alarm' | 'busted'
+/**
+ * État de Karen sur la TV (D101) :
+ * - `calm` : au calme (position indiquée par le radar `KarenProximity`)
+ * - `feint` : fausse alerte lisible — Karen passe de profil vers les vitrines (distraite)
+ * - `false_alarm` : elle repart vers un autre rayon (« Ouf ! »)
+ * - `spotting` : VRAIE ALERTE — elle pivote face au comptoir et ouvre la fenêtre réflexe !
+ * - `busted` : elle arrive devant le comptoir (grillé pour ceux qui n'ont pas fui)
+ */
+export type KarenAlertState = 'calm' | 'feint' | 'false_alarm' | 'spotting' | 'busted'
+export type KarenProximity = 'far' | 'aisle' | 'near'
 export type PlayerRoundStatus = 'waiting' | 'fled' | 'busted'
+
+export const FEINT_LINES = [
+  '🧣 « Oh, joli cachemire… »',
+  '✨ « Tiens, de jolies bougies… »',
+  '🧤 « Il me faut des gants ! »',
+]
+
+/**
+ * Durée de la fenêtre réflexe (ms) quand Karen repère le comptoir (`spotting`, D101).
+ * Plus le paquet est gros, plus le réflexe exigé se resserre : 950 ms → 430 ms.
+ */
+export function getReflexWindowMs(layer: number): number {
+  const l = Math.max(1, Math.min(10, Math.round(layer)))
+  if (l <= 4) return 950
+  if (l === 5) return 800
+  if (l === 6) return 680
+  if (l === 7) return 580
+  if (l === 8) return 500
+  return 430
+}
+
+/**
+ * Calcule la proximité visible de Karen dans l'allée Selfridges (radar TV, D101) :
+ * le joueur la voit progresser du rayon écharpes -> allée -> derrière l'arbre.
+ */
+export function getKarenProximityForLayer(
+  layer: number,
+  bustAtLayer: number | null,
+  karenAlert: KarenAlertState = 'calm',
+): KarenProximity {
+  if (
+    karenAlert === 'feint' ||
+    karenAlert === 'spotting' ||
+    karenAlert === 'busted'
+  ) {
+    return 'near'
+  }
+  if (bustAtLayer !== null) {
+    const remaining = bustAtLayer - layer
+    if (remaining <= 2) return 'near'
+    if (remaining <= 4) return 'aisle'
+    return 'far'
+  }
+  // Manche jackpot (Karen ne surgit pas) : elle s'approche quand même pour la tension !
+  if (layer >= 6) return 'near'
+  if (layer >= 3) return 'aisle'
+  return 'far'
+}
 
 export interface WrapLayer {
   level: number
@@ -280,12 +337,12 @@ export function resetPlayersForNextRound(
 export function createMatchRoundPlans(
   rng: () => number = Math.random,
 ): WrapRoundPlan[] {
-  // Profils mélangés pour éviter 5 manches identiques
+  // Profils mélangés pour éviter 5 manches identiques (toujours >= 4 pour laisser lire l'approche, D101)
   const bustPool: Array<number | null> = [
-    3 + Math.floor(rng() * 2), // manche piège rapide : couche 3 ou 4
+    4 + Math.floor(rng() * 2), // manche rapide : couche 4 ou 5
     5 + Math.floor(rng() * 2), // manche tendue : couche 5 ou 6
     6 + Math.floor(rng() * 2), // manche haute : couche 6 ou 7
-    7 + Math.floor(rng() * 3), // manche bluff extrême : couche 7, 8 ou 9
+    8 + Math.floor(rng() * 2), // manche bluff extrême : couche 8 ou 9
     rng() < 0.25 ? null : 5 + Math.floor(rng() * 5), // finale imprévisible (parfois jackpot 10 !)
   ]
 

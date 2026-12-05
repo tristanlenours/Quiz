@@ -11,19 +11,27 @@
  * Dessins originaux en SVG (aucune photo d'acteurs, aucun végétal mentionné = zéro spoil Q14).
  */
 import type React from 'react'
-import type { KarenAlertState } from '@/wrap'
+import type { KarenAlertState, KarenProximity } from '@/wrap'
 
-/** Silhouette / portrait de Karen (dans l'allée ou surgissant devant le comptoir) */
+/** Silhouette / portrait de Karen :
+ * - `feint` : de profil vers les vitrines (distraite, fausse alerte lisible)
+ * - `spotting` : pivote face au comptoir, regard perçant (VRAIE ALERTE -> fenêtre réflexe !)
+ * - `busted` : devant le comptoir, bras croisés
+ */
 export function KarenFigure({
   mode,
   className = '',
   box,
 }: {
-  mode: 'peek' | 'busted'
+  mode: 'feint' | 'spotting' | 'busted'
   className?: string
   box?: { x: number; y: number; width: number; height: number }
 }) {
   const isBusted = mode === 'busted'
+  const isSpotting = mode === 'spotting'
+  const isFeint = mode === 'feint'
+  const isThreat = isBusted || isSpotting
+
   return (
     <svg
       viewBox="0 0 120 220"
@@ -33,16 +41,25 @@ export function KarenFigure({
       data-testid="wrap-karen-figure"
       data-mode={mode}
     >
-      {/* Halo dramatique si grillé */}
-      {isBusted && (
+      {/* Halo dramatique si menace (spotting ou busted) */}
+      {isThreat && (
         <ellipse
           cx="60"
           cy="105"
           rx="58"
           ry="98"
           fill="#ef4444"
-          opacity="0.22"
+          opacity={isSpotting ? 0.34 : 0.24}
         />
+      )}
+      {/* Point d'exclamation rouge vif quand elle repère le comptoir */}
+      {isSpotting && (
+        <g transform="translate(60, 0)">
+          <circle cx="0" cy="4" r="14" fill="#dc2626" stroke="#fef08a" strokeWidth="2.5" />
+          <text x="0" y="10" textAnchor="middle" fontSize="18" fontWeight="900" fill="#ffffff">
+            !
+          </text>
+        </g>
       )}
       {/* Carré blond chic */}
       <path
@@ -50,45 +67,42 @@ export function KarenFigure({
         fill="#d6b46c"
       />
       {/* Visage */}
-      <ellipse cx="60" cy="48" rx="17" ry="20" fill="#f5d5be" />
+      <ellipse cx={isFeint ? 64 : 60} cy="48" rx="17" ry="20" fill="#f5d5be" />
       {/* Mèche frontale */}
       <path
         d="M42 36 Q60 22 78 36 Q68 30 60 32 Q50 30 42 36 Z"
         fill="#c59e50"
       />
-      {/* Sourcils (très froncés si busted, curieux si peek) */}
-      <line
-        x1="47"
-        y1={isBusted ? 40 : 41}
-        x2="56"
-        y2={isBusted ? 43.5 : 41.5}
-        stroke="#785b2c"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <line
-        x1="73"
-        y1={isBusted ? 40 : 41}
-        x2="64"
-        y2={isBusted ? 43.5 : 41.5}
-        stroke="#785b2c"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      {/* Yeux perçants */}
-      <ellipse cx="52" cy="47.5" rx="2.3" ry="1.9" fill="#1e293b" />
-      <ellipse cx="68" cy="47.5" rx="2.3" ry="1.9" fill="#1e293b" />
-      <circle cx="52.6" cy="47" r="0.7" fill="#ffffff" />
-      <circle cx="68.6" cy="47" r="0.7" fill="#ffffff" />
-      {/* Nez & bouche */}
-      <path d="M59.5 50 L58.5 55 L61.5 55" stroke="#d4a688" strokeWidth="1.4" fill="none" />
-      <path
-        d={isBusted ? 'M52 60 Q60 56 68 60' : 'M54 59 Q60 61 66 59'}
-        stroke="#9f1239"
-        strokeWidth="2.2"
-        fill="none"
-        strokeLinecap="round"
-      />
+      {isFeint ? (
+        <>
+          {/* Profil distrait regardant vers la droite (les vitrines) */}
+          <line x1="60" y1="40" x2="72" y2="39" stroke="#785b2c" strokeWidth="2.2" strokeLinecap="round" />
+          <ellipse cx="69" cy="46.5" rx="2.3" ry="2" fill="#1e293b" />
+          <circle cx="70" cy="46" r="0.7" fill="#ffffff" />
+          <path d="M76 48 L80 53 L75 54" stroke="#d4a688" strokeWidth="1.5" fill="none" />
+          {/* Sourire détendu */}
+          <path d="M64 59 Q70 63 75 59" stroke="#9f1239" strokeWidth="2" fill="none" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          {/* Sourcils très froncés face au comptoir */}
+          <line x1="46" y1="39" x2="56" y2="43.5" stroke="#785b2c" strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="74" y1="39" x2="64" y2="43.5" stroke="#785b2c" strokeWidth="2.6" strokeLinecap="round" />
+          {/* Yeux braqués sur le comptoir */}
+          <ellipse cx="51.5" cy="47.5" rx={isSpotting ? 3 : 2.3} ry={isSpotting ? 2.6 : 1.9} fill="#ffffff" />
+          <ellipse cx="68.5" cy="47.5" rx={isSpotting ? 3 : 2.3} ry={isSpotting ? 2.6 : 1.9} fill="#ffffff" />
+          <circle cx={isSpotting ? 50.5 : 51.5} cy="47.5" r="1.8" fill="#111827" />
+          <circle cx={isSpotting ? 67.5 : 68.5} cy="47.5" r="1.8" fill="#111827" />
+          <path d="M59.5 50 L58.5 55 L61.5 55" stroke="#d4a688" strokeWidth="1.4" fill="none" />
+          <path
+            d={isSpotting ? 'M54 61 Q60 56 66 61' : 'M52 60 Q60 56 68 60'}
+            stroke="#9f1239"
+            strokeWidth="2.4"
+            fill="none"
+            strokeLinecap="round"
+          />
+        </>
+      )}
       {/* Écharpe crème & manteau bordeaux chic */}
       <path d="M44 68 Q60 78 76 68 L74 84 Q60 92 46 84 Z" fill="#fef3c7" />
       <path
@@ -102,7 +116,7 @@ export function KarenFigure({
       <circle cx="66" cy="116" r="2.6" fill="#fbbf24" />
       <circle cx="54" cy="136" r="2.6" fill="#fbbf24" />
       <circle cx="66" cy="136" r="2.6" fill="#fbbf24" />
-      {/* Bras croisés si busted, sinon tient des sacs de shopping */}
+      {/* Bras croisés si busted, pointe vers le comptoir si spotting, sac si feint */}
       {isBusted ? (
         <>
           <path d="M26 92 L22 126 Q34 134 58 124 L54 110 L36 116 Z" fill="#9f1239" />
@@ -110,9 +124,15 @@ export function KarenFigure({
           <ellipse cx="56" cy="119" rx="5.5" ry="4" fill="#f5d5be" />
           <ellipse cx="64" cy="119" rx="5.5" ry="4" fill="#f5d5be" />
         </>
+      ) : isSpotting ? (
+        <>
+          {/* Main pointée vers le comptoir ! */}
+          <path d="M28 96 L4 108 L10 120 L34 110 Z" fill="#9f1239" />
+          <ellipse cx="4" cy="113" rx="6" ry="4.5" fill="#f5d5be" />
+        </>
       ) : (
         <>
-          {/* Sac jaune Selfridges à la main */}
+          {/* Sac jaune Selfridges à la main (elle fait tranquillement du shopping) */}
           <rect x="86" y="128" width="24" height="32" rx="2" fill="#facc15" stroke="#ca8a04" strokeWidth="1.5" />
           <path d="M92 128 Q98 118 104 128" stroke="#1f2937" strokeWidth="2" fill="none" />
           <text x="98" y="149" textAnchor="middle" fontSize="11" fontWeight="900" fill="#111827">S</text>
@@ -461,6 +481,9 @@ export function GiftStackGraphic({
 export function SelfridgesCounterScene({
   layer,
   karenAlert,
+  karenProximity = 'far',
+  feintLine = '🧣 « Oh, joli cachemire… »',
+  reflexWindowMs = null,
   rufusLine,
   currentPoints,
   className = '',
@@ -468,13 +491,18 @@ export function SelfridgesCounterScene({
 }: {
   layer: number
   karenAlert: KarenAlertState
+  karenProximity?: KarenProximity
+  feintLine?: string
+  reflexWindowMs?: number | null
   rufusLine: string
   currentPoints: number
   className?: string
   style?: React.CSSProperties
 }) {
   const isBusted = karenAlert === 'busted'
-  const isApproaching = karenAlert === 'approaching'
+  const isSpotting = karenAlert === 'spotting'
+  const isFeint = karenAlert === 'feint'
+  const isDangerBg = isBusted || isSpotting
 
   return (
     <svg
@@ -485,12 +513,13 @@ export function SelfridgesCounterScene({
       aria-hidden="true"
       data-testid="selfridges-scene"
       data-karen-alert={karenAlert}
+      data-karen-proximity={karenProximity}
       data-layer={layer}
     >
       <defs>
         <linearGradient id="self-wall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={isBusted ? '#450a0a' : '#102a24'} />
-          <stop offset="65%" stopColor={isBusted ? '#2a0812' : '#1f1622'} />
+          <stop offset="0%" stopColor={isDangerBg ? '#580a0a' : '#102a24'} />
+          <stop offset="65%" stopColor={isDangerBg ? '#330814' : '#1f1622'} />
           <stop offset="100%" stopColor="#140e12" />
         </linearGradient>
         <linearGradient id="self-brass" x1="0" y1="0" x2="1" y2="0">
@@ -504,7 +533,7 @@ export function SelfridgesCounterScene({
           <stop offset="100%" stopColor="#3b1408" />
         </linearGradient>
         <radialGradient id="self-spotlight" cx="50%" cy="28%" r="55%">
-          <stop offset="0%" stopColor={isBusted ? '#ef4444' : '#fef08a'} stopOpacity={isBusted ? 0.35 : 0.24} />
+          <stop offset="0%" stopColor={isDangerBg ? '#ef4444' : '#fef08a'} stopOpacity={isDangerBg ? 0.42 : 0.24} />
           <stop offset="100%" stopColor="#000000" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="self-night-window" x1="0" y1="0" x2="0" y2="1">
@@ -624,17 +653,31 @@ export function SelfridgesCounterScene({
         <line x1="16" y1="16" x2="48" y2="60" stroke="#ffffff" strokeWidth="2.5" opacity="0.18" />
       </g>
 
-      {/* Allée droite + Arbre de Noël illuminé derrière lequel Karen guette */}
+      {/* Allée droite + Arbre de Noël illuminé derrière lequel Karen passe (D101) */}
       <g transform="translate(745, 92)">
-        {/* Silhouette de Karen qui passe derrière l'arbre en alerte */}
-        {isApproaching && (
-          <g className="wrap-karen-peek" transform="translate(-14, 18)">
-            <KarenFigure mode="peek" box={{ x: 0, y: 0, width: 92, height: 170 }} />
+        {/* Silhouette lointaine dans l'allée quand elle se rapproche (aisle) */}
+        {karenProximity === 'aisle' && karenAlert === 'calm' && (
+          <g opacity="0.58" transform="translate(86, 56) scale(0.58)">
+            <KarenFigure mode="feint" box={{ x: 0, y: 0, width: 92, height: 170 }} />
           </g>
         )}
 
-        {/* Arbre de Noël chic doré & rouge (tremble légèrement quand Karen approche) */}
-        <g className={isApproaching ? 'groove-rattle' : undefined}>
+        {/* FAUSSE ALERTE : Karen passe de profil vers les vitrines (droite), souriante et distraite */}
+        {isFeint && (
+          <g className="wrap-karen-peek" transform="translate(64, 16)">
+            <KarenFigure mode="feint" box={{ x: 0, y: 0, width: 96, height: 174 }} />
+          </g>
+        )}
+
+        {/* VRAIE ALERTE (SPOTTING) : Karen pivote FACE AU COMPTOIR (gauche), regard perçant ! */}
+        {isSpotting && (
+          <g className="wrap-karen-bust" transform="translate(-44, 6)">
+            <KarenFigure mode="spotting" box={{ x: 0, y: 0, width: 112, height: 196 }} />
+          </g>
+        )}
+
+        {/* Arbre de Noël chic doré & rouge */}
+        <g className={isSpotting ? 'groove-rattle' : undefined}>
           <rect x="52" y="158" width="16" height="22" fill="#78350f" />
           <polygon points="60,18 22,74 98,74" fill="#14532d" />
           <polygon points="60,46 14,114 106,114" fill="#166534" />
@@ -655,23 +698,93 @@ export function SelfridgesCounterScene({
           <polygon points="60,2 64,13 76,13 66,20 70,31 60,24 50,31 54,20 44,13 56,13" fill="#fde047" />
         </g>
 
-        {/* Bulle d'alerte talons quand Karen passe */}
-        {isApproaching && (
-          <g transform="translate(-52, -8)">
-            <rect x="0" y="0" width="150" height="32" rx="16" fill="#f59e0b" stroke="#fef3c7" strokeWidth="2" />
-            <text x="75" y="21" textAnchor="middle" fontSize="13" fontWeight="900" fill="#111827">
-              👠 CLAC… CLAC…
+        {/* Bulle douce si FAUSSE ALERTE (elle regarde la vitrine, pas le comptoir !) */}
+        {isFeint && (
+          <g transform="translate(26, -12)">
+            <rect x="0" y="0" width="215" height="34" rx="17" fill="#fef3c7" stroke="#f59e0b" strokeWidth="2" />
+            <text x="107" y="22" textAnchor="middle" fontSize="13" fontWeight="900" fill="#78350f">
+              {feintLine}
             </text>
           </g>
         )}
+
+        {/* Soulagement après fausse alerte */}
         {karenAlert === 'false_alarm' && (
-          <g transform="translate(-62, -6)">
-            <rect x="0" y="0" width="188" height="32" rx="16" fill="#065f46" stroke="#6ee7b7" strokeWidth="2" />
-            <text x="94" y="21" textAnchor="middle" fontSize="12" fontWeight="900" fill="#ecfdf5">
-              😮‍💨 Ouf ! Juste un faux départ
+          <g transform="translate(-40, -10)">
+            <rect x="0" y="0" width="210" height="32" rx="16" fill="#065f46" stroke="#6ee7b7" strokeWidth="2" />
+            <text x="105" y="21" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#ecfdf5">
+              😮‍💨 Elle continue son shopping !
             </text>
           </g>
         )}
+
+        {/* VRAIE ALERTE ROUGE + JAUGE RÉFLEXE QUI SE VIDE ! */}
+        {isSpotting && (
+          <g transform="translate(-95, -20)">
+            <rect x="0" y="0" width="270" height="52" rx="14" fill="#dc2626" stroke="#fef08a" strokeWidth="3" />
+            <text x="135" y="24" textAnchor="middle" fontSize="17" fontWeight="900" fill="#ffffff">
+              👀 ELLE REGARDE ICI ! FUIS !
+            </text>
+            <rect x="16" y="34" width="238" height="10" rx="5" fill="#450a0a" />
+            <rect
+              key={`reflex-${layer}-${reflexWindowMs}`}
+              x="16"
+              y="34"
+              width="238"
+              height="10"
+              rx="5"
+              fill="#fde047"
+              className="wrap-reflex-bar"
+              style={{ animationDuration: `${reflexWindowMs ?? 700}ms` }}
+            />
+          </g>
+        )}
+      </g>
+
+      {/* Radar de position de Karen (en haut à droite) pour lire son approche en direct */}
+      <g transform="translate(886, 18)" data-testid="wrap-karen-radar">
+        <rect
+          x="0"
+          y="0"
+          width="284"
+          height="54"
+          rx="12"
+          fill="#0f172a"
+          fillOpacity="0.92"
+          stroke={isDangerBg ? '#f87171' : karenProximity === 'near' ? '#fbbf24' : '#34d399'}
+          strokeWidth="2.5"
+        />
+        <text x="142" y="18" textAnchor="middle" fontSize="10.5" fontWeight="900" letterSpacing="1.6" fill="#cbd5e1">
+          RADAR KAREN DANS LE MAGASIN
+        </text>
+        {/* 3 paliers */}
+        {[
+          { key: 'far', x: 14, label: '🛍️ Loin', active: karenProximity === 'far' && !isDangerBg, col: '#10b981' },
+          { key: 'aisle', x: 100, label: '👠 Allée', active: karenProximity === 'aisle' && !isDangerBg, col: '#f59e0b' },
+          { key: 'near', x: 186, label: isDangerBg ? '🚨 ICI !' : '👀 Proche', active: karenProximity === 'near' || isDangerBg, col: isDangerBg ? '#ef4444' : '#f97316' },
+        ].map((step) => (
+          <g key={step.key} transform={`translate(${step.x}, 25)`}>
+            <rect
+              x="0"
+              y="0"
+              width="84"
+              height="21"
+              rx="7"
+              fill={step.active ? step.col : '#1e293b'}
+              opacity={step.active ? 1 : 0.55}
+            />
+            <text
+              x="42"
+              y="14.5"
+              textAnchor="middle"
+              fontSize="11"
+              fontWeight="900"
+              fill={step.active ? '#ffffff' : '#94a3b8'}
+            >
+              {step.label}
+            </text>
+          </g>
+        ))}
       </g>
 
       {/* Rufus derrière le comptoir central */}

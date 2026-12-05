@@ -57,12 +57,11 @@ export default function PlayerWrapPage({
     preloadAvatarImages('love_actually')
   }, [])
 
-  // Vibrations tactiles discrètes sur l'approche / arrivée de Karen
+  // Vibration uniquement si grillé : les indices visuels de Karen restent sur la TV (D101)
   useEffect(() => {
     const prev = prevKarenAlertRef.current
     prevKarenAlertRef.current = karenAlert
     if (prev === karenAlert) return
-    if (karenAlert === 'approaching') vibrateSafe([50, 40, 50])
     if (karenAlert === 'busted') vibrateSafe(200)
   }, [karenAlert])
 
@@ -249,7 +248,7 @@ export default function PlayerWrapPage({
               🎀 Regarde la TV : Rufus rajoute couche après couche et le paquet vaut de plus en plus de points.
             </p>
             <p className="text-xs text-slate-200 leading-relaxed">
-              🏃‍♂️ Appuie sur ton gros bouton pour <strong>prendre le paquet et fuir</strong> avant que Karen n’arrive au comptoir !
+              👀 <strong>Garde les yeux sur la TV</strong> : si Karen regarde la vitrine, c’est une fausse alerte ! Dès qu’elle se tourne vers le comptoir, appuie vite pour fuir (la fenêtre réflexe rétrécit à chaque couche) !
             </p>
           </div>
         </div>
@@ -281,9 +280,7 @@ export default function PlayerWrapPage({
             ? 'bg-gradient-to-b from-rose-950 via-red-950 to-slate-950'
             : hasFled
               ? 'bg-gradient-to-b from-emerald-950 via-teal-950 to-slate-950'
-              : karenAlert === 'approaching'
-                ? 'bg-gradient-to-b from-amber-950 via-rose-950 to-slate-950'
-                : 'bg-gradient-to-b from-emerald-950 via-slate-950 to-rose-950'
+              : 'bg-gradient-to-b from-emerald-950 via-slate-950 to-rose-950'
         }`}
         style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
       >
@@ -327,14 +324,9 @@ export default function PlayerWrapPage({
             +{layerInfo.totalPoints.toLocaleString('fr-FR')} pts
           </div>
           <div className="h-6 mt-1 flex items-center justify-center">
-            {karenAlert === 'approaching' && phase === 'wrapping' && (
-              <span className="px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black animate-pulse">
-                👠 Bruit de talons dans l’allée !
-              </span>
-            )}
-            {karenAlert === 'false_alarm' && phase === 'wrapping' && (
-              <span className="px-3 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 text-xs font-bold">
-                😮‍💨 Fausse alerte… Rufus continue !
+            {phase === 'wrapping' && !hasFled && !isBusted && (
+              <span className="px-3 py-0.5 rounded-full bg-white/10 text-amber-200 text-xs font-bold">
+                👀 Surveille Karen sur la TV !
               </span>
             )}
           </div>
