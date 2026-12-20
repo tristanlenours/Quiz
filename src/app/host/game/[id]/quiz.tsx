@@ -1,3 +1,4 @@
+import { shuffleChoicesForGame } from '@/choiceOrder'
 import { getParticipantIdentity } from '@/avatars'
 import { getUniverseTheme } from '@/themes'
 import {
@@ -15,7 +16,7 @@ import {
   supabase,
 } from '@/types/types'
 import { useExtractEnded } from '@/useExtractEnded'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CountdownCircleTimer } from 'react-countdown-circle-timer'
 
 export default function Quiz({
@@ -48,6 +49,10 @@ export default function Quiz({
   participantsRef.current = participants
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const orderedChoices = useMemo(
+    () => shuffleChoicesForGame(question.choices, `${gameId}:${question.id}`),
+    [question.choices, gameId, question.id]
+  )
   const isBlindTest = question.question_type === 'blind_test'
   const choiceRevealMs = getChoiceRevealMs(themeId)
   const answerDurationSec =
@@ -543,7 +548,7 @@ export default function Quiz({
 
             {/* Histogramme des réponses */}
             <div className="flex justify-center">
-              {question.choices.map((choice, index) => (
+              {orderedChoices.map((choice, index) => (
                 <div
                   key={choice.id}
                   className="mx-2 h-40 w-16 md:w-20 flex flex-col items-stretch justify-end"
@@ -674,7 +679,7 @@ export default function Quiz({
       {/* Affichage non-cliquable des choix sur l'écran Hôte (TV) — Décision D13 */}
       {hasShownChoices && (
         <div className="flex justify-between flex-wrap p-4">
-          {question.choices.map((choice, index) => (
+          {orderedChoices.map((choice, index) => (
             <div
               key={choice.id}
               className={`${hasMedia ? 'w-1/4' : 'w-1/2'} p-1.5`}

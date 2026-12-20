@@ -1,5 +1,6 @@
 'use client'
 
+import { shuffleChoicesForGame } from '@/choiceOrder'
 import {
   DEFAULT_QUESTION_DURATION_SEC,
   getChoiceRevealMs,
@@ -9,7 +10,7 @@ import {
 import { computeAnswerScore } from '@/scoring'
 import { Choice, Question, getYouTubeEmbedUrl } from '@/types/types'
 import { useExtractEnded } from '@/useExtractEnded'
-import { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ColorFormat, CountdownCircleTimer } from 'react-countdown-circle-timer'
 
 type Stage = 'reading' | 'answering' | 'revealed'
@@ -52,6 +53,10 @@ export default function SoloQuestion({
   onAnswerRef.current = onAnswer
 
   const isBlindTest = question.question_type === 'blind_test'
+  const orderedChoices = useMemo(
+    () => shuffleChoicesForGame(question.choices, question.id),
+    [question.choices, question.id]
+  )
   const choiceRevealMs = getChoiceRevealMs(themeId)
   const durationSec = question.audio_duration_sec || DEFAULT_QUESTION_DURATION_SEC
   const durationMs = durationSec * 1000
@@ -287,7 +292,7 @@ export default function SoloQuestion({
             data-testid="solo-choices-grid"
             className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-[repeat(4,minmax(68px,1fr))] sm:grid-rows-[repeat(2,minmax(100px,1fr))] gap-2 sm:gap-3 w-full max-w-3xl mx-auto max-h-[580px]"
           >
-            {question.choices.map((choice, index) => (
+            {orderedChoices.map((choice, index) => (
               <button
                 key={choice.id}
                 onClick={() => choose(choice)}
@@ -334,7 +339,7 @@ export default function SoloQuestion({
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {question.choices.map((choice, index) => (
+            {orderedChoices.map((choice, index) => (
               <div
                 key={choice.id}
                 data-testid={`solo-choice-tile-${index}`}

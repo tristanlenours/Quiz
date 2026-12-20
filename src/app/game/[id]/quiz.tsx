@@ -1,3 +1,4 @@
+import { shuffleChoicesForGame } from '@/choiceOrder'
 import { getParticipantIdentity } from '@/avatars'
 import { QUESTION_ANSWER_TIME, getChoiceRevealMs } from '@/constants'
 import { computeAnswerScore } from '@/scoring'
@@ -8,7 +9,7 @@ import {
   Question,
   supabase,
 } from '@/types/types'
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { ColorFormat, CountdownCircleTimer } from 'react-countdown-circle-timer'
 
 export default function Quiz({
@@ -36,6 +37,10 @@ export default function Quiz({
   const [leaderboard, setLeaderboard] = useState<GameResult[]>([])
 
   const isBlindTest = question.question_type === 'blind_test'
+  const orderedChoices = useMemo(
+    () => shuffleChoicesForGame(question.choices, `${gameId}:${question.id}`),
+    [question.choices, gameId, question.id]
+  )
   // Même délai que l'Écran Hôte, qui reste maître via le broadcast `show_choices` (D27, D83)
   const choiceRevealMs = getChoiceRevealMs(themeId)
   const answerDurationMs =
@@ -275,7 +280,7 @@ export default function Quiz({
             data-testid="quiz-choices-grid"
             className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-[repeat(4,minmax(76px,1fr))] sm:grid-rows-[repeat(2,minmax(100px,1fr))] gap-3 w-full max-w-2xl mx-auto max-h-[620px]"
           >
-            {question.choices.map((choice, index) => (
+            {orderedChoices.map((choice, index) => (
               <button
                 key={choice.id}
                 onClick={() => answer(choice)}
