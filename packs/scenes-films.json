@@ -7,7 +7,7 @@
     {
       "order": 0,
       "question_type": "quiz",
-      "body": "🎻 Qui a rendu célèbre cette chanson en français ?",
+      "body": "🎻 Dans « OSS 117 : Le Caire, nid d'espions », qui a rendu célèbre cette chanson en français ?",
       "image_url": null,
       "audio_url": null,
       "audio_start_sec": 65,
@@ -18,16 +18,16 @@
       "reveal_cover_url": null,
       "choices": [
         {
-          "body": "Dalida",
-          "is_correct": true
-        },
-        {
           "body": "Édith Piaf",
           "is_correct": false
         },
         {
           "body": "Juliette Gréco",
           "is_correct": false
+        },
+        {
+          "body": "Dalida",
+          "is_correct": true
         },
         {
           "body": "Sheila",
@@ -38,7 +38,7 @@
     {
       "order": 1,
       "question_type": "quiz",
-      "body": "🕺 Sur quelle chanson dansent-ils ?",
+      "body": "🕺 Dans « Pulp Fiction », sur quelle chanson dansent-ils ?",
       "image_url": null,
       "audio_url": null,
       "audio_start_sec": 85,
@@ -49,12 +49,12 @@
       "reveal_cover_url": null,
       "choices": [
         {
-          "body": "You Never Can Tell",
-          "is_correct": true
-        },
-        {
           "body": "C'est la vie",
           "is_correct": false
+        },
+        {
+          "body": "You Never Can Tell",
+          "is_correct": true
         },
         {
           "body": "Johnny B. Goode",
@@ -80,10 +80,6 @@
       "reveal_cover_url": null,
       "choices": [
         {
-          "body": "Mommy",
-          "is_correct": true
-        },
-        {
           "body": "Laurence Anyways",
           "is_correct": false
         },
@@ -94,18 +90,22 @@
         {
           "body": "C.R.A.Z.Y.",
           "is_correct": false
+        },
+        {
+          "body": "Mommy",
+          "is_correct": true
         }
       ]
     },
     {
       "order": 3,
       "question_type": "quiz",
-      "body": "🚗 Dans quelle voiture headbanguent-ils ?",
+      "body": "🚗 Dans « Wayne's World », dans quelle voiture headbanguent-ils ?",
       "image_url": null,
       "audio_url": null,
       "audio_start_sec": 10,
       "audio_duration_sec": 95,
-      "video_url": "https://www.youtube.com/watch?v=thyJOnasHVE",
+      "video_url": "https://www.youtube.com/watch?v=VzUU7SRRsGo",
       "reveal_title": null,
       "reveal_artist": null,
       "reveal_cover_url": null,
@@ -131,7 +131,7 @@
     {
       "order": 4,
       "question_type": "quiz",
-      "body": "🎺 Quel est le titre de la chanson ?",
+      "body": "🎺 Dans « La Folle Journée de Ferris Bueller », quel est le titre de la chanson ?",
       "image_url": null,
       "audio_url": null,
       "audio_start_sec": 8,
@@ -141,10 +141,6 @@
       "reveal_artist": null,
       "reveal_cover_url": null,
       "choices": [
-        {
-          "body": "Twist and Shout",
-          "is_correct": true
-        },
         {
           "body": "La Bamba",
           "is_correct": false
@@ -156,13 +152,17 @@
         {
           "body": "Let's Twist Again",
           "is_correct": false
+        },
+        {
+          "body": "Twist and Shout",
+          "is_correct": true
         }
       ]
     },
     {
       "order": 5,
       "question_type": "quiz",
-      "body": "🎧 Quel groupe chante ?",
+      "body": "🎧 Dans « Les Gardiens de la Galaxie », quel groupe chante ?",
       "image_url": null,
       "audio_url": null,
       "audio_start_sec": 26,
@@ -173,12 +173,12 @@
       "reveal_cover_url": null,
       "choices": [
         {
-          "body": "Redbone",
-          "is_correct": true
-        },
-        {
           "body": "Blue Swede",
           "is_correct": false
+        },
+        {
+          "body": "Redbone",
+          "is_correct": true
         },
         {
           "body": "The Jackson 5",
@@ -193,7 +193,7 @@
     {
       "order": 6,
       "question_type": "quiz",
-      "body": "🕺 Quel groupe chante ?",
+      "body": "🕺 Dans « Intouchables », quel groupe chante ?",
       "image_url": null,
       "audio_url": null,
       "audio_start_sec": 4,
@@ -204,16 +204,16 @@
       "reveal_cover_url": null,
       "choices": [
         {
-          "body": "Earth, Wind & Fire",
-          "is_correct": true
-        },
-        {
           "body": "Kool & the Gang",
           "is_correct": false
         },
         {
           "body": "Chic",
           "is_correct": false
+        },
+        {
+          "body": "Earth, Wind & Fire",
+          "is_correct": true
         },
         {
           "body": "Sister Sledge",
@@ -224,7 +224,7 @@
     {
       "order": 7,
       "question_type": "quiz",
-      "body": "🎤 Qui a chanté ce tube en premier ?",
+      "body": "🎤 Dans « Top Gun », qui a chanté ce tube en premier ?",
       "image_url": null,
       "audio_url": null,
       "audio_start_sec": 3,
@@ -255,7 +255,7 @@
     {
       "order": 8,
       "question_type": "quiz",
-      "body": "🎳 Qui chante ce morceau ?",
+      "body": "🎳 Dans « The Big Lebowski », qui chante ce morceau ?",
       "image_url": null,
       "audio_url": null,
       "audio_start_sec": 18,
@@ -265,10 +265,6 @@
       "reveal_artist": null,
       "reveal_cover_url": null,
       "choices": [
-        {
-          "body": "Kenny Rogers & The First Edition",
-          "is_correct": true
-        },
         {
           "body": "Creedence Clearwater Revival",
           "is_correct": false
@@ -280,13 +276,17 @@
         {
           "body": "Glen Campbell",
           "is_correct": false
+        },
+        {
+          "body": "Kenny Rogers & The First Edition",
+          "is_correct": true
         }
       ]
     },
     {
       "order": 9,
       "question_type": "quiz",
-      "body": "💃 Quel est le titre de la chanson ?",
+      "body": "💃 Dans « The Mask », quel est le titre de la chanson ?",
       "image_url": null,
       "audio_url": null,
       "audio_start_sec": 76,
@@ -297,12 +297,12 @@
       "reveal_cover_url": null,
       "choices": [
         {
-          "body": "Cuban Pete",
-          "is_correct": true
-        },
-        {
           "body": "Hey Pachuco",
           "is_correct": false
+        },
+        {
+          "body": "Cuban Pete",
+          "is_correct": true
         },
         {
           "body": "Mambo No. 5",

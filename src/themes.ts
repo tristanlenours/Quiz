@@ -247,6 +247,40 @@ const LA_NOELLE_THEME: UniverseTheme = {
   deterministicChronicleLabel: '🎄 Chronique de la Veillée de la Noëlle',
 }
 
+// Univers Pop Culture Intemporelle (D109) : pop, cinéma culte, séries et jeu vidéo (zéro spoil)
+const POP_CULTURE_THEME: UniverseTheme = {
+  id: 'pop_culture',
+  universe: 'Pop Culture',
+  avatars: getThemeAvatars('pop_culture'),
+  pageBg: 'from-violet-950 via-slate-950 to-cyan-950',
+  hostLobbyBadge: '📺 ÉCRAN HÔTE (TV) • POP CULTURE INTEMPORELLE',
+  hostLobbyIntro: 'choisissez votre icône pop culture pour la partie',
+  hostLobbyEmpty:
+    '🕹️ Le salon est ouvert... Scannez le QR code avec votre téléphone pour choisir votre icône de la pop culture !',
+  hostLobbyQuote:
+    '« Ciné, séries, tubes et manettes : tous les classiques au même endroit. » ✨',
+  playerRegisterBadge: '🎮 Thème Pop Culture',
+  playerRegisterMissing: 'Choisis ton icône pop culture !',
+  playerLobbyBadge: '✨ Prêt pour le quiz Pop Culture',
+  lobbyPlaylist: [
+    {
+      title: 'Take On Me — a-ha',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f2/03/4f/f2034f41-707f-7111-bc63-e5d3cf7f2240/mzaf_17215043934336702540.plus.aac.p.m4a',
+    },
+    {
+      title: 'I Wanna Dance with Somebody — Whitney Houston',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/67/fd/7b67fd07-6a7a-0362-135c-878ac5799f2c/mzaf_11309521725869189721.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'Don’t Stop Believin’ — Journey',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/e9/54/0fe95410-dc38-8696-0259-f61d869e9fca/mzaf_13616088119456591905.plus.aac.p.m4a',
+  },
+  quizModeLabel: '🎮 Mode Pop Culture Intemporelle',
+  debriefBadge: '✨ Le Débrief Pop Culture & Trophées',
+  deterministicChronicleLabel: '🕹️ Chronique de la soirée Pop Culture',
+}
+
 const THEMES: Record<string, UniverseTheme> = {
   love_actually: LOVE_ACTUALLY_THEME,
   harry_potter: HARRY_POTTER_THEME,
@@ -254,6 +288,7 @@ const THEMES: Record<string, UniverseTheme> = {
   lives: LIVES_THEME,
   scenes_films: SCENES_FILMS_THEME,
   la_noelle: LA_NOELLE_THEME,
+  pop_culture: POP_CULTURE_THEME,
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {

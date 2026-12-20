@@ -377,6 +377,47 @@ export const LA_NOELLE_AVATARS: AvatarCharacter[] = [
   noelleHero('ln_howard', 'Howard Langston', 'Arnold Schwarzenegger', 'Prêt à tout pour dégoter un Turbo-Man le 24 décembre', '🤖'),
 ]
 
+// Univers Pop Culture Intemporelle (D109) : 15 icônes cinéma, musique et jeu vidéo.
+// Photos Wikimedia Commons recadrées en carré. Aucune réponse du pack dans les noms ou sous-titres.
+const POP_CULTURE_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/pop-culture'
+
+function popIcon(
+  id: string,
+  name: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor: '',
+    tagline,
+    emoji,
+    accent: 'from-violet-500 to-cyan-500 border-cyan-400',
+    imageUrl: `${POP_CULTURE_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `pc_` : aucune collision avec les autres univers
+export const POP_CULTURE_AVATARS: AvatarCharacter[] = [
+  popIcon('pc_keanu', 'Keanu Reeves', 'Esquive les balles au ralenti et préfère les pilules bien choisies', '🕶️'),
+  popIcon('pc_arnold', 'Arnold Schwarzenegger', 'Promet toujours de revenir avec des lunettes noires', '🤖'),
+  popIcon('pc_sigourney', 'Sigourney Weaver', 'Garde son sang-froid même quand le vaisseau est très mal fréquenté', '🚀'),
+  popIcon('pc_leonardo', 'Leonardo DiCaprio', 'Rêve dans un rêve, ou sur le pont d’un paquebot', '🎬'),
+  popIcon('pc_scarlett', 'Scarlett Johansson', 'Passe du karaoké à Tokyo aux missions d’espionnage', '🎭'),
+  popIcon('pc_tom_hanks', 'Tom Hanks', 'Cours toujours, avec une boîte de chocolats pas loin', '🍫'),
+  popIcon('pc_bruce', 'Bruce Willis', 'Sauve la mise en débardeur sans jamais perdre son humour', '💥'),
+  popIcon('pc_meryl', 'Meryl Streep', 'Une seule moue glaciale et tout le bureau se tait', '👠'),
+  popIcon('pc_beyonce', 'Beyoncé', 'Règne sur la pop et le stade dès le premier accord', '👑'),
+  popIcon('pc_rihanna', 'Rihanna', 'Parapluie prêt et tubes garantis sur toutes les pistes', '☔'),
+  popIcon('pc_eminem', 'Eminem', 'Débit supersonique et capuche toujours vissée sur la tête', '🎧'),
+  popIcon('pc_michael', 'Michael Jackson', 'Un pas en arrière qui a fait danser la planète entière', '🕺'),
+  popIcon('pc_madonna', 'Madonna', 'Reine des métamorphoses et des refrains incontournables', '⭐'),
+  popIcon('pc_elton', 'Elton John', 'Piano à queue, lunettes extravagantes et classiques éternels', '🎹'),
+  popIcon('pc_miyamoto', 'Shigeru Miyamoto', 'Architecte japonais des mondes cultes à manette', '🎮'),
+]
+
 export const DEFAULT_AVATAR_THEME = 'love_actually'
 
 export const AVATAR_THEMES: Record<
@@ -413,6 +454,11 @@ export const AVATAR_THEMES: Record<
     label: '🎄 La Noëlle (15 figures des films de Noël)',
     avatars: LA_NOELLE_AVATARS,
   },
+  pop_culture: {
+    id: 'pop_culture',
+    label: '🎮 Pop Culture Intemporelle (15 icônes)',
+    avatars: POP_CULTURE_AVATARS,
+  },
 }
 
 /**
@@ -428,6 +474,7 @@ export function resolveAvatarTheme(
   if (/sc[eè]nes\s+musicales/i.test(set?.name ?? '')) return 'scenes_films'
   if (/^lives\b/i.test(set?.name ?? '')) return 'lives'
   if (/la\s+no[eë]lle/i.test(set?.name ?? '')) return 'la_noelle'
+  if (/pop\s+culture/i.test(set?.name ?? '')) return 'pop_culture'
   return DEFAULT_AVATAR_THEME
 }
 

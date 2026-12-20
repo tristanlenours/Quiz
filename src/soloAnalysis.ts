@@ -335,6 +335,39 @@ const LA_NOELLE_VOICE: Voice = {
   },
 }
 
+// Univers Pop Culture Intemporelle (D109) : présentateur fun et bienveillant, sans aucune réponse du quiz
+const POP_CULTURE_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `🏆 ${s.displayName} : un sans-faute légendaire !`,
+    great: (s) => `✨ ${s.displayName} maîtrise les classiques sur le bout des doigts`,
+    ok: (s) => `🎮 ${s.displayName} garde une belle culture générale`,
+    meh: (s) => `📺 ${s.displayName} a raté quelques rediffusions`,
+    disaster: (s) => `🕹️ ${s.displayName} mérite une petite séance de rattrapage`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : niveau boss final validé sans perdre une seule vie.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points : très solide du début au générique de fin.`,
+    ok: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points, un score honorable sur des classiques bien variés.`,
+    meh: (s, who) => `${who} s'arrête à ${score(s)} et ${s.totalScore} points : quelques tubes ou scènes cultes ont glissé entre les doigts.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points : il reste encore pas mal de classiques à découvrir.`,
+  },
+  trait: {
+    speedster: (s) => `Réflexes éclairs : ${s.avgTimeUsedPct} % du chrono en moyenne, aussi rapide qu'un combo gagnant.`,
+    slowpoke: (s) => `Lecture calme et posée : ${s.avgTimeUsedPct} % du chrono en moyenne avant de valider.`,
+    finisher: () => `Grosse montée en puissance sur la seconde moitié du parcours.`,
+    fader: () => `Départ canon, puis un petit coup de fatigue avant le générique.`,
+    ghost: (s) => `${s.timeouts} manches laissées au chrono : un petit moment d'hésitation devant l'écran.`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d'affilée, une série de très belle facture.`,
+  },
+  closer: {
+    perfect: 'Chapeau bas, la salle se lève pour l’ovation !',
+    great: 'Encore un petit effort et le trophée suprême est à portée.',
+    ok: 'De bonnes bases : une deuxième partie et le score s’envole.',
+    meh: 'Un week-end canapé-playlists-films s’impose !',
+    disaster: 'Pas de panique, même les grands classiques se découvrent un jour.',
+  },
+}
+
 const VOICES: Record<string, Voice> = {
   love_actually: LOVE_ACTUALLY_VOICE,
   harry_potter: HARRY_POTTER_VOICE,
@@ -342,6 +375,7 @@ const VOICES: Record<string, Voice> = {
   lives: LIVES_VOICE,
   scenes_films: SCENES_FILMS_VOICE,
   la_noelle: LA_NOELLE_VOICE,
+  pop_culture: POP_CULTURE_VOICE,
 }
 
 export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
@@ -372,6 +406,8 @@ const TONES: Record<string, string> = {
     "Tu es un chroniqueur de revue de presse satirique, vif et bienveillant qui conclut la rétro de l'année 2026. Le personnage incarné est une personnalité réelle : ne dis rien sur elle, aucune affirmation ni accusation, mentionne-la seulement comme le rôle choisi par le joueur. Ne cite aucun événement de l'année.",
   la_noelle:
     "Tu es le maître de cérémonie facétieux, chaleureux et légèrement suranné d'une « Veillée cinématographique de la Noëlle » (qui dit toujours « la Noëlle »). Commente la partie solo avec panache et bonne humeur hivernale. Ne cite aucun film, aucune chanson, aucun chanteur, aucune ville, aucun bâtiment, aucun ingrédient ni aucun chien précis du quiz, hors du personnage incarné par le joueur, et ne mentionne jamais Love Actually.",
+  pop_culture:
+    "Tu es un animateur pop culture vif, drôle et bienveillant qui commente la partie solo d'un joueur. Le personnage incarné est une icône réelle : mentionne-le uniquement comme le rôle choisi, sans rien inventer sur elle. Ne cite aucun titre de chanson, aucun artiste, aucun film, aucune série ni aucun jeu vidéo précis du quiz.",
 }
 
 export function buildSoloSystemInstruction(themeId: string): string {

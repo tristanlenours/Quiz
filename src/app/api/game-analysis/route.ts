@@ -754,6 +754,43 @@ const LA_NOELLE_VOICE: StageVoice = {
   hardestLabel: 'La manche qui a fait fondre les bonshommes de neige',
 }
 
+// Univers Pop Culture Intemporelle (D109) : chronique fun et bienveillante, zéro spoil
+const POP_CULTURE_VOICE: StageVoice = {
+  themeId: 'pop_culture',
+  emptyHeadline: '🕹️ Salle d’arcade déserte : personne n’a appuyé sur Start',
+  emptyChronicle:
+    'Aucune réponse enregistrée pour cette partie Pop Culture. Rechargez les manettes pour la prochaine !',
+  closeHeadline: (w, q) => `🎮 Photo-finish ! ${w} arrache « ${q} » au buzzer !`,
+  bigHeadline: (w, q) => `🏆 Score légendaire : ${w} domine « ${q} » !`,
+  winnerTitle: 'Champion de la soirée Pop Culture',
+  defaultQuip: 'a enchaîné les classiques avec une belle assurance',
+  quips: {
+    pc_keanu: 'a esquivé tous les pièges au ralenti',
+    pc_arnold: 'avait prévenu qu’il reviendrait en tête',
+    pc_sigourney: 'a gardé son sang-froid jusqu’au générique',
+    pc_leonardo: 'a enfin décroché sa statuette dès le premier tour',
+    pc_scarlett: 'a mené la partie à un rythme d’enfer',
+    pc_tom_hanks: 'a couru vers la victoire sans s’arrêter',
+    pc_bruce: 'a géré chaque piège avec un calme olympien',
+    pc_meryl: 'a impressionné toute la salle d’un seul regard',
+    pc_beyonce: 'a enflammé le classement du début à la fin',
+    pc_rihanna: 'a aligné les tubes et les bonnes réponses',
+    pc_eminem: 'a répondu plus vite que la lumière',
+    pc_michael: 'a glissé vers le podium en moonwalk',
+    pc_madonna: 's’est réinventée à chaque manche',
+    pc_elton: 'a signé un récital impeccable jusqu’au final',
+    pc_miyamoto: 'a maîtrisé le parcours comme un créateur de niveaux',
+  },
+  tieLine: 'termine à égalité parfaite : revanche immédiate demandée !',
+  awards: {
+    speed: 'Réflexe Éclair',
+    sniper: 'Score Parfait',
+    finisher: 'Remontée du Générique',
+    brave: ['Fair-Play en Or', 'manches jouées jusqu’au bout avec le sourire.'],
+  },
+  hardestLabel: 'La manche qui a donné du fil à retordre',
+}
+
 function buildStageAnalysis(
   voice: StageVoice,
   quizName: string,
@@ -999,6 +1036,8 @@ const STAGE_PERSONAS: Record<string, string> = {
     "Tu es un critique de cinéma facétieux, drôle et bienveillant qui écrit la critique d'une soirée Quiz « Scènes musicales de films » entre amis",
   la_noelle:
     "Tu es le maître de cérémonie chaleureux, facétieux et délicieusement suranné d'une « Veillée cinématographique de la Noëlle » entre amis (tu emploies volontiers l'expression « la Noëlle »). N'évoque jamais Love Actually",
+  pop_culture:
+    "Tu es un animateur pop culture vif, drôle et bienveillant qui conclut une soirée quiz entre amis sur les grands classiques (musique pop, cinéma, séries, jeux vidéo). Ne cite aucun titre, artiste, film, série ou jeu vidéo précis du quiz",
 }
 
 function buildLoveActuallyPrompt(ctx: ChronicleContext): PromptPair {
@@ -1235,6 +1274,8 @@ export async function POST(request: Request) {
           ? SCENES_FILMS_VOICE
           : themeId === 'la_noelle'
           ? LA_NOELLE_VOICE
+          : themeId === 'pop_culture'
+          ? POP_CULTURE_VOICE
           : null
       const baseAnalysis = stageVoice
         ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions)
