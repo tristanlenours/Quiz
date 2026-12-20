@@ -500,6 +500,88 @@ export const ANNEES_2000_AVATARS: AvatarCharacter[] = [
   icon00('a00_timberlake', 'Justin Timberlake', 'Roi du groove pop et des chorégraphies millimétrées', '🕺'),
 ]
 
+// Univers Marques & Culture Pub (D113) : 15 fondateurs et icônes du design / business.
+// Photos Wikimedia Commons recadrées en carré. Aucune réponse du pack dans les noms ou sous-titres.
+const MARQUES_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/marques'
+
+function brandIcon(
+  id: string,
+  name: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor: '',
+    tagline,
+    emoji,
+    accent: 'from-amber-500 to-rose-600 border-amber-300',
+    imageUrl: `${MARQUES_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `mq_` : aucune collision avec les autres univers
+export const MARQUES_AVATARS: AvatarCharacter[] = [
+  brandIcon('mq_coco', 'Coco Chanel', 'Tailleur chic, perles et élégance intemporelle', '👜'),
+  brandIcon('mq_enzo', 'Enzo Ferrari', 'Rouge passion et moteurs qui chantent fort', '🏎️'),
+  brandIcon('mq_ford', 'Henry Ford', 'A inventé la chaîne de montage… et le modèle T', '🚗'),
+  brandIcon('mq_gates', 'Bill Gates', 'Une fenêtre ouverte sur tous les bureaux du monde', '💻'),
+  brandIcon('mq_zuck', 'Mark Zuckerberg', 'Sweat gris et réseaux sociaux à l’échelle planétaire', '👍'),
+  brandIcon('mq_bezos', 'Jeff Bezos', 'Des livres en carton devenus un géant du colis', '📦'),
+  brandIcon('mq_musk', 'Elon Musk', 'Fusées, batteries et projets un peu fous', '🚀'),
+  brandIcon('mq_ysl', 'Yves Saint Laurent', 'Le smoking version couture et le chic parisien', '✨'),
+  brandIcon('mq_dior', 'Christian Dior', 'Grand couturier du New Look et des flacons mythiques', '👗'),
+  brandIcon('mq_michelin', 'André Michelin', 'Des pneus bien ronds et des étoiles sur la route', '🛞'),
+  brandIcon('mq_honda', 'Soichiro Honda', 'Ingénieur passionné de deux-roues et de moteurs', '🏍️'),
+  brandIcon('mq_branson', 'Richard Branson', 'Entrepreneuriat rock’n’roll, disques et avions', '✈️'),
+  brandIcon('mq_kamprad', 'Ingvar Kamprad', 'A réussi à faire monter une armoire avec une clé Allen', '🪑'),
+  brandIcon('mq_jpg', 'Jean Paul Gaultier', 'Marinière iconique et audace sur les podiums', '⚓'),
+  brandIcon('mq_lagerfeld', 'Karl Lagerfeld', 'Lunettes noires, col blanc et répliques tranchantes', '🕶️'),
+]
+
+// Univers Disney (D113) : 15 artistes, voix et créateurs liés à la galaxie Disney.
+// Photos Wikimedia Commons recadrées en carré. Aucune réponse du pack dans les noms ou sous-titres.
+const DISNEY_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/disney'
+
+function disneyIcon(
+  id: string,
+  name: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor: '',
+    tagline,
+    emoji,
+    accent: 'from-sky-500 to-indigo-600 border-yellow-300',
+    imageUrl: `${DISNEY_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `ds_` : aucune collision avec les autres univers
+export const DISNEY_AVATARS: AvatarCharacter[] = [
+  disneyIcon('ds_walt', 'Walt Disney', 'Le papa des dessins animés et des châteaux enchantés', '🏰'),
+  disneyIcon('ds_tom_hanks', 'Tom Hanks', 'Voix mythique du cow-boy le plus fidèle du coffre à jouets', '🤠'),
+  disneyIcon('ds_tim_allen', 'Tim Allen', 'Vers l’infini et au-delà, le sourire en plus', '🚀'),
+  disneyIcon('ds_robin', 'Robin Williams', 'Une énergie magique sortie tout droit d’une lampe', '🪔'),
+  disneyIcon('ds_rock', 'Dwayne Johnson', 'Un demi-dieu tatoué qui sait aussi pousser la chansonnette', '🌊'),
+  disneyIcon('ds_emma_watson', 'Emma Watson', 'A toujours le nez dans un livre au milieu du château', '📚'),
+  disneyIcon('ds_johnny', 'Johnny Depp', 'Capitaine pirate un peu bancal mais imbattable', '🏴‍☠️'),
+  disneyIcon('ds_whoopi', 'Whoopi Goldberg', 'Le rire le plus malicieux de toute la savane', '🐾'),
+  disneyIcon('ds_julie', 'Julie Andrews', 'Un parapluie volant et un sac sans fond', '☂️'),
+  disneyIcon('ds_dick', 'Dick Van Dyke', 'Roi des pas de danse sur les toits de Londres', '🎩'),
+  disneyIcon('ds_phil', 'Phil Collins', 'Des percussions qui donnent envie de sauter de liane en liane', '🥁'),
+  disneyIcon('ds_elton', 'Elton John', 'Piano flamboyant et refrains gravés dans toutes les mémoires', '🎹'),
+  disneyIcon('ds_menken', 'Alan Menken', 'Le magicien qui a composé nos chansons préférées', '🎼'),
+  disneyIcon('ds_lin_manuel', 'Lin-Manuel Miranda', 'Des refrains ultra rythmés qu’on fredonne toute la journée', '🎵'),
+  disneyIcon('ds_halle', 'Halle Bailey', 'Voix cristalline et rêves tout près des vagues', '🐚'),
+]
+
 export const DEFAULT_AVATAR_THEME = 'love_actually'
 
 export const AVATAR_THEMES: Record<
@@ -551,6 +633,16 @@ export const AVATAR_THEMES: Record<
     label: '💿 Années 2000 — Made in France (15 icônes)',
     avatars: ANNEES_2000_AVATARS,
   },
+  marques: {
+    id: 'marques',
+    label: '📺 Marques & Culture Pub (15 icônes)',
+    avatars: MARQUES_AVATARS,
+  },
+  disney: {
+    id: 'disney',
+    label: '🏰 Disney (15 stars & créateurs)',
+    avatars: DISNEY_AVATARS,
+  },
 }
 
 /**
@@ -569,6 +661,8 @@ export function resolveAvatarTheme(
   if (/pop\s+culture/i.test(set?.name ?? '')) return 'pop_culture'
   if (/ann[eé]es?\s*90/i.test(set?.name ?? '')) return 'annees_90'
   if (/ann[eé]es?\s*2000/i.test(set?.name ?? '')) return 'annees_2000'
+  if (/marques|culture\s*pub/i.test(set?.name ?? '')) return 'marques'
+  if (/disney/i.test(set?.name ?? '')) return 'disney'
   return DEFAULT_AVATAR_THEME
 }
 

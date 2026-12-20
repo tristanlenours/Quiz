@@ -1,0 +1,236 @@
+{
+  "name": "🏰 Le Grand Quiz Disney (12 manches)",
+  "description": "12 questions magiques (chansons VF, extraits vidéo officiels et détails cultes) taillées pour que les enfants mettent une pilée aux adultes !",
+  "mode": "mixed",
+  "avatar_theme": "disney",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "blind_test",
+      "body": "🎵 Dans ce film ultra connu, comment s’appelle le bonhomme de neige qui adore les gros câlins ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/89/5d/c8/895dc868-cab0-6007-82df-8868f6e3fa60/mzaf_17801391047194953213.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Libérée, délivrée (La Reine des Neiges)",
+      "reveal_artist": "Anaïs Delva",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/70/57/21/70572194-0cc0-065c-5afa-ccf7bd29a927/13DMGIM04527.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Sven", "is_correct": false },
+        { "body": "Boule de Neige", "is_correct": false },
+        { "body": "Olaf", "is_correct": true },
+        { "body": "Flocon", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Lilo & Stitch », quel est le numéro d’expérience génétique de Stitch ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 20,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=fBYp1DtdHuE",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "626", "is_correct": true },
+        { "body": "007", "is_correct": false },
+        { "body": "404", "is_correct": false },
+        { "body": "999", "is_correct": false }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Encanto », quel est le nom de la grande famille magique de Mirabel et Bruno ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/82/70/52/827052ae-d051-5182-b552-6207a4aaa18c/mzaf_6040742917355074042.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Ne parlons pas de Bruno (Encanto)",
+      "reveal_artist": "Cast VF — Encanto",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/15/b7/85/15b7856a-5996-7130-611f-3ea1a9d40b4c/21UM1IM39740.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Montoya", "is_correct": false },
+        { "body": "Rivera", "is_correct": false },
+        { "body": "Castillo", "is_correct": false },
+        { "body": "Madrigal", "is_correct": true }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Raiponce », comment s’appelle le petit caméléon tout vert qui la suit partout ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=O_fxAwUcEkA",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Léon", "is_correct": false },
+        { "body": "Pascal", "is_correct": true },
+        { "body": "Kiwi", "is_correct": false },
+        { "body": "Maximus", "is_correct": false }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Vaiana », comment s’appelle le coq rigolo un peu tête en l’air qui embarque avec elle sur l’océan ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/4f/0e/0f4f0e23-bac2-ae30-855d-06be4c369316/mzaf_11983117009552703395.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Le bleu lumière (Vaiana)",
+      "reveal_artist": "Cerise Calixte",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/2f/c1/85/2fc185c1-aee6-6b24-bc8c-6505081e4038/16UMGIM79880.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Heihei", "is_correct": true },
+        { "body": "Pua", "is_correct": false },
+        { "body": "Tiki", "is_correct": false },
+        { "body": "Koko", "is_correct": false }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Vice-Versa », quelle émotion est toute verte ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=J4_8jijwNs0",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Peur", "is_correct": false },
+        { "body": "Tristesse", "is_correct": false },
+        { "body": "Dégoût", "is_correct": true },
+        { "body": "Colère", "is_correct": false }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "blind_test",
+      "body": "🎵 Quel duo super drôle chante cette chanson avec le jeune Simba dans « Le Roi Lion » ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/77/0e/2b/770e2b60-7474-3380-5568-acfda6b278b2/mzaf_17087569103222372688.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Hakuna Matata (Le Roi Lion)",
+      "reveal_artist": "Dimitri Rougeul, Emmanuel Curtil & Co",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/96/ae/ea/96aeea0e-e303-d465-6df9-5473b0713d55/05099908747952.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Zazu et Rafiki", "is_correct": false },
+        { "body": "Timon et Pumbaa", "is_correct": true },
+        { "body": "Tic et Tac", "is_correct": false },
+        { "body": "Flash et Flèche", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "🐾 Dans « Zootopie », quel animal travaille au service super lent des cartes grises ?",
+      "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/fe/2f/0b/fe2f0b0c-ccd9-6dfd-58dd-dc7d096f27f4/00050087343811.rgb.jpg/600x600bb.jpg",
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/62/61/b2/6261b2b9-7a98-845d-dc19-be69c3fd0e0c/mzaf_6848005120214721592.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Une tortue", "is_correct": false },
+        { "body": "Un escargot", "is_correct": false },
+        { "body": "Un koala", "is_correct": false },
+        { "body": "Un paresseux", "is_correct": true }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « La Petite Sirène », comment s’appelle le crabe rouge qui dirige tout l’orchestre ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0b/65/5a/0b655ad4-9a86-7e2d-549f-1c2cbba38dfa/mzaf_6490454786611109467.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Sous l’océan (La Petite Sirène)",
+      "reveal_artist": "Jean-Michel Vaubien & Cast",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/4f/84/7e/4f847e07-9367-8232-0e55-e78206d2a718/23UMGIM58433.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Polochon", "is_correct": false },
+        { "body": "Eurêka", "is_correct": false },
+        { "body": "Sébastien", "is_correct": true },
+        { "body": "Barnabé", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Coco », comment s’appelle le chien rigolo sans poils qui accompagne Miguel ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=N3chVJm1XYI",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Dante", "is_correct": true },
+        { "body": "Hector", "is_correct": false },
+        { "body": "Ernesto", "is_correct": false },
+        { "body": "Diego", "is_correct": false }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Aladdin », comment s’appelle le petit singe malicieux, meilleur ami d’Aladdin ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/96/1c/10/961c10ea-cd8e-3b38-faa0-b3913185dd0d/mzaf_10024979781712648953.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Ce rêve bleu (Aladdin)",
+      "reveal_artist": "Julien Alluguette & Hiba Tawaji",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c7/af/52/c7af524c-d45f-1117-0ac6-c92be7ad1955/19UMGIM42916.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Iago", "is_correct": false },
+        { "body": "Rajah", "is_correct": false },
+        { "body": "Milo", "is_correct": false },
+        { "body": "Abu", "is_correct": true }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "☕ Dans « La Belle et la Bête », comment s’appelle la petite tasse ébréchée, fils de Mme Samovar ?",
+      "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/c6/42/12/c6421270-b3d7-3e26-2429-5a018b669b48/00050087361365.rgb.jpg/600x600bb.jpg",
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3e/a0/12/3ea0125c-4f0f-e758-e7e4-efe1c8b89f2d/mzaf_16778962747499557759.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Lumière", "is_correct": false },
+        { "body": "Zip", "is_correct": true },
+        { "body": "Big Ben", "is_correct": false },
+        { "body": "Théo", "is_correct": false }
+      ]
+    }
+  ]
+}

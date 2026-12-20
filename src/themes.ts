@@ -349,6 +349,74 @@ const ANNEES_2000_THEME: UniverseTheme = {
   deterministicChronicleLabel: '💿 Chronique de la soirée Années 2000',
 }
 
+// Univers Marques & Culture Pub (D113) : logos sans texte, pubs cultes & jingles (zéro spoil)
+const MARQUES_THEME: UniverseTheme = {
+  id: 'marques',
+  universe: 'Marques & Culture Pub',
+  avatars: getThemeAvatars('marques'),
+  pageBg: 'from-amber-950 via-slate-950 to-rose-950',
+  hostLobbyBadge: '📺 ÉCRAN HÔTE (TV) • MARQUES & CULTURE PUB',
+  hostLobbyIntro: 'choisissez votre icône avant la coupure pub',
+  hostLobbyEmpty:
+    '📺 Quelques pages de pub avant le jeu... Scannez le QR code avec votre téléphone pour choisir votre avatar !',
+  hostLobbyQuote:
+    '« À tout de suite après la réclame ! » 📺',
+  playerRegisterBadge: '📺 Thème Marques & Culture Pub',
+  playerRegisterMissing: 'Choisis ton icône de la soirée !',
+  playerLobbyBadge: '📺 Prêt pour la coupure pub',
+  lobbyPlaylist: [
+    {
+      title: 'Take Five — Dave Brubeck',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/43/e2/d0/43e2d097-a10a-38ab-dc82-707b73933129/mzaf_5605187510035871057.plus.aac.p.m4a',
+    },
+    {
+      title: 'Feeling Good — Nina Simone',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/37/1e/4a/371e4a5b-e1ad-2538-b3ad-51ba97ba1927/mzaf_408951216543324718.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'Happy — Pharrell Williams',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ed/a0/19/eda019cf-2794-66d1-208d-2e2e74c26c3d/mzaf_16469762943852039623.plus.aac.p.m4a',
+  },
+  quizModeLabel: '📺 Mode Marques & Culture Pub',
+  debriefBadge: '✨ Le Débrief de la Réclame & Trophées',
+  deterministicChronicleLabel: '📺 Chronique de la soirée Marques & Pubs',
+}
+
+// Univers Disney (D113) : quiz pensé pour les enfants qui connaissent les dessins animés par cœur (zéro spoil)
+const DISNEY_THEME: UniverseTheme = {
+  id: 'disney',
+  universe: 'Disney',
+  avatars: getThemeAvatars('disney'),
+  pageBg: 'from-sky-950 via-indigo-950 to-purple-950',
+  hostLobbyBadge: '🏰 ÉCRAN HÔTE (TV) • LE GRAND QUIZ DISNEY',
+  hostLobbyIntro: 'choisissez votre star magique avant le lever de rideau',
+  hostLobbyEmpty:
+    '✨ La poussière d’étoiles arrive... Scannez le QR code avec votre téléphone pour choisir votre avatar Disney !',
+  hostLobbyQuote:
+    '« Attention les adultes : les enfants connaissent tout par cœur ! » 🏰',
+  playerRegisterBadge: '🏰 Thème Disney',
+  playerRegisterMissing: 'Choisis ton personnage pour la partie !',
+  playerLobbyBadge: '✨ En route vers le château',
+  lobbyPlaylist: [
+    {
+      title: 'You’ve Got a Friend in Me — Randy Newman',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/33/7d/74337de2-3b51-db2e-3f46-2b4159212c89/mzaf_1795543695107107317.plus.aac.p.m4a',
+    },
+    {
+      title: 'L’histoire de la vie — Debbie Davis',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d9/20/71/d92071b0-ecac-87f3-9eba-45a5cf2d7c81/mzaf_15110560379875420564.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'Dans un autre monde — La Reine des Neiges 2',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3b/7a/06/3b7a06ff-993f-0101-5a8f-e2e31abf7e86/mzaf_9491726799659857905.plus.aac.p.m4a',
+  },
+  quizModeLabel: '🏰 Mode Quiz Disney',
+  debriefBadge: '✨ La Gazette du Château & Trophées',
+  deterministicChronicleLabel: '🏰 Chronique de la soirée Disney',
+}
+
 const THEMES: Record<string, UniverseTheme> = {
   love_actually: LOVE_ACTUALLY_THEME,
   harry_potter: HARRY_POTTER_THEME,
@@ -359,6 +427,8 @@ const THEMES: Record<string, UniverseTheme> = {
   pop_culture: POP_CULTURE_THEME,
   annees_90: ANNEES_90_THEME,
   annees_2000: ANNEES_2000_THEME,
+  marques: MARQUES_THEME,
+  disney: DISNEY_THEME,
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {

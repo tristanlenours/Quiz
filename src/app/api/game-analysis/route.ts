@@ -865,6 +865,44 @@ const ANNEES_2000_VOICE: StageVoice = {
   hardestLabel: 'La manche qui a fait planter la connexion',
 }
 
+const MARQUES_VOICE: StageVoice = {
+  themeId: 'marques',
+  emptyHeadline: '📺 Écran noir : aucune réponse enregistrée',
+  emptyChronicle: 'Personne n’a buzzé avant la fin de la coupure pub. On relance la réclame !',
+  closeHeadline: (w, q) => `📺 Coup de pub décisif : ${w} arrache « ${q} » !`,
+  bigHeadline: (w, q) => `🏆 Palme de la Réclame : ${w} écrase « ${q} » !`,
+  winnerTitle: 'Grand gagnant de la soirée pub',
+  defaultQuip: 'a reconnu les logos et les jingles avant tout le monde',
+  quips: {},
+  tieLine: 'termine à égalité parfaite : à vous la séance de départage !',
+  awards: {
+    speed: 'Spot de 8 Secondes',
+    sniper: 'Œil de Lynx',
+    finisher: 'Sprint de Fin de Grille',
+    brave: ['Zappeur du Dimanche', 'manches jouées jusqu’au bout avec panache.'],
+  },
+  hardestLabel: 'La réclame qui a piégé tout le salon',
+}
+
+const DISNEY_VOICE: StageVoice = {
+  themeId: 'disney',
+  emptyHeadline: '🏰 Le château attend ses joueurs',
+  emptyChronicle: 'Aucune réponse enregistrée pour cette partie. On rallume la poussière d’étoiles !',
+  closeHeadline: (w, q) => `✨ Finale magique : ${w} remporte « ${q} » sur le fil !`,
+  bigHeadline: (w, q) => `🏰 Victoire royale : ${w} triomphe dans « ${q} » !`,
+  winnerTitle: 'Champion du royaume',
+  defaultQuip: 'connaît les chansons et les histoires sur le bout des doigts',
+  quips: {},
+  tieLine: 'termine à égalité parfaite : double couronne pour ce soir !',
+  awards: {
+    speed: 'Étoile Filante',
+    sniper: 'Mémoire du Château',
+    finisher: 'Final Enchanté',
+    brave: ['Apprenti Rêveur', 'manches jouées avec le sourire jusqu’à la fin.'],
+  },
+  hardestLabel: 'La question qui a mis les grands en difficulté',
+}
+
 function buildStageAnalysis(
   voice: StageVoice,
   quizName: string,
@@ -1116,6 +1154,10 @@ const STAGE_PERSONAS: Record<string, string> = {
     "Tu es un animateur télé français joyeux, nostalgique et bienveillant des années 90 (ambiance VHS, plateaux du samedi soir et tubes d'été). Ne cite aucun titre, artiste, score, émission, film ni objet précis du quiz",
   annees_2000:
     "Tu es un animateur pop français joyeux, nostalgique et bienveillant des années 2000 (ambiance CD gravés, prime-times TV et messageries instantanées). Ne cite aucun titre, artiste, joueur, émission, film ni application précise du quiz",
+  marques:
+    "Tu es un animateur télé français complice et pince-sans-rire façon Culture Pub qui conclut une soirée quiz entre amis sur les logos, les vieilles pubs cultes et les musiques de pub. Ne cite aucune marque, aucun slogan, aucune pub, aucun titre ni aucun artiste précis du quiz",
+  disney:
+    "Tu es un conteur chaleureux, joyeux et bienveillant (tout public, esprit soirée en famille) qui conclut un quiz Disney entre enfants et adultes. Ne cite aucun film, aucune chanson, aucun personnage ni aucun animal précis du quiz",
 }
 
 function buildLoveActuallyPrompt(ctx: ChronicleContext): PromptPair {
@@ -1358,6 +1400,10 @@ export async function POST(request: Request) {
           ? ANNEES_90_VOICE
           : themeId === 'annees_2000'
           ? ANNEES_2000_VOICE
+          : themeId === 'marques'
+          ? MARQUES_VOICE
+          : themeId === 'disney'
+          ? DISNEY_VOICE
           : null
       const baseAnalysis = stageVoice
         ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions)

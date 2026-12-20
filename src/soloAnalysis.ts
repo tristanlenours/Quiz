@@ -434,6 +434,70 @@ const ANNEES_2000_VOICE: Voice = {
   },
 }
 
+const MARQUES_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `📺 ${s.displayName} : un sans-faute, prêt pour le prime-time`,
+    great: (s) => `✨ ${s.displayName} connaît ses classiques sur le bout des doigts`,
+    ok: (s) => `🛍️ ${s.displayName} a bien suivi les coupures pub`,
+    meh: (s) => `🔄 ${s.displayName} a zappé juste avant la réclame`,
+    disaster: (s) => `📴 ${s.displayName} a laissé la télé éteinte toute la soirée`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points : un œil de lynx sur les logos et l'oreille absolue sur les jingles.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points : une belle maîtrise de la culture pub.`,
+    ok: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : de solides réflexes devant le petit écran.`,
+    meh: (s, who) => `${who} s'arrête à ${score(s)} et ${s.totalScore} points : il va falloir revoir quelques classiques de la réclame.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points : clairement immunisé contre la publicité.`,
+  },
+  trait: {
+    speedster: (s) => `Réponse envoyée plus vite qu'un spot de 8 secondes : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Observation soigneuse de chaque détail : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `Gros retour sur la deuxième moitié de la soirée.`,
+    fader: () => `Départ éclair, puis petit coup de fatigue en fin de grille.`,
+    ghost: (s) => `${s.timeouts} manches laissées au chrono : un petit aller-retour à la cuisine pendant la pub.`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d'affilée, une vraie campagne gagnante.`,
+  },
+  closer: {
+    perfect: 'Slogan validé, rendez-vous au sommet du box-office !',
+    great: 'Encore un effort et c’est la palme d’or de la réclame.',
+    ok: 'De bons réflexes, la revanche promet.',
+    meh: 'On rembobine la cassette et on remet ça !',
+    disaster: 'L’essentiel, c’est d’avoir ri devant les spots cultes.',
+  },
+}
+
+const DISNEY_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `🏰 ${s.displayName} : un sans-faute totalement magique !`,
+    great: (s) => `✨ ${s.displayName} connaît le château par cœur`,
+    ok: (s) => `🌟 ${s.displayName} a bien suivi les histoires enchantées`,
+    meh: (s) => `🎈 ${s.displayName} a raté quelques refrains en chemin`,
+    disaster: (s) => `💤 ${s.displayName} s'est endormi avant la fin du dessin animé`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} signe un incroyable ${score(s)} et ${s.totalScore} points : la couronne du royaume lui revient sans discussion !`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points : une mémoire digne d'une vraie star des dessins animés.`,
+    ok: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points : un beau voyage plein de musique et de sourires.`,
+    meh: (s, who) => `${who} s'arrête à ${score(s)} et ${s.totalScore} points : une soirée cinéma s'impose pour réviser !`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points : les enfants de la maison risquent de demander la revanche vite fait.`,
+  },
+  trait: {
+    speedster: (s) => `Plus rapide qu'une étoile filante : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Chaque réponse a été choisie bien tranquillement : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `Quelle remontée magnifique sur la fin de l'aventure !`,
+    fader: () => `Très joli départ avant un petit nuage en deuxième partie.`,
+    ghost: (s) => `${s.timeouts} manches laissées au chrono : un petit moment dans la lune.`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d'affilée, quelle belle série magique !`,
+  },
+  closer: {
+    perfect: 'Pluie d’étoiles et applaudissements dans tout le château !',
+    great: 'Presque parfait, bravo pour ce superbe parcours.',
+    ok: 'Une très jolie partie, on remet quand tu veux !',
+    meh: 'Prépare le pop-corn pour le prochain marathon dessins animés !',
+    disaster: 'L’essentiel, c’est de s’être bien amusé ensemble !',
+  },
+}
+
 const VOICES: Record<string, Voice> = {
   love_actually: LOVE_ACTUALLY_VOICE,
   harry_potter: HARRY_POTTER_VOICE,
@@ -444,6 +508,8 @@ const VOICES: Record<string, Voice> = {
   pop_culture: POP_CULTURE_VOICE,
   annees_90: ANNEES_90_VOICE,
   annees_2000: ANNEES_2000_VOICE,
+  marques: MARQUES_VOICE,
+  disney: DISNEY_VOICE,
 }
 
 export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
@@ -480,6 +546,10 @@ const TONES: Record<string, string> = {
     "Tu es un animateur télé français joyeux, nostalgique et pince-sans-rire des années 90 (ambiance CD 2 titres, VHS et plateaux du samedi soir). Le personnage incarné est une personnalité réelle : mentionne-le uniquement comme le rôle choisi, sans rien inventer sur elle. Ne cite aucun titre de chanson, aucun artiste, aucun score, aucune émission, aucun film ni aucun objet précis du quiz.",
   annees_2000:
     "Tu es un animateur pop français joyeux, nostalgique et bienveillant des années 2000 (ambiance CD gravés, téléphones à clapet et prime-times TV). Le personnage incarné est une personnalité réelle : mentionne-le uniquement comme le rôle choisi, sans rien inventer sur elle. Ne cite aucun titre, artiste, joueur, émission, film ni application précise du quiz.",
+  marques:
+    "Tu es un animateur télé français complice et pince-sans-rire façon Culture Pub qui commente la partie solo d'un joueur. Le personnage incarné est une personnalité réelle : mentionne-le uniquement comme le rôle choisi, sans rien inventer sur elle. Ne cite aucune marque, aucun slogan, aucune pub, aucun titre ni aucun artiste précis du quiz.",
+  disney:
+    "Tu es un conteur chaleureux, joyeux et bienveillant d'une soirée quiz dessins animés Disney en famille (ton tout public, ludique et complice). Mentionne le rôle choisi sans rien inventer sur la personne réelle. Ne cite aucun nom de film, de chanson, de personnage ni d'animal précis du quiz.",
 }
 
 export function buildSoloSystemInstruction(themeId: string): string {

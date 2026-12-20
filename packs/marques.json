@@ -1,0 +1,236 @@
+{
+  "name": "📺 Marques & Culture Pub (12 manches)",
+  "description": "4 logos mystère sans texte, 4 vieilles pubs cultes façon Culture Pub et 4 musiques de pub inoubliables.",
+  "mode": "mixed",
+  "avatar_theme": "marques",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "quiz",
+      "body": "🔍 Quel géant reconnaît-on derrière ce célèbre coquillage rouge et jaune ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/marques/shell.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "BP", "is_correct": false },
+        { "body": "Shell", "is_correct": true },
+        { "body": "TotalEnergies", "is_correct": false },
+        { "body": "Esso", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "blind_test",
+      "body": "🎵 Musique de pub : quelle marque a rendu ce morceau ultra culte avec des silhouettes noires qui dansent ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d4/6f/a6/d46fa6a2-22e8-f1bf-5a7f-e9b5b8a2e3e4/mzaf_13119327137229018079.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Jerk It Out (pub iPod)",
+      "reveal_artist": "Caesars",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/52/f4/47/52f44752-cc8f-6a38-c3b9-99c6810289a0/724354707650.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Nike", "is_correct": false },
+        { "body": "Sony Walkman", "is_correct": false },
+        { "body": "Coca-Cola", "is_correct": false },
+        { "body": "Apple (iPod)", "is_correct": true }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "📺 Vieille pub culte (2002) : quelle voiture ce sculpteur indien fabrique-t-il à coups de marteau et avec un éléphant ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=PJl2ExySh1w",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Peugeot 206", "is_correct": true },
+        { "body": "Renault Clio", "is_correct": false },
+        { "body": "Citroën Saxo", "is_correct": false },
+        { "body": "Volkswagen Golf", "is_correct": false }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🔍 Quelle enseigne cache une lettre blanche dans l’espace vide entre ses formes bleue et rouge ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/marques/carrefour.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Auchan", "is_correct": false },
+        { "body": "E.Leclerc", "is_correct": false },
+        { "body": "Carrefour", "is_correct": true },
+        { "body": "Intermarché", "is_correct": false }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "blind_test",
+      "body": "🎵 Musique de pub : quel opérateur français a fait hurler ce riff de rock dans tous les salons (spot « Il a tout compris ») ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/84/10/5f/84105fc9-07fb-1a60-d7ca-72aa69810c92/mzaf_25386793372838582.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "La Grange (pub Free)",
+      "reveal_artist": "ZZ Top",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/ae/ed/df/aeeddf77-6504-f632-ea2e-ade13ab812a8/825646550227.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Orange", "is_correct": false },
+        { "body": "Free", "is_correct": true },
+        { "body": "SFR", "is_correct": false },
+        { "body": "Bouygues Telecom", "is_correct": false }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "📺 Vieille pub culte (réalisée par Alain Chabat) : « Mais pourquoi est-il aussi méchant ? — Parce que ! » — pour quelle boisson ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=EHY4I29jxjo",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Schweppes", "is_correct": false },
+        { "body": "Fanta", "is_correct": false },
+        { "body": "Oasis", "is_correct": false },
+        { "body": "Orangina Rouge", "is_correct": true }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "quiz",
+      "body": "🔍 À quelle célèbre marque appartiennent ces deux ronds rouge et jaune qui se chevauchent ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/marques/mastercard.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Mastercard", "is_correct": true },
+        { "body": "Visa", "is_correct": false },
+        { "body": "American Express", "is_correct": false },
+        { "body": "PayPal", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "blind_test",
+      "body": "🎵 Musique de pub : quelle marque de jeans a rendu ce tube reggae culte dans une publicité en pâte à modeler ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/64/ea/0b/64ea0b07-63cb-2a9b-e1bd-a5ba572a506a/mzaf_16741523061487321077.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Boombastic (pub Levi’s)",
+      "reveal_artist": "Shaggy",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7a/fc/85/7afc8538-7c81-9ecc-f586-df664536fb1d/13UABIM53418.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Diesel", "is_correct": false },
+        { "body": "Wrangler", "is_correct": false },
+        { "body": "Levi’s", "is_correct": true },
+        { "body": "Lee", "is_correct": false }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "📺 Vieille pub culte (1990, réalisée par Jean-Paul Goude) : quelle eau pétillante met en scène une femme qui défie un lion ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 25,
+      "video_url": "https://www.youtube.com/watch?v=GCCOvjfRzDQ",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Perrier", "is_correct": true },
+        { "body": "Badoit", "is_correct": false },
+        { "body": "San Pellegrino", "is_correct": false },
+        { "body": "Schweppes", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "🔍 Quelle marque japonaise utilise ces trois losanges rouges réunis en étoile ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/marques/mitsubishi.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Subaru", "is_correct": false },
+        { "body": "Mazda", "is_correct": false },
+        { "body": "Suzuki", "is_correct": false },
+        { "body": "Mitsubishi", "is_correct": true }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "blind_test",
+      "body": "🎵 Musique de pub : ce thème jazz ultra célèbre de Lalo Schifrin est à jamais associé à quelle marque de sous-vêtements et collants ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview124/v4/b0/1d/18/b01d18e8-8f96-e467-5fbf-619d91a780ac/mzaf_13561912179864952403.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "The Fox (pub Dim)",
+      "reveal_artist": "Lalo Schifrin",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/cb/37/01/cb370147-9e89-d7d2-e731-811f9d286308/651702634828.png/600x600bb.jpg",
+      "choices": [
+        { "body": "Petit Bateau", "is_correct": false },
+        { "body": "Dim", "is_correct": true },
+        { "body": "Calzedonia", "is_correct": false },
+        { "body": "Well", "is_correct": false }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "📺 Vieille pub culte (1993) : quelle citadine française a lancé la réplique « Pas assez cher, mon fils ! » ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=ywzTcsnMqrc",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Citroën AX", "is_correct": false },
+        { "body": "Peugeot 106", "is_correct": false },
+        { "body": "Renault Clio", "is_correct": true },
+        { "body": "Fiat Punto", "is_correct": false }
+      ]
+    }
+  ]
+}
