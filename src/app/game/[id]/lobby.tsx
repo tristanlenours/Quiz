@@ -2,6 +2,7 @@ import {
   encodeNicknameWithAvatar,
   getAvatarById,
   getParticipantIdentity,
+  isSelfieAvatarId,
 } from '@/avatars'
 import { UniverseTheme, getUniverseTheme } from '@/themes'
 import {
@@ -11,7 +12,7 @@ import {
   savePlayerName,
 } from '@/playerName'
 import { getClientSessionId, Participant, supabase } from '@/types/types'
-import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 
 export default function Lobby({
   gameId,
@@ -249,6 +250,9 @@ function Register({
   )
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
+  const [uploadingSelfie, setUploadingSelfie] = useState(false)
+  const [selfiePreview, setSelfiePreview] = useState<string | null>(null)
+  const selfieInputRef = useRef<HTMLInputElement>(null)
 
   // Prénom gardé d'un jeu précédent (cookie, D72), lu après le montage pour ne pas casser l'hydratation
   useEffect(() => {
@@ -272,7 +276,8 @@ function Register({
 
   // Auto-select first free avatar if none selected or if selected was just taken
   useEffect(() => {
-    const isInTheme = theme.avatars.some((a) => a.id === selectedAvatarId)
+    const isSelfie = isSelfieAvatarId(selectedAvatarId)
+    const isInTheme = isSelfie || theme.avatars.some((a) => a.id === selectedAvatarId)
     if (selectedAvatarId && isInTheme && !takenAvatars.has(selectedAvatarId)) return
     const firstAvailable = theme.avatars.find(
       (a) => !takenAvatars.has(a.id)
@@ -283,9 +288,43 @@ function Register({
   }, [allParticipants, selectedAvatarId, theme]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Un avatar d'un autre univers (thème pas encore chargé) n'est jamais conservé
-  const selectedAvatar = theme.avatars.some((a) => a.id === selectedAvatarId)
-    ? getAvatarById(selectedAvatarId)
-    : null
+  const isSelfieSelected = isSelfieAvatarId(selectedAvatarId)
+  const selectedAvatar =
+    isSelfieSelected || theme.avatars.some((a) => a.id === selectedAvatarId)
+      ? getAvatarById(selectedAvatarId)
+      : null
+
+  const onSelfiePicked = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setErrorMsg(null)
+    setUploadingSelfie(true)
+    try {
+      const dataUrl = await cropSquareJpeg(file, 320, 0.82)
+      const res = await fetch('/api/selfie-avatar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gameId,
+          sessionId: mySessionId,
+          imageDataUrl: dataUrl,
+        }),
+      })
+      const payload = await res.json().catch(() => null)
+      if (!res.ok || !payload?.avatarId) {
+        throw new Error(payload?.error || 'Impossible d’enregistrer le selfie')
+      }
+      setSelfiePreview(dataUrl)
+      setSelectedAvatarId(payload.avatarId)
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Erreur lors du selfie, réessaie.'
+      )
+    } finally {
+      setUploadingSelfie(false)
+    }
+  }
 
   const onFormSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -386,16 +425,17 @@ function Register({
       {selectedAvatar && (
         <div className="flex items-center gap-3.5 bg-gradient-to-r from-rose-950/80 via-slate-900 to-indigo-950/80 border border-rose-400/40 p-3.5 rounded-2xl shadow-lg">
           <img
-            src={selectedAvatar.imageUrl}
+            src={isSelfieSelected && selfiePreview ? selfiePreview : selectedAvatar.imageUrl}
             alt={selectedAvatar.name}
             className="w-16 h-16 rounded-full object-cover border-2 border-rose-400 flex-shrink-0 shadow-md"
           />
           <div className="min-w-0 flex-1 text-left">
             <div className="text-xs font-bold uppercase tracking-wider text-rose-300">
-              {selectedAvatar.emoji} Ton rôle sélectionné
+              {selectedAvatar.emoji}{' '}
+              {isSelfieSelected ? 'Ton avatar selfie' : 'Ton rôle sélectionné'}
             </div>
             <div className="text-base font-black text-white truncate">
-              {selectedAvatar.name}
+              {isSelfieSelected ? cleanNickname || 'Ton selfie' : selectedAvatar.name}
               {selectedAvatar.actor && (
                 <>
                   {' '}
@@ -411,6 +451,39 @@ function Register({
           </div>
         </div>
       )}
+
+      {/* Option Selfie : prendre une photo avec la caméra frontale */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-fuchsia-950/60 to-amber-950/50 border border-fuchsia-400/35 px-3.5 py-2.5">
+        <div className="text-left min-w-0">
+          <div className="text-xs font-black text-fuchsia-200">
+            📸 Envie de mettre ta propre tête ?
+          </div>
+          <div className="text-[11px] text-slate-300">
+            Prends un selfie pour en faire ton avatar de la soirée !
+          </div>
+        </div>
+        <input
+          ref={selfieInputRef}
+          type="file"
+          accept="image/*"
+          capture="user"
+          onChange={onSelfiePicked}
+          className="hidden"
+          aria-label="Prendre un selfie"
+        />
+        <button
+          type="button"
+          disabled={uploadingSelfie}
+          onClick={() => selfieInputRef.current?.click()}
+          className="shrink-0 px-3.5 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 text-white font-black text-xs shadow transition active:scale-95"
+        >
+          {uploadingSelfie
+            ? 'Envoi…'
+            : isSelfieSelected
+              ? '📸 Refaire mon selfie'
+              : '📸 Prendre un selfie'}
+        </button>
+      </div>
 
       {/* Grille des avatars de l'univers du pack */}
       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 p-1">
@@ -512,9 +585,39 @@ function Register({
             ? 'Entrée en scène...'
             : !cleanNickname
               ? '✍️ Écris ton prénom ou pseudo'
-              : `🎬 Rejoindre en tant que ${cleanNickname} (${selectedAvatar?.name ?? 'Joueur'})`}
+              : isSelfieSelected
+                ? `📸 Rejoindre en tant que ${cleanNickname} (Selfie)`
+                : `🎬 Rejoindre en tant que ${cleanNickname} (${selectedAvatar?.name ?? 'Joueur'})`}
         </button>
       </div>
     </form>
   )
+}
+
+async function cropSquareJpeg(
+  file: File,
+  size: number,
+  quality: number
+): Promise<string> {
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new window.Image()
+      el.onload = () => resolve(el)
+      el.onerror = () => reject(new Error('Impossible de lire cette photo'))
+      el.src = objectUrl
+    })
+    const canvas = document.createElement('canvas')
+    canvas.width = size
+    canvas.height = size
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Canvas indisponible')
+    const side = Math.min(img.width, img.height)
+    const sx = (img.width - side) / 2
+    const sy = (img.height - side) / 2
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size)
+    return canvas.toDataURL('image/jpeg', quality)
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
 }

@@ -1,5 +1,8 @@
 'use client'
 
+import { JokerRules } from '@/components/JokerBar'
+import { isJokerGame } from '@/jokers'
+
 import { preloadAvatarImages, resolveAvatarTheme } from '@/avatars'
 import {
   Game,
@@ -24,6 +27,7 @@ export default function HostGamePage({
 }: {
   params: { id: string }
 }) {
+  const [jokers, setJokers] = useState(false)
   const [currentScreen, setCurrentScreen] = useState<AdminScreens>(
     AdminScreens.lobby
   )
@@ -47,6 +51,7 @@ export default function HostGamePage({
       }
       setPinCode(gameData.pin_code)
       setIsTraining(Boolean(gameData.is_training))
+      setJokers(Boolean(isJokerGame(gameData)))
 
       const { data, error } = await supabase
         .from('quiz_sets')
@@ -149,7 +154,8 @@ export default function HostGamePage({
   return (
     <main className="bg-slate-950 min-h-screen">
       {/* Partie training : scores jamais classés (D64) */}
-      {isTraining && (
+      {jokers && currentScreen === AdminScreens.lobby && <JokerRules />}
+      {isTraining && !jokers && (
         <div className="fixed bottom-14 left-4 z-50 pointer-events-none px-3 py-1 rounded-full bg-amber-500/90 text-slate-950 text-xs font-black shadow-lg">
           🧪 Training — scores non enregistrés
         </div>
@@ -170,6 +176,7 @@ export default function HostGamePage({
       {currentScreen === AdminScreens.quiz && quizSet && quizSet.questions && (
         quizSet.questions[currentQuestionSequence] ? (
           <Quiz
+            jokerQuestions={jokers ? quizSet.questions : undefined}
             key={quizSet.questions[currentQuestionSequence].id}
             question={quizSet.questions[currentQuestionSequence]}
             questionCount={quizSet.questions.length}
@@ -192,6 +199,7 @@ export default function HostGamePage({
       )}
       {currentScreen === AdminScreens.result && quizSet && (
         <Results
+          jokers={jokers}
           participants={participants}
           quizSet={quizSet}
           gameId={gameId}

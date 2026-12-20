@@ -1,5 +1,7 @@
 'use client'
 
+import { isJokerGame } from '@/jokers'
+
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   getParticipantIdentity,
@@ -35,6 +37,7 @@ export default function PlayerGamePage({
   const [participant, setParticipant] = useState<Participant | null>()
   stateRef.current = participant
 
+  const [jokers, setJokers] = useState(false)
   const [currentScreen, setCurrentScreen] = useState(Screens.lobby)
   const [questions, setQuestions] = useState<Question[]>()
   const [currentQuestionSequence, setCurrentQuestionSequence] = useState(0)
@@ -100,6 +103,7 @@ export default function PlayerGamePage({
       .eq('id', gameId)
       .single()
     if (!game) return
+    setJokers(Boolean(isJokerGame(game)))
 
     if (!questions) {
       getQuestions(game.quiz_set_id)
@@ -186,6 +190,7 @@ export default function PlayerGamePage({
         questions[currentQuestionSequence] &&
         participant && (
           <Quiz
+            jokerQuestions={jokers ? questions : undefined}
             key={questions[currentQuestionSequence].id}
             question={questions[currentQuestionSequence]}
             questionCount={questions.length}

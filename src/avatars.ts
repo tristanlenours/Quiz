@@ -13,6 +13,15 @@ export interface AvatarCharacter {
 const STORAGE_BASE =
   'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/love-actually'
 
+const SELFIE_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/selfies'
+
+const SELFIE_AVATAR_REGEX = /^selfie_[a-z0-9]{8,24}$/i
+
+export function isSelfieAvatarId(avatarId?: string | null): boolean {
+  return Boolean(avatarId && SELFIE_AVATAR_REGEX.test(avatarId))
+}
+
 export const LOVE_ACTUALLY_AVATARS: AvatarCharacter[] = [
   {
     id: 'david',
@@ -676,6 +685,18 @@ const AVATAR_BY_ID = new Map<string, AvatarCharacter>(
 
 export function getAvatarById(avatarId?: string | null): AvatarCharacter | null {
   if (!avatarId) return null
+  if (isSelfieAvatarId(avatarId)) {
+    const normalized = avatarId.toLowerCase()
+    return {
+      id: normalized,
+      name: 'Selfie',
+      actor: '',
+      tagline: 'Star en direct du canapé',
+      emoji: '📸',
+      accent: 'from-fuchsia-500 to-amber-500 border-fuchsia-300',
+      imageUrl: `${SELFIE_STORAGE_BASE}/${normalized}.jpg`,
+    }
+  }
   return AVATAR_BY_ID.get(avatarId) ?? null
 }
 
@@ -728,11 +749,14 @@ export function getParticipantIdentity(
   const cleanName = (match ? match[2] : rawNickname).trim()
   const avatar = getAvatarById(parsedAvatarId)
 
+  const isSelfie = isSelfieAvatarId(avatar?.id)
   const displayName = cleanName || avatar?.name || 'Joueur'
-  const characterName = avatar?.name ?? null
-  const hasCustomName = Boolean(
-    characterName && displayName.toLowerCase() !== characterName.toLowerCase()
-  )
+  const characterName = isSelfie ? null : (avatar?.name ?? null)
+  const hasCustomName = isSelfie
+    ? Boolean(cleanName)
+    : Boolean(
+        characterName && displayName.toLowerCase() !== characterName.toLowerCase()
+      )
 
   return {
     displayName,

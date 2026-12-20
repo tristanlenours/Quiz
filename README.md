@@ -2,6 +2,8 @@
 
 Plateforme personnelle de **Quiz interactif & Blind Test musical** en temps réel, propulsée par **Next.js 14**, **Supabase Realtime** et **Tailwind CSS**, conçue pour partager la base Supabase et le compte **Railway** de **DraftMaster (LMCDEU)**.
 
+**[Jokers · Règles du quiz et du blind test en live](./JOKERS.md)** — Lancement hors classement, objets, duel et conseils d’animation.
+
 ---
 
 ## 🧭 Gouvernance Intent-Driven & Journal des Micro-Décisions

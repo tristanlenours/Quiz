@@ -178,13 +178,12 @@ test('Downing Street Groove E2E : 1 TV + 2 manettes mobiles (salon, redirection 
         })
         window.dispatchEvent(ev)
       }
-      fire(6.5)
-      await new Promise((r) => setTimeout(r, 80))
-      fire(0)
-      await new Promise((r) => setTimeout(r, 80))
-      fire(0)
-      await new Promise((r) => setTimeout(r, 120))
-      fire(-6.5)
+      // Laisser le capteur mesurer la gravité au repos et échantillonner
+      // chaque crête puis sa décroissance, comme un téléphone à 25 Hz.
+      for (const x of [0, 0, 6.5, 6.5, 0, 0, 0, 0, -6.5, -6.5, 0, 0]) {
+        fire(x)
+        await new Promise((r) => setTimeout(r, 40))
+      }
     })
     await expect(p1Page.getByTestId('pocket-sensor-ready')).toBeVisible({
       timeout: 10_000,

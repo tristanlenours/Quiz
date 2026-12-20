@@ -39,6 +39,9 @@ Partie jouée seule, à distance, depuis un lien protégé par mot de passe. L'�
 **Mode training (`quiz_games.is_training`)** :
 Partie live ou solo jouée pour s'entraîner ou tester : jamais classée, puis supprimée. Les tests automatisés jouent toujours en training.
 
+**Jokers (D115, D116)**
+Variante du live en training. Sur le récapitulatif, la TV annonce le prochain thème et la manette permet de miser, attaquer, riposter ou éliminer deux choix. Voir [les règles](./JOKERS.md).
+
 **Tableau des scores (`/scores/[setId]`)** :
 Classement d'un pack, parties live et solo confondues, chaque ligne indiquant le mode (🏠 Solo / 🎉 Live) et la date.
 

@@ -1141,3 +1141,138 @@ test('15. L’Emballage de trop (D100) : moteur Stop ou Encore, bonus Nerfs d’
   }
 })
 
+
+test('16. Jokers live (D115–D119) — pari rééquilibré, boomerang, bonus vitesse, skip et selfie', async () => {
+  const {
+    betScore,
+    baseScore,
+    inventory,
+    effects,
+    fastestBonus,
+    hasAnyJokerAvailable,
+    isJokerGame,
+    jokerGameId,
+  } = await import('../src/jokers.ts')
+  const { isSelfieAvatarId, getAvatarById, getParticipantIdentity, encodeNicknameWithAvatar } =
+    await import('../src/avatars.ts')
+  const game = {id: jokerGameId(), is_training:true, play_mode:'live'}
+  assert.equal(isJokerGame(game), true)
+  assert.equal(isJokerGame({...game, play_mode:'solo'}), false)
+  assert.equal(isJokerGame({...game, is_training:false}), false)
+  assert.equal(isJokerGame({...game, id:crypto.randomUUID()}), false)
+  // Pari rééquilibré (D119) : ×2 en ≤ 2 s, ×1,5 après, −500 si faux
+  assert.equal(betScore(0, 100), -500)
+  assert.equal(betScore(1023, 2000), 2046)
+  assert.equal(betScore(1023, 2001), 1535)
+  for (const ms of [500, 3000]) assert.equal(baseScore(betScore(1023, ms)), 1023)
+  const play = (participant_id, score, text_answer = null, id = participant_id) => ({ id, participant_id, score, text_answer })
+  const win = [play('a',1000), play('b',0)]
+  const duel = [play('a',1000,'attack:b'), play('b',1000,'shield'), play('c',0,'attack:b')]
+  assert.equal(effects(duel,'a').reflected, true)
+  assert.equal(effects(duel,'c').blocked, true)
+  assert.equal(effects(duel,'b').blocked, false)
+  assert.equal(effects([duel[0],play('b',0),duel[2]],'b').blocked, true)
+  assert.equal(inventory([duel],'a').attack, false)
+  assert.equal(inventory([duel],'b').shield, false)
+  assert.equal(inventory([duel],'a').half, 1)
+  assert.equal(inventory([[play('a',1000)]],'a').half, 1)
+  assert.equal(inventory([win,win],'a').half, 2)
+  assert.equal(inventory([win,win],'a').earned, false)
+  const used = [play('a',0,'half'),play('b',-500,'bet')]
+  assert.equal(inventory([win,used],'a').half, 1)
+  assert.equal(inventory([win,used,win],'a').half, 2)
+  assert.equal(inventory([win,used],'b').bet, false)
+
+  // Bonus du plus rapide (D119) : attribué au plus rapide des bonnes réponses
+  const fastRound = [play('a', 1024, null, 'id-a'), play('b', 1010, null, 'id-b'), play('c', 0, null, 'id-c')]
+  const fb = fastestBonus(fastRound)
+  assert.ok(fb && fb.participantId === 'a')
+  assert.ok(['hourglass', 'banana', 'mushroom'].includes(fb.bonus))
+  assert.equal(fastestBonus([play('a', 0), play('b', 0)]), null)
+
+  // Sablier & Peau de banane + renvoi par Bouclier (D119)
+  const specialDuel = [
+    play('a', 1020, 'hourglass:b'),
+    play('b', 1010, 'banana:c+shield'),
+    play('c', 1005, 'mushroom'),
+  ]
+  assert.equal(effects(specialDuel, 'b').hourglass, false)
+  assert.equal(effects(specialDuel, 'a').hourglass, true)
+  assert.equal(effects(specialDuel, 'a').reflected, true)
+  assert.equal(effects(specialDuel, 'c').banana, true)
+  assert.equal(effects(specialDuel, 'c').mushroom, true)
+
+  // Onde de choc + Boost Étoile (D119)
+  assert.equal(effects([play('a', 1000, 'wave'), play('b', 1000, 'pass')], 'a').waveBoost, true)
+
+  // Skip automatique si 0 joker en réserve (D119)
+  assert.equal(hasAnyJokerAvailable([win], ['a', 'b'], 5), true)
+  const emptyHistory = [
+    [play('a', 0, 'bet'), play('b', 0, 'bet')],
+    [play('a', 0, 'half'), play('b', 0, 'half')],
+    [play('a', 0, 'attack:b'), play('b', 0, 'attack:a')],
+  ]
+  // À la manche 3/5, l'Onde de choc vient de tomber (donc encore un joker dispo), mais sur 10 manches non
+  assert.equal(hasAnyJokerAvailable(emptyHistory, ['a', 'b'], 5), true)
+  assert.equal(hasAnyJokerAvailable(emptyHistory, ['a', 'b'], 10), false)
+
+  // Avatar selfie (D119)
+  assert.equal(isSelfieAvatarId('selfie_a1b2c3d4e5f6'), true)
+  assert.equal(isSelfieAvatarId('david'), false)
+  const selfieAvatar = getAvatarById('selfie_a1b2c3d4e5f6')
+  assert.ok(selfieAvatar && selfieAvatar.imageUrl.endsWith('/avatars/selfies/selfie_a1b2c3d4e5f6.jpg'))
+  const encoded = encodeNicknameWithAvatar('Tristan', 'selfie_a1b2c3d4e5f6')
+  assert.equal(encoded, '[#selfie_a1b2c3d4e5f6]Tristan')
+  const idInfo = getParticipantIdentity({ nickname: encoded, avatar_id: 'selfie_a1b2c3d4e5f6' })
+  assert.equal(idInfo.displayName, 'Tristan')
+  assert.equal(idInfo.characterName, null)
+  assert.equal(idInfo.avatarId, 'selfie_a1b2c3d4e5f6')
+})
+
+test('17. Jokers — indices des packs sans bonne réponse ni métadonnées musicales', () => {
+  const hints = JSON.parse(fs.readFileSync('src/jokerHints.json','utf8'))
+  const normalize = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim()
+  for (const file of fs.readdirSync('packs').filter(f => f.endsWith('.json'))) {
+    const {questions} = JSON.parse(fs.readFileSync(path.join('packs',file),'utf8'))
+    for (const q of questions) {
+      const hint = hints[q.body]
+      if (!hint) continue // Format générique si le texte a changé
+      for (const secret of [q.choices.find(c => c.is_correct)?.body, q.reveal_artist, q.reveal_title]) {
+        if (!secret || !normalize(secret)) continue
+        assert.ok(!(' ' + normalize(hint) + ' ').includes(' ' + normalize(secret) + ' '), file + ' — ' + hint)
+      }
+    }
+  }
+})
+
+test('18. Onde de choc (D118) — tirage unique, bas du classement et bouclier indépendant', async () => {
+  const { race, inventory, effects } = await import('../src/jokers.ts')
+  const round = ['a','b','c','d','e'].map((participant_id,i) => ({
+    id: String(5-i), participant_id, score: 1020-i, text_answer:null,
+  }))
+  for (const n of [2,3,4,5,9,10,12,20,39]) {
+    const history = []
+    const drops = []
+    for (let i=1;i<n;i++) {
+      history.push(i % 2 ? round : [...round].reverse())
+      const {leader,drop} = race(history,n)
+      assert.equal(leader,'a')
+      if (drop) drops.push([i,drop])
+    }
+    assert.deepEqual(drops,[[Math.floor(2*n/3),'e']])
+  }
+  assert.equal(race([[round[0]]],2).drop,undefined)
+  const shots = round.map((p,i) => ({...p,text_answer:['half+shield','bet+shield','attack:a','pass','wave'][i]}))
+  assert.equal(race([round,round,round,shots],5).available,undefined)
+  assert.equal(effects(shots,'a').action,'half')
+  assert.equal(effects(shots,'a').blockMs,0)
+  assert.equal(effects(shots,'b').action,'bet')
+  assert.equal(effects(shots,'b').blockMs,0)
+  assert.equal(inventory([shots],'a').shield,false)
+  assert.equal(inventory([shots],'a').half,0)
+  assert.equal(inventory([shots],'b').bet,false)
+  assert.equal(effects(shots,'c').blockMs,3000)
+  assert.equal(effects(shots,'d').blockMs,3000)
+  assert.equal(effects(shots,'e').blockMs,3000)
+  assert.equal(effects(shots,'e').reflected,true)
+})

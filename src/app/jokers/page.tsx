@@ -1,0 +1,278 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Règles du mode Jokers · Quiz & Blind Test',
+  description:
+    'Esprit Mario Kart pour les quiz et blind tests live : Pari, Fusée, Bouclier, 50/50, bonus du plus rapide (Sablier, Peau de banane, Champi) et Onde de choc.',
+}
+
+const SPRITE_POSITIONS = {
+  bet: '0 0',
+  attack: '100% 0',
+  shield: '0 100%',
+  half: '100% 100%',
+} as const
+
+function SpriteIcon({ kind }: { kind: keyof typeof SPRITE_POSITIONS }) {
+  return (
+    <span
+      aria-hidden
+      className="inline-block w-12 h-12 shrink-0 drop-shadow-lg"
+      style={{
+        backgroundImage: 'url(/jokers.webp)',
+        backgroundSize: '200% 200%',
+        backgroundPosition: SPRITE_POSITIONS[kind],
+      }}
+    />
+  )
+}
+
+export default function JokersRulesPage() {
+  return (
+    <main className="min-h-screen bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950 text-white px-4 py-8 md:py-12">
+      <div className="max-w-4xl mx-auto space-y-8">
+        <header className="text-center space-y-3">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/20 border border-violet-400/40 text-violet-200 text-xs font-black uppercase tracking-widest">
+            🃏 Mode Jokers · Live hors classement
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-black italic text-amber-300 drop-shadow">
+            L’esprit Mario Kart dans vos Quiz &amp; Blind Tests
+          </h1>
+          <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto">
+            La culture générale reste reine, mais entre chaque manche vous
+            voyez le thème suivant et pouvez lancer des coups tactiques sur le
+            canapé !
+          </p>
+        </header>
+
+        {/* Déroulé en 4 étapes */}
+        <section className="rounded-3xl bg-slate-900/80 border border-white/10 p-5 sm:p-6 space-y-4">
+          <h2 className="text-xl font-black text-white">
+            🎬 Comment se déroule une partie ?
+          </h2>
+          <ol className="grid sm:grid-cols-2 gap-3 text-sm sm:text-base text-slate-200">
+            <li className="rounded-2xl bg-slate-950/70 border border-white/10 p-4">
+              <span className="font-black text-amber-300">1. Manche 1 normale</span>
+              <p className="mt-1 text-slate-300">
+                Tout le monde démarre avec 1 exemplaire des 4 jokers de base
+                (et peut même mettre son <b>selfie</b> en avatar dans le salon !).
+              </p>
+            </li>
+            <li className="rounded-2xl bg-slate-950/70 border border-white/10 p-4">
+              <span className="font-black text-emerald-300">
+                2. Bonus du plus rapide &amp; thème suivant
+              </span>
+              <p className="mt-1 text-slate-300">
+                À la révélation (sauf après la dernière question), le plus
+                rapide des bonnes réponses décroche un <b>bonus aléatoire</b> et
+                la TV annonce le prochain thème.
+              </p>
+            </li>
+            <li className="rounded-2xl bg-slate-950/70 border border-white/10 p-4">
+              <span className="font-black text-violet-300">
+                3. À vos téléphones !
+              </span>
+              <p className="mt-1 text-slate-300">
+                Chaque joueur choisit un joker à jouer (ou passe pour le
+                garder). Les attaques et bonus s’affichent en direct sur la TV !
+              </p>
+            </li>
+            <li className="rounded-2xl bg-slate-950/70 border border-white/10 p-4">
+              <span className="font-black text-cyan-300">
+                4. Riposte au Bouclier (5 s)
+              </span>
+              <p className="mt-1 text-slate-300">
+                Quand l’hôte clique sur <b>Clore les jokers</b>, toute cible
+                ayant encore son Bouclier a 5 secondes pour renvoyer toutes les
+                attaques reçues.
+              </p>
+            </li>
+          </ol>
+        </section>
+
+        {/* Les 4 jokers de départ */}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-black text-white">
+            🎒 Les 4 jokers de départ (1 de chaque)
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="rounded-2xl bg-amber-950/70 border border-amber-400/35 p-5 flex gap-4 items-start">
+              <SpriteIcon kind="bet" />
+              <div>
+                <h3 className="text-lg font-black text-amber-300">
+                  Pari (×1,5 / ×2)
+                </h3>
+                <p className="text-sm text-slate-200 mt-1">
+                  Bonne réponse en <b>2 secondes ou moins</b> après l’apparition
+                  des choix : <b>×2</b> (~2 050 pts). Plus tard : <b>×1,5</b>{' '}
+                  (~1 530 pts). Erreur ou abstention : <b>−500 pts</b>.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-rose-950/70 border border-rose-400/35 p-5 flex gap-4 items-start">
+              <SpriteIcon kind="attack" />
+              <div>
+                <h3 className="text-lg font-black text-rose-300">
+                  Fusée (Blocage 3 s)
+                </h3>
+                <p className="text-sm text-slate-200 mt-1">
+                  Vise un adversaire (la couronne 👑 désigne le leader) : ses
+                  boutons sont bloqués pendant les <b>3 premières secondes</b>{' '}
+                  des choix. Idéal pour casser un Pari éclair !
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-violet-950/70 border border-violet-400/35 p-5 flex gap-4 items-start">
+              <SpriteIcon kind="half" />
+              <div>
+                <h3 className="text-lg font-black text-violet-300">
+                  50/50 (Rechargeable)
+                </h3>
+                <p className="text-sm text-slate-200 mt-1">
+                  Ton téléphone n’affiche que <b>2 choix</b> (la bonne réponse
+                  et un leurre). Si tu es <b>seul à trouver</b> la bonne réponse
+                  dans le groupe, tu regagnes +1 ticket (max 2 en réserve).
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-cyan-950/70 border border-cyan-400/35 p-5 flex gap-4 items-start">
+              <SpriteIcon kind="shield" />
+              <div>
+                <h3 className="text-lg font-black text-cyan-300">
+                  Bouclier (Renvoi indépendant)
+                </h3>
+                <p className="text-sm text-slate-200 mt-1">
+                  Utilisable <b>une fois</b>, même si tu as déjà joué un autre
+                  joker sur ce tour ! Il <b>renvoie</b> toutes les attaques
+                  reçues (Fusée, Sablier, Peau de banane, Onde) à leurs
+                  expéditeurs.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Les 3 bonus du plus rapide */}
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-black text-emerald-300">
+              🏎️ Les 3 bonus du plus rapide
+            </h2>
+            <p className="text-sm text-slate-300 mt-1">
+              Après chaque manche (sauf la dernière), le joueur le plus rapide
+              parmi les bonnes réponses gagne aléatoirement l’un de ces trois
+              bonus. Il peut le jouer immédiatement ou le garder pour plus tard !
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4">
+            <div className="rounded-2xl bg-orange-950/70 border border-orange-400/35 p-5 space-y-2">
+              <div className="text-3xl">⏱️</div>
+              <h3 className="text-lg font-black text-orange-300">
+                Sablier (8 s)
+              </h3>
+              <p className="text-sm text-slate-200">
+                Envoie la pression à un adversaire : il n’a que{' '}
+                <b>8 secondes</b> après l’apparition des choix pour répondre,
+                après quoi ses boutons se verrouillent. Renvoyable au Bouclier !
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-yellow-950/70 border border-yellow-400/35 p-5 space-y-2">
+              <div className="text-3xl">🍌</div>
+              <h3 className="text-lg font-black text-yellow-300">
+                Peau de banane
+              </h3>
+              <p className="text-sm text-slate-200">
+                Glisse une peau de banane sous les pieds d’un adversaire : ses
+                boutons sont <b>inversés</b> et leurs <b>couleurs mélangées</b>{' '}
+                par rapport à la TV. Gare aux clics par réflexe ! Renvoyable au
+                Bouclier.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-emerald-950/70 border border-emerald-400/35 p-5 space-y-2">
+              <div className="text-3xl">🍄</div>
+              <h3 className="text-lg font-black text-emerald-300">
+                Champi 2e chance
+              </h3>
+              <p className="text-sm text-slate-200">
+                Bonus perso : si tu cliques une mauvaise réponse, elle s’efface
+                et tu as droit à un <b>second essai pour 500 points</b> ! Si tu
+                trouves du 1er coup, tu marques tes points normaux.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Onde de choc */}
+        <section className="rounded-3xl bg-lime-950/50 border border-lime-400/40 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
+          <Image
+            unoptimized
+            src="/onde.webp"
+            alt="Onde de choc"
+            width={104}
+            height={104}
+            className="shrink-0 drop-shadow-xl"
+          />
+          <div className="space-y-1.5 text-center sm:text-left">
+            <div className="text-xs font-black uppercase tracking-widest text-lime-300">
+              Butin unique du dernier tiers
+            </div>
+            <h2 className="text-2xl font-black text-white">
+              ⚡ Onde de choc + Boost Étoile
+            </h2>
+            <p className="text-sm sm:text-base text-slate-200">
+              Aux deux tiers de la partie, un joueur de la <b>moitié basse</b>{' '}
+              du classement est tiré au sort. Quand il la déclenche, tous ses
+              adversaires sont bloqués <b>3 secondes</b> (riposte au Bouclier
+              possible) <b>et</b> sa propre bonne réponse lui rapporte un{' '}
+              <b>Boost Étoile de +500 points bonus</b> !
+            </p>
+          </div>
+        </section>
+
+        {/* Blind Test & Hors classement */}
+        <section className="grid sm:grid-cols-2 gap-4 text-sm text-slate-300">
+          <div className="rounded-2xl bg-slate-900/70 border border-white/10 p-4">
+            <h3 className="font-black text-white mb-1">🎵 En Blind Test</h3>
+            <p>
+              La TV diffuse seule la musique ou la vidéo. Les délais (2 s du
+              Pari, 3 s de la Fusée/Onde, 8 s du Sablier) démarrent{' '}
+              <b>à l’apparition des choix</b>, après le temps d’écoute.
+            </p>
+          </div>
+          <div className="rounded-2xl bg-slate-900/70 border border-white/10 p-4">
+            <h3 className="font-black text-white mb-1">
+              🏆 Hors classement officiel
+            </h3>
+            <p>
+              Le classement live et le podium fonctionnent normalement pour la
+              soirée, mais aucune partie Jokers n’entre dans les records des
+              packs (sessions temporaires comme le Training).
+            </p>
+          </div>
+        </section>
+
+        <footer className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            href="/host/dashboard"
+            className="px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-black text-sm shadow-lg transition"
+          >
+            🎛️ Retour au Studio Hôte
+          </Link>
+          <Link
+            href="/"
+            className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition"
+          >
+            🏠 Accueil
+          </Link>
+        </footer>
+      </div>
+    </main>
+  )
+}

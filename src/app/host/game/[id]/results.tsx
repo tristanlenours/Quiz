@@ -15,10 +15,12 @@ import useWindowSize from 'react-use/lib/useWindowSize'
 export default function Results({
   participants,
   quizSet,
+  jokers,
   gameId,
 }: {
   participants: Participant[]
   quizSet: QuizSet
+  jokers?: boolean
   gameId: string
 }) {
   const [gameResults, setGameResults] = useState<GameResult[]>([])
@@ -64,6 +66,15 @@ export default function Results({
   const handleReplayGame = async () => {
     if (audioRef.current) {
       audioRef.current.pause()
+    }
+    if (jokers) {
+      const response = await fetch('/api/jokers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gameId, action: 'replay' }),
+      }).catch(() => null)
+      if (!response?.ok) alert('Rejeu impossible. Utilisez le navigateur qui a lancé la partie.')
+      return
     }
     const participantIds = gameResults
       .map((r) => r.participant_id)

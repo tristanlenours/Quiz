@@ -1,3 +1,4 @@
+import { shuffleChoicesForGame } from '../../src/choiceOrder'
 import {
   test,
   expect,
@@ -679,8 +680,9 @@ export async function runFullGame(
         }
 
         // 5. Affichage de la réponse sur la TV : bonne réponse ✅, autres grisées ✖, histogramme = base
-        for (let idx = 0; idx < q.choices.length; idx++) {
-          const c = q.choices[idx]
+        const displayed = shuffleChoicesForGame(q.choices, gameId + ':' + q.id)
+        for (let idx = 0; idx < displayed.length; idx++) {
+          const c = displayed[idx]
           const tile = host.getByTestId(`host-choice-tile-${idx}`)
           await expect(tile, `Tuile hôte « ${c.body} »`).toContainText(c.body)
           await expect(tile, `Tuile hôte « ${c.body} »`).toContainText(c.is_correct ? '✅' : '✖')

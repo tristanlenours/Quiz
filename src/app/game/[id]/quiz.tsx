@@ -1,3 +1,14 @@
+import { JokerHand } from '@/components/JokerBar'
+import { nextTheme, useJokers } from '@/useJokers'
+import {
+  betScore,
+  compareStandings,
+  effects,
+  hasAnyJokerAvailable,
+  HOURGLASS_MS,
+  MUSHROOM_SCORE,
+  WAVE_BONUS,
+} from '@/jokers'
 import { shuffleChoicesForGame } from '@/choiceOrder'
 import { getParticipantIdentity } from '@/avatars'
 import { QUESTION_ANSWER_TIME, getChoiceRevealMs } from '@/constants'
@@ -14,6 +25,7 @@ import { ColorFormat, CountdownCircleTimer } from 'react-countdown-circle-timer'
 
 export default function Quiz({
   question,
+  jokerQuestions,
   questionCount,
   participant,
   gameId,
@@ -21,6 +33,7 @@ export default function Quiz({
   themeId,
 }: {
   question: Question
+  jokerQuestions?: Question[]
   questionCount: number
   participant: Participant
   gameId: string
@@ -36,10 +49,66 @@ export default function Quiz({
   const [earnedScore, setEarnedScore] = useState<number>(0)
   const [leaderboard, setLeaderboard] = useState<GameResult[]>([])
 
+  const players = jokerQuestions ? leaderboard.map(p => ({
+    id: p.participant_id!,
+    nickname: getParticipantIdentity(p).displayName,
+  })) : []
+  const next = jokerQuestions?.[question.order + 1]
+  const {history, offline} = useJokers(jokerQuestions, question.order, isAnswerRevealed, players.map(p => p.id).sort())
+  const {action, blocked, reflected, blockMs, shielded, hourglass, banana, waveBoost, mushroom} = effects(history?.[question.order - 1] ?? [], playerId)
+  const waiting = Boolean(jokerQuestions && question.order > 0 && !history)
+  const [delay, setDelay] = useState(0)
+  const [hourglassLeft, setHourglassLeft] = useState<number | null>(null)
+  const [mushroomTriedId, setMushroomTriedId] = useState<string | null>(null)
+  useEffect(() => {
+    setMushroomTriedId(null)
+    setHourglassLeft(null)
+  }, [question.id])
+  useEffect(() => {
+    if (!blocked || !hasShownChoices || isAnswerRevealed) return
+    const tick = () => {
+      const remaining = Math.ceil((questionStartTime + blockMs - Date.now()) / 1000)
+      setDelay(Math.max(0, remaining))
+      if (remaining <= 0) clearInterval(timer)
+    }
+    const timer = setInterval(tick, 100)
+    tick()
+    return () => clearInterval(timer)
+  }, [blocked, blockMs, hasShownChoices, isAnswerRevealed, questionStartTime])
+  useEffect(() => {
+    if (!hourglass || !hasShownChoices || isAnswerRevealed) return
+    const tick = () => {
+      const remaining = Math.ceil((questionStartTime + HOURGLASS_MS - Date.now()) / 1000)
+      setHourglassLeft(Math.max(0, remaining))
+      if (remaining <= 0) clearInterval(timer)
+    }
+    const timer = setInterval(tick, 100)
+    tick()
+    return () => clearInterval(timer)
+  }, [hourglass, hasShownChoices, isAnswerRevealed, questionStartTime])
+  const hourglassExpired =
+    hourglass &&
+    hasShownChoices &&
+    (hourglassLeft === 0 || Date.now() >= questionStartTime + HOURGLASS_MS)
+  const locked =
+    hourglassExpired ||
+    (blocked && (delay > 0 || Date.now() < questionStartTime + blockMs))
   const isBlindTest = question.question_type === 'blind_test'
   const orderedChoices = useMemo(
     () => shuffleChoicesForGame(question.choices, `${gameId}:${question.id}`),
     [question.choices, gameId, question.id]
+  )
+  const displayedChoices = useMemo(
+    () => (banana ? [...orderedChoices].reverse() : orderedChoices),
+    [banana, orderedChoices]
+  )
+  const decoy = action === 'half' ? shuffleChoicesForGame(
+    orderedChoices.filter(c => !c.is_correct), playerId + question.id
+  )[0] : null
+  const canUseAnyJoker = Boolean(
+    next &&
+      history?.[question.order] &&
+      hasAnyJokerAvailable(history, players.map((p) => p.id), questionCount)
   )
   // Même délai que l'Écran Hôte, qui reste maître via le broadcast `show_choices` (D27, D83)
   const choiceRevealMs = getChoiceRevealMs(themeId)
@@ -53,10 +122,12 @@ export default function Quiz({
       .select()
       .eq('game_id', gameId)
       .order('total_score', { ascending: false })
+
     if (data) {
+      if (jokerQuestions) data.sort(compareStandings)
       setLeaderboard(data)
     }
-  }, [gameId])
+  }, [gameId, jokerQuestions])
 
   useEffect(() => {
     fetchLiveStandings()
@@ -124,15 +195,34 @@ export default function Quiz({
   }, [gameId, question.id, question.choices, playerId, choiceRevealMs])
 
   const answer = async (choice: Choice) => {
+    if (waiting || locked || chosenChoice || isAnswerRevealed) return
+    if (mushroomTriedId === choice.id) return
+
+    // Champi Seconde chance : 1re erreur pardonnée, droit à un 2e essai à 500 pts
+    if (mushroom && !mushroomTriedId && !choice.is_correct) {
+      setMushroomTriedId(choice.id)
+      return
+    }
+
     setChosenChoice(choice)
 
     const now = Date.now()
-    const score = computeAnswerScore(
+    const base = computeAnswerScore(
       choice.is_correct,
       now - questionStartTime,
       answerDurationMs
     )
 
+    const score =
+      mushroom && mushroomTriedId
+        ? choice.is_correct
+          ? MUSHROOM_SCORE
+          : 0
+        : action === 'bet'
+          ? betScore(base, now - questionStartTime)
+          : waveBoost && choice.is_correct
+            ? base + WAVE_BONUS
+            : base
     setEarnedScore(score)
 
     const { error } = await supabase.from('quiz_answers').upsert(
@@ -142,7 +232,7 @@ export default function Quiz({
         choice_id: choice.id,
         score,
       },
-      { onConflict: 'participant_id,question_id' }
+      { onConflict: 'participant_id,question_id', ignoreDuplicates: Boolean(jokerQuestions) }
     )
     if (error) {
       setChosenChoice(null)
@@ -216,6 +306,31 @@ export default function Quiz({
         </h2>
       </div>
 
+      {!isAnswerRevealed && !chosenChoice && (waiting || action === 'bet' || action === 'half' || blocked || shielded || hourglass || banana || waveBoost || mushroom) && (
+        <div className="text-center font-bold text-sm text-amber-200 pt-2 px-3">
+          {waiting ? 'Synchronisation des jokers…' : hourglassExpired
+            ? '⏱️ Temps du Sablier écoulé !'
+            : blocked && (!hasShownChoices || locked)
+              ? (reflected ? '🪃 Retour de ton attaque' : '🎯 Touché') + ' · Boutons bloqués ' + (delay || blockMs / 1000) + ' s'
+              : hourglass
+                ? (reflected ? '🪃 Retour Sablier' : '⏱️ Sablier !') + ' ' + (hourglassLeft ?? HOURGLASS_MS / 1000) + ' s pour répondre'
+                : banana
+                  ? (reflected ? '🪃 Retour Banane !' : '🍌 Peau de banane !') + ' Boutons inversés, lis bien !'
+                  : mushroomTriedId
+                    ? '🍄 Champi activé ! 2e chance (500 pts)'
+                    : mushroom
+                      ? '🍄 Champi prêt · 2e chance à 500 pts si erreur'
+                      : waveBoost
+                        ? '⚡ Onde de choc · Boost Étoile +500 pts si juste'
+                        : action === 'bet'
+                          ? '⚡ Pari ×1,5 · ×2 en 2 s · −500 si faux'
+                          : action === 'half'
+                            ? '✂️ 50/50'
+                            : shielded
+                              ? '🛡️ Attaque renvoyée'
+                              : 'À toi de jouer !'}
+        </div>
+      )}
       {!isAnswerRevealed && chosenChoice && (
         <div className="flex-grow flex flex-col justify-center items-center px-6 gap-4">
           {myIdentity.avatar && (
@@ -273,38 +388,46 @@ export default function Quiz({
         </div>
       )}
 
-      {hasShownChoices && !isAnswerRevealed && !chosenChoice && (
+      {hasShownChoices && !isAnswerRevealed && !chosenChoice && !waiting && (
         <div className="flex-1 min-h-0 overflow-y-auto px-3.5 pt-3 pb-6 flex flex-col">
           {/* Manette = question + réponses uniquement : ni image ni vidéo, quel que soit le téléphone (D31, D91) */}
           <div
             data-testid="quiz-choices-grid"
-            className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 grid-rows-[repeat(4,minmax(76px,1fr))] sm:grid-rows-[repeat(2,minmax(100px,1fr))] gap-3 w-full max-w-2xl mx-auto max-h-[620px]"
+            className={`flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 ${decoy ? 'grid-rows-2 sm:grid-rows-1' : 'grid-rows-[repeat(4,minmax(76px,1fr))] sm:grid-rows-[repeat(2,minmax(100px,1fr))]'} gap-3 w-full max-w-2xl mx-auto max-h-[620px]`}
           >
-            {orderedChoices.map((choice, index) => (
+            {displayedChoices.map((choice, index) => {
+              if (decoy && !choice.is_correct && choice.id !== decoy.id) return null
+              const isEliminatedByMushroom = mushroomTriedId === choice.id
+              const colorIndex = banana ? (index + 2) % 4 : index
+              return (
               <button
                 key={choice.id}
                 onClick={() => answer(choice)}
-                disabled={chosenChoice !== null || isAnswerRevealed}
+                disabled={chosenChoice !== null || isAnswerRevealed || locked || isEliminatedByMushroom}
+                style={locked || isEliminatedByMushroom ? {opacity: 0.35} : undefined}
                 className={`px-5 py-4 w-full h-full text-xl sm:text-2xl rounded-2xl text-white font-black flex items-center justify-center text-center shadow-lg active:scale-95 transition select-none touch-manipulation
               ${
-                index === 0
+                isEliminatedByMushroom
+                  ? 'bg-slate-700 line-through'
+                  : colorIndex === 0
                   ? 'bg-red-500'
-                  : index === 1
+                  : colorIndex === 1
                   ? 'bg-blue-500'
-                  : index === 2
+                  : colorIndex === 2
                   ? 'bg-yellow-500'
                   : 'bg-green-500'
               }`}
               >
                 <span className="leading-snug">{choice.body}</span>
               </button>
-            ))}
+              )
+            })}
           </div>
         </div>
       )}
 
       {isAnswerRevealed && (
-        <div className="flex-grow overflow-y-auto flex flex-col items-center justify-center p-4 space-y-3">
+        <div className={`flex-grow overflow-y-auto flex flex-col items-center p-4 space-y-3 ${jokerQuestions ? '[&>*]:shrink-0' : 'justify-center'}`}>
           {/* Résultat de la manche avec l'avatar du joueur */}
           <div className="flex items-center gap-3.5 bg-slate-800/90 border border-white/15 px-5 py-3.5 rounded-2xl shadow-xl max-w-sm w-full">
             <div className="relative flex-shrink-0">
@@ -333,7 +456,9 @@ export default function Quiz({
               <div className="text-xl font-black text-white">
                 {chosenChoice?.is_correct
                   ? `Exact ! +${earnedScore} pts`
-                  : 'Dommage !'}
+                  : earnedScore < 0 || (action === 'bet' && !chosenChoice)
+                    ? 'Pari perdu · −500 pts'
+                    : 'Dommage !'}
               </div>
               <div className="text-xs text-slate-300">
                 {myRank
@@ -342,6 +467,16 @@ export default function Quiz({
               </div>
             </div>
           </div>
+
+          {next && (history?.[question.order] && !offline ? (
+            canUseAnyJoker ? (
+              <JokerHand total={questionCount} gameId={gameId} sessionId={participant.client_session_id} players={players} history={history} theme={nextTheme(next)} id={playerId} questionId={question.id} />
+            ) : (
+              <div className="text-xs font-bold text-slate-300 bg-slate-800/80 px-4 py-2 rounded-xl border border-white/10">
+                Prochaine manche : {nextTheme(next)} · Plus de jokers en réserve
+              </div>
+            )
+          ) : <div className="text-white">Synchronisation des jokers…</div>)}
 
           {/* Révélation du morceau sur mobile en mode Blind Test */}
           {isBlindTest && (question.reveal_title || question.reveal_artist) && (

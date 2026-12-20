@@ -1,0 +1,54 @@
+# Jokers · Quiz et blind test en live
+
+<img src="./public/jokers.webp" width="240" alt="Éclair du pari, fusée d’attaque, bouclier et ticket 50/50">
+
+Page web dédiée aux règles : **`/jokers`** (accessible depuis le Studio Hôte et le Salon TV).
+
+## À lire à voix haute avant de commencer
+
+> La première manche se joue normalement. Ensuite, regardez le thème annoncé sur la TV. À chaque manche (sauf la dernière), le plus rapide des bonnes réponses gagne aléatoirement un bonus : **Sablier**, **Peau de banane** ou **Champi**. Sur votre téléphone, vous pouvez miser sur votre réponse, attaquer un adversaire, utiliser un 50/50, croquer un Champi ou passer. La couronne montre qui est en tête. Gardez un œil sur les attaques ! Même après avoir joué, vous pouvez riposter une fois avec votre bouclier. Un joueur de la moitié basse recevra l’unique Onde de choc (+500 pts bonus) dans le dernier tiers. Si vous êtes seul à trouver la bonne réponse, vous gagnez un 50/50 !
+
+## Piloter la soirée
+
+1. Dans le **Studio Hôte**, choisissez le pack puis **🃏 Jokers · hors classement** (le bouton **📖 Règles Jokers** ouvre `/jokers`). Les joueurs rejoignent le Salon par PIN ou QR code — avec un avatar de l’univers ou leur propre **📸 selfie**. Le mode est réservé au live.
+2. Faites jouer la première question. À la révélation, la TV affiche le classement, le bonus remporté par le plus rapide et un indice sur la manche suivante. Les joueurs font **un choix définitif**, avec une riposte possible en plus, sur leur téléphone. Ceux qui passent gardent tous leurs jokers.
+3. Surveillez le nombre de joueurs prêts et les annonces fun sur la TV (peaux de banane, sabliers, duels, champis). Cliquez sur **Clore les jokers** quand le groupe est prêt. Si plus personne n’a de joker en réserve, l’étape joker est passée automatiquement.
+4. Si une cible peut encore se défendre, la TV lance **5 secondes de riposte** avant la prochaine question. Sinon, celle-ci démarre directement.
+5. Le dernier récapitulatif ne distribue aucun bonus et mène directement au podium. **Rejouer ce Pack** redonne à chacun son stock initial.
+
+## Les quatre jokers de départ
+
+| Objet | Effet sur la prochaine manche |
+| --- | --- |
+| ⚡ **Pari** | Bonne réponse en 2 secondes ou moins après l’apparition des choix, **×2** (~2 050 pts). Plus tard, **×1,5** (~1 530 pts). Erreur ou abstention, **−500 points**. |
+| 🚀 **Fusée** | Sélectionnez un adversaire puis touchez **Bloquer 3 s**. Ses boutons sont visibles mais inactifs pendant les trois premières secondes. Le chrono commun continue. Plusieurs attaques ne prolongent jamais ce blocage. |
+| 🛡️ **Bouclier** | Si vous êtes ciblé (Fusée, Sablier, Peau de banane ou Onde), touchez **Renvoyer avec mon bouclier**. Chaque attaquant subit sa propre attaque en retour. Le bouclier est indépendant : utilisable une seule fois par partie, même après avoir joué un autre joker. Un renvoi ne peut pas rebondir de nouveau. |
+| 🎟️ **50/50** | Votre téléphone garde la bonne réponse et une mauvaise, avec leurs couleurs habituelles. La TV et les autres téléphones conservent leurs choix. |
+
+**Seul à trouver ?** À partir de deux joueurs, une seule bonne réponse dans le groupe rapporte un ticket 50/50 supplémentaire à son auteur, utilisable dès ce récapitulatif. Maximum deux tickets en réserve.
+
+## Les trois bonus du plus rapide
+
+À la fin de chaque manche (sauf la dernière), le joueur le plus rapide parmi les bonnes réponses reçoit aléatoirement l’un de ces trois bonus (jouable tout de suite ou gardé pour plus tard) :
+
+| Bonus | Effet sur la prochaine manche |
+| --- | --- |
+| ⏱️ **Sablier** | Vise un adversaire : il n’a que **8 secondes** après l’apparition des choix pour répondre, puis ses boutons se verrouillent. Renvoyable au Bouclier. |
+| 🍌 **Peau de banane** | Vise un adversaire : ses boutons sont **inversés** et leurs **couleurs mélangées** par rapport à la TV. Renvoyable au Bouclier. |
+| 🍄 **Champi 2e chance** | Bonus personnel : si votre premier clic est faux, le bouton s’efface et vous avez droit à un **second essai pour 500 points**. Si vous trouvez du premier coup, vous marquez vos points normaux. |
+
+## Le butin du dernier tiers
+
+<img src="./public/onde.webp" width="112" alt="Onde de choc verte">
+
+**Une seule Onde de choc par partie** dès deux joueurs et deux manches. Après la 3ᵉ question sur 5, la 8ᵉ sur 12 ou la 13ᵉ sur 20, la TV annonce le bénéficiaire tiré au sort dans la moitié basse du classement.
+
+Le bénéficiaire peut jouer l’onde immédiatement ou la garder pour une manche ultérieure, même s’il remonte en tête. Elle bloque **tous ses adversaires pendant 3 secondes** (chacun peut riposter au Bouclier) **et** lui offre un **Boost Étoile de +500 points** s’il donne la bonne réponse.
+
+## En blind test
+
+L’indice peut annoncer une époque, un style ou une scène. La TV diffuse seule l’extrait. Les délais (2 s du pari, 3 s de la fusée/onde, 8 s du sablier) commencent **quand les choix apparaissent**, après le temps de lecture ou d’écoute.
+
+## Où vont les scores ?
+
+Le classement de la soirée et le podium restent visibles pendant la partie. Aucun résultat n’entre dans les records du pack. Comme en Training, la session et ses réponses sont temporaires. Le Studio nettoie les sessions de plus de 24 heures à son ouverture.

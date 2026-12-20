@@ -1,3 +1,6 @@
+import { JokerTV } from '@/components/JokerBar'
+import { closeJokers, nextTheme, sealAnswers, useJokers } from '@/useJokers'
+import { compareStandings, effects, hasAnyJokerAvailable } from '@/jokers'
 import { shuffleChoicesForGame } from '@/choiceOrder'
 import { getParticipantIdentity } from '@/avatars'
 import { getUniverseTheme } from '@/themes'
@@ -21,6 +24,7 @@ import { CountdownCircleTimer } from 'react-countdown-circle-timer'
 
 export default function Quiz({
   question,
+  jokerQuestions,
   questionCount,
   gameId,
   participants,
@@ -28,6 +32,7 @@ export default function Quiz({
   themeId,
 }: {
   question: Question
+  jokerQuestions?: Question[]
   questionCount: number
   gameId: string
   participants: Participant[]
@@ -35,6 +40,19 @@ export default function Quiz({
   themeId?: string | null
 }) {
   const [isAnswerRevealed, setIsAnswerRevealed] = useState(isAnswerRevealedProp)
+  const [countdown, setCountdown] = useState(0)
+  const next = jokerQuestions?.[question.order + 1]
+  const { history, offline } = useJokers(isAnswerRevealed && next ? jokerQuestions : undefined, question.order, isAnswerRevealed, participants.map(p => p.id))
+  const prevRoundHistory = useJokers(jokerQuestions && question.order > 0 ? jokerQuestions : undefined, question.order, false, participants.map(p => p.id))
+  const prevRoundRef = useRef(prevRoundHistory.history?.[question.order - 1] ?? [])
+  useEffect(() => {
+    prevRoundRef.current = prevRoundHistory.history?.[question.order - 1] ?? []
+  }, [prevRoundHistory.history, question.order])
+  const anyJokerLeft = Boolean(
+    next &&
+      history &&
+      hasAnyJokerAvailable(history, participants.map((p) => p.id), questionCount)
+  )
   const [hasShownChoices, setHasShownChoices] = useState(isAnswerRevealedProp)
   const [answers, setAnswers] = useState<Answer[]>([])
   const [isAudioPlaying, setIsAudioPlaying] = useState(false)
@@ -77,8 +95,12 @@ export default function Quiz({
       .select()
       .eq('game_id', gameId)
       .order('total_score', { ascending: false })
-    if (data) setLiveStandings(data)
-  }, [gameId])
+
+    if (data) {
+      if (jokerQuestions) data.sort(compareStandings)
+      setLiveStandings(data)
+    }
+  }, [gameId, jokerQuestions])
 
   // Synchronisation avec la prop parent au cas où (ex: event realtime reçu au niveau HostGamePage)
   useEffect(() => {
@@ -96,6 +118,19 @@ export default function Quiz({
     hasRevealedRef.current = true
     hasShownChoicesRef.current = true
     setHasShownChoices(true)
+    if (jokerQuestions) {
+      try {
+        const prevRound = prevRoundRef.current
+        const bettorIds = participantsRef.current
+          .map((p) => p.id)
+          .filter((id) => effects(prevRound, id).action === 'bet')
+        await sealAnswers(participantsRef.current.map(p => p.id), question.id, bettorIds)
+      } catch {
+        hasRevealedRef.current = false
+        alert('Connexion interrompue. Réessayez de révéler la réponse.')
+        return
+      }
+    }
     setIsAnswerRevealed(true)
 
     if (audioRef.current) {
@@ -114,7 +149,7 @@ export default function Quiz({
     if (currentQuestionIdRef.current === targetQuestionId) {
       fetchStandings()
     }
-  }, [gameId, fetchStandings])
+  }, [gameId, fetchStandings, jokerQuestions, question.id])
 
   const getNextQuestion = async () => {
     if (isTransitioningRef.current) return
@@ -126,6 +161,18 @@ export default function Quiz({
       setIsAudioPlaying(false)
     }
 
+    if (jokerQuestions && next && anyJokerLeft) {
+      setCountdown(-1)
+      try {
+        await closeJokers(gameId, participants.map(p => p.id), jokerQuestions, question.order, setCountdown)
+      } catch {
+        isTransitioningRef.current = false
+        alert('Impossible de clôturer les jokers. Réessayez.')
+        return
+      } finally {
+        setCountdown(0)
+      }
+    }
     const nextSeq = question.order + 1
     const isFinished = nextSeq >= questionCount
     const updateData = isFinished
@@ -185,6 +232,7 @@ export default function Quiz({
     // Dédupliquer par participant_id
     const uniqueParticipantAnswers = new Map<string, Answer>()
     for (const ans of data) {
+      if (!ans.choice_id) continue
       uniqueParticipantAnswers.set(ans.participant_id, ans)
     }
     const validAnswers = Array.from(uniqueParticipantAnswers.values())
@@ -348,11 +396,12 @@ export default function Quiz({
         {isAnswerRevealed && (
           <button
             className="px-6 py-3 bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg transition cursor-pointer active:scale-95"
+            disabled={countdown !== 0 || Boolean(next && (!history || offline))}
             onClick={getNextQuestion}
           >
             {questionCount === question.order + 1
               ? '🏆 Voir le Podium Final'
-              : 'Manche suivante →'}
+              : countdown ? 'Clôture en cours…' : next && anyJokerLeft ? 'Clore les jokers →' : 'Manche suivante →'}
           </button>
         )}
       </div>
@@ -717,7 +766,10 @@ export default function Quiz({
         </div>
       )}
 
-      <div className="flex justify-between text-white py-3 px-6 items-center bg-slate-950 border-t border-white/10">
+      {isAnswerRevealed && next && (!history || offline || anyJokerLeft) ? (
+        history && !offline ? <JokerTV total={questionCount} players={participants.map(p => ({id: p.id, nickname: getParticipantIdentity(p).displayName}))} history={history} theme={nextTheme(next)} countdown={countdown} />
+        : <div className="text-center text-white py-3">Synchronisation des jokers…</div>
+      ) : <div className="flex justify-between text-white py-3 px-6 items-center bg-slate-950 border-t border-white/10">
         <div className="text-xl font-bold">
           Manche {question.order + 1} / {questionCount}
         </div>
@@ -726,7 +778,7 @@ export default function Quiz({
             ? '🎵 Mode Blind Test'
             : getUniverseTheme(themeId).quizModeLabel}
         </div>
-      </div>
+      </div>}
     </div>
   )
 }

@@ -166,6 +166,20 @@ export default function HostDashboardPage() {
     }
   }
 
+  const startJokers = async (setId: string) => {
+    const response = await fetch('/api/jokers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'create', setId }),
+    }).catch(() => null)
+    if (!response?.ok) {
+      alert('Impossible de créer la partie Jokers. Vérifiez la connexion et la configuration serveur.')
+      return
+    }
+    const { id } = await response.json()
+    window.open(`/host/game/${id}`, '_blank', 'noopener,noreferrer')
+  }
+
   const startGame = async (quizSetId: string, isTraining = false) => {
     const pinCode = Math.floor(100000 + Math.random() * 900000).toString()
     const { data, error } = await supabase
@@ -969,7 +983,23 @@ export default function HostDashboardPage() {
                       </button>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        onClick={() => startJokers(set.id)}
+                        title="Live avec pari, attaque, bouclier, 50/50 et bonus du plus rapide dès le premier récapitulatif"
+                        className="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs"
+                      >
+                        🃏 Jokers · hors classement
+                      </button>
+                      <a
+                        href="/jokers"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Ouvrir la page résumant les règles du mode Jokers"
+                        className="px-3 py-2 rounded-xl bg-violet-950/80 hover:bg-violet-900 border border-violet-400/30 text-violet-200 font-bold text-xs transition"
+                      >
+                        📖 Règles Jokers
+                      </a>
                       <button
                         onClick={() => startGame(set.id, true)}
                         title="Partie live dont les scores ne sont pas enregistrés"

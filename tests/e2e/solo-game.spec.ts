@@ -1,3 +1,4 @@
+import { shuffleChoicesForGame } from '../../src/choiceOrder'
 import { test, expect, devices, type Browser, type Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import fs from 'node:fs'
@@ -231,7 +232,7 @@ test('Solo training : partie complète du Warm-Up sur téléphone, rien n’est 
         for (const c of q.choices) {
           await expect(page.getByRole('button', { name: c.body, exact: true })).toHaveCount(0)
         }
-        const correctIdx = q.choices.findIndex((c) => c.is_correct)
+        const correctIdx = shuffleChoicesForGame(q.choices, q.id).findIndex((c) => c.is_correct)
         await expect(page.getByTestId(`solo-choice-tile-${correctIdx}`)).toContainText('✅')
         if (q.question_type === 'blind_test' && q.reveal_title) {
           await expect(page.getByText(q.reveal_title, { exact: true }).first()).toBeVisible()

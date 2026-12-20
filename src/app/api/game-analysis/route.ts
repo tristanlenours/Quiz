@@ -7,6 +7,7 @@ import {
   getParticipantIdentity,
 } from '@/avatars'
 import { generateGeminiChronicle } from '@/gemini'
+import { baseScore } from '@/jokers'
 import { timeShareFromScore } from '@/scoring'
 
 export const dynamic = 'force-dynamic'
@@ -1257,7 +1258,7 @@ export async function POST(request: Request) {
         participantIdsList.length > 0
           ? supabase
               .from('quiz_answers')
-              .select('participant_id, question_id, score')
+              .select('participant_id, question_id, score, choice_id')
               .in('participant_id', participantIdsList)
           : Promise.resolve({ data: [] as any[] }),
       ])
@@ -1265,7 +1266,7 @@ export async function POST(request: Request) {
       const questions: { id: string; body: string; order: number }[] = (qRes.data ?? []).filter(
         (q: any) => !q.is_disabled
       )
-      const gameAnswers: any[] = ansRes.data ?? []
+      const gameAnswers: any[] = (ansRes.data ?? []).filter(a => a.choice_id)
 
       const totalQuestions = Math.max(questions.length, 1)
       const firstHalfCount = Math.ceil(questions.length / 2)
@@ -1300,6 +1301,7 @@ export async function POST(request: Request) {
           (a: any) => a.participant_id === r.participant_id
         )
         const correctAnswers = myAnswers.filter((a: any) => (a.score ?? 0) > 0)
+          .map(a => ({...a, score: baseScore(a.score)}))
         const bestSingleScore = correctAnswers.reduce(
           (max: number, a: any) => Math.max(max, a.score ?? 0),
           0
