@@ -401,6 +401,39 @@ const ANNEES_90_VOICE: Voice = {
   },
 }
 
+// Univers Années 2000 — Made in France (D112) : nostalgie joyeuse, zéro spoil
+const ANNEES_2000_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `🏆 ${s.displayName} : un sans-faute en statut « En ligne » !`,
+    great: (s) => `💿 ${s.displayName} cartonne comme un album gravé en 2004`,
+    ok: (s) => `📱 ${s.displayName} garde de très bons réflexes des années 2000`,
+    meh: (s) => `💻 ${s.displayName} a reçu quelques wizz en plein milieu`,
+    disaster: (s) => `🔋 ${s.displayName} est passé en mode « Hors ligne » un peu tôt`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : score maximal, tout le blog est en ébullition.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points : très belle traversée des années 2000.`,
+    ok: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points, de solides souvenirs encore intacts.`,
+    meh: (s, who) => `${who} s'arrête à ${score(s)} et ${s.totalScore} points : quelques tubes et soirées télé se sont échappés.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points : un petit rappel de playlist s’impose.`,
+  },
+  trait: {
+    speedster: (s) => `Réponse envoyée plus vite qu’un message instantané : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Lecture calme et réfléchie : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `Très belle accélération sur la fin du parcours.`,
+    fader: () => `Gros démarrage, puis petit temps de chargement avant la ligne d’arrivée.`,
+    ghost: (s) => `${s.timeouts} manches laissées au chrono : un petit passage en mode « Absent ».`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d'affilée, une série de champion.`,
+  },
+  closer: {
+    perfect: 'Ovation générale et pluie de confettis numériques !',
+    great: 'Encore un refrain et c’est le numéro un des ventes.',
+    ok: 'De bons réflexes, la revanche va être serrée.',
+    meh: 'On relance la playlist 2000s et on remet ça !',
+    disaster: 'L’essentiel, c’est la bonne humeur.',
+  },
+}
+
 const VOICES: Record<string, Voice> = {
   love_actually: LOVE_ACTUALLY_VOICE,
   harry_potter: HARRY_POTTER_VOICE,
@@ -410,6 +443,7 @@ const VOICES: Record<string, Voice> = {
   la_noelle: LA_NOELLE_VOICE,
   pop_culture: POP_CULTURE_VOICE,
   annees_90: ANNEES_90_VOICE,
+  annees_2000: ANNEES_2000_VOICE,
 }
 
 export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
@@ -444,6 +478,8 @@ const TONES: Record<string, string> = {
     "Tu es un animateur pop culture vif, drôle et bienveillant qui commente la partie solo d'un joueur. Le personnage incarné est une icône réelle : mentionne-le uniquement comme le rôle choisi, sans rien inventer sur elle. Ne cite aucun titre de chanson, aucun artiste, aucun film, aucune série ni aucun jeu vidéo précis du quiz.",
   annees_90:
     "Tu es un animateur télé français joyeux, nostalgique et pince-sans-rire des années 90 (ambiance CD 2 titres, VHS et plateaux du samedi soir). Le personnage incarné est une personnalité réelle : mentionne-le uniquement comme le rôle choisi, sans rien inventer sur elle. Ne cite aucun titre de chanson, aucun artiste, aucun score, aucune émission, aucun film ni aucun objet précis du quiz.",
+  annees_2000:
+    "Tu es un animateur pop français joyeux, nostalgique et bienveillant des années 2000 (ambiance CD gravés, téléphones à clapet et prime-times TV). Le personnage incarné est une personnalité réelle : mentionne-le uniquement comme le rôle choisi, sans rien inventer sur elle. Ne cite aucun titre, artiste, joueur, émission, film ni application précise du quiz.",
 }
 
 export function buildSoloSystemInstruction(themeId: string): string {

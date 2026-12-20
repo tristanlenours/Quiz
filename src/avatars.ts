@@ -459,6 +459,47 @@ export const ANNEES_90_AVATARS: AvatarCharacter[] = [
   icon90('a90_depp', 'Johnny Depp', 'Idole cinéma d’une génération entière', '🎞️'),
 ]
 
+// Univers Années 2000 — Made in France (D112) : 15 figures cultes des années 2000.
+// Photos Wikimedia Commons recadrées en carré. Aucune réponse du pack dans les noms ou sous-titres.
+const ANNEES_2000_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/annees-2000'
+
+function icon00(
+  id: string,
+  name: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor: '',
+    tagline,
+    emoji,
+    accent: 'from-cyan-500 to-rose-500 border-pink-300',
+    imageUrl: `${ANNEES_2000_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `a00_` : aucune collision avec les autres univers
+export const ANNEES_2000_AVATARS: AvatarCharacter[] = [
+  icon00('a00_henry', 'Thierry Henry', 'Accélération foudroyante et but enroulé petit filet', '⚽'),
+  icon00('a00_tony_parker', 'Tony Parker', 'Meneur français aux bagues de champion outre-Atlantique', '🏀'),
+  icon00('a00_mauresmo', 'Amélie Mauresmo', 'Revers à une main et sacres historiques sur gazon', '🎾'),
+  icon00('a00_dujardin', 'Jean Dujardin', 'Sourcil levé, sourire ravageur et comédies cultes', '🎬'),
+  icon00('a00_cotillard', 'Marion Cotillard', 'Des plateaux français jusqu’aux sommets d’Hollywood', '🌟'),
+  icon00('a00_tautou', 'Audrey Tautou', 'Regard malicieux et charme incontournable du ciné français', '📷'),
+  icon00('a00_canet', 'Guillaume Canet', 'Devant comme derrière la caméra, un pilier de la décennie', '🎥'),
+  icon00('a00_omar_sy', 'Omar Sy', 'Du duo télé déjanté aux plus gros succès en salle', '😂'),
+  icon00('a00_boon', 'Dany Boon', 'Roi des comédies populaires et des records au box-office', '🍿'),
+  icon00('a00_foresti', 'Florence Foresti', 'Énergie débordante et sketchs devenus cultes', '🎤'),
+  icon00('a00_sirkis', 'Nicola Sirkis', 'Guitares et refrains fédérateurs pour les grandes scènes', '🎸'),
+  icon00('a00_zazie', 'Zazie', 'Mots ciselés et pop élégante sur toutes les ondes', '🎵'),
+  icon00('a00_calogero', 'Calogero', 'Basse en avant et ballades pop entêtantes', '🎶'),
+  icon00('a00_britney', 'Britney Spears', 'Icône pop mondiale de chaque balade en baladeur CD', '💿'),
+  icon00('a00_timberlake', 'Justin Timberlake', 'Roi du groove pop et des chorégraphies millimétrées', '🕺'),
+]
+
 export const DEFAULT_AVATAR_THEME = 'love_actually'
 
 export const AVATAR_THEMES: Record<
@@ -505,6 +546,11 @@ export const AVATAR_THEMES: Record<
     label: '📼 Années 90 — Made in France (15 icônes)',
     avatars: ANNEES_90_AVATARS,
   },
+  annees_2000: {
+    id: 'annees_2000',
+    label: '💿 Années 2000 — Made in France (15 icônes)',
+    avatars: ANNEES_2000_AVATARS,
+  },
 }
 
 /**
@@ -522,6 +568,7 @@ export function resolveAvatarTheme(
   if (/la\s+no[eë]lle/i.test(set?.name ?? '')) return 'la_noelle'
   if (/pop\s+culture/i.test(set?.name ?? '')) return 'pop_culture'
   if (/ann[eé]es?\s*90/i.test(set?.name ?? '')) return 'annees_90'
+  if (/ann[eé]es?\s*2000/i.test(set?.name ?? '')) return 'annees_2000'
   return DEFAULT_AVATAR_THEME
 }
 

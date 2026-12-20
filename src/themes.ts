@@ -315,6 +315,40 @@ const ANNEES_90_THEME: UniverseTheme = {
   deterministicChronicleLabel: '📼 Chronique de la soirée Années 90',
 }
 
+// Univers Années 2000 — Made in France (D112) : Skyblog, CD gravés et nostalgie 2000s (zéro spoil)
+const ANNEES_2000_THEME: UniverseTheme = {
+  id: 'annees_2000',
+  universe: 'Années 2000',
+  avatars: getThemeAvatars('annees_2000'),
+  pageBg: 'from-cyan-950 via-slate-950 to-pink-950',
+  hostLobbyBadge: '📺 ÉCRAN HÔTE (TV) • ANNÉES 2000 — MADE IN FRANCE',
+  hostLobbyIntro: 'choisissez votre icône des années 2000',
+  hostLobbyEmpty:
+    '💿 Statut : en ligne... Scannez le QR code avec votre téléphone pour choisir votre star des années 2000 !',
+  hostLobbyQuote:
+    '« Un CD gravé, un Skyblog, un wizz et c’était parti pour la soirée. » ✨',
+  playerRegisterBadge: '💿 Thème Années 2000',
+  playerRegisterMissing: 'Choisis ton icône des années 2000 !',
+  playerLobbyBadge: '📱 Connecté en 2000',
+  lobbyPlaylist: [
+    {
+      title: 'Can’t Get You Out of My Head — Kylie Minogue',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/61/4d/37/614d37a5-4ee8-48aa-c302-3550a2abf0e0/mzaf_2068714512784676202.plus.aac.p.m4a',
+    },
+    {
+      title: 'Lady (Hear Me Tonight) — Modjo',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/39/a0/2a/39a02a04-7e77-c309-9128-02e61098a7b7/mzaf_7220909039799435982.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'Love Generation — Bob Sinclar',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7b/4e/68/7b4e6897-096f-3e8d-da1d-caddb50d16a8/mzaf_16400465586474728413.plus.aac.p.m4a',
+  },
+  quizModeLabel: '💿 Mode Années 2000 — Made in France',
+  debriefBadge: '✨ Le Débrief des Années 2000 & Trophées',
+  deterministicChronicleLabel: '💿 Chronique de la soirée Années 2000',
+}
+
 const THEMES: Record<string, UniverseTheme> = {
   love_actually: LOVE_ACTUALLY_THEME,
   harry_potter: HARRY_POTTER_THEME,
@@ -324,6 +358,7 @@ const THEMES: Record<string, UniverseTheme> = {
   la_noelle: LA_NOELLE_THEME,
   pop_culture: POP_CULTURE_THEME,
   annees_90: ANNEES_90_THEME,
+  annees_2000: ANNEES_2000_THEME,
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {

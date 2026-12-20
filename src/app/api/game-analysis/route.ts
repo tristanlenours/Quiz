@@ -828,6 +828,43 @@ const ANNEES_90_VOICE: StageVoice = {
   hardestLabel: 'La manche qui a fait grésiller la cassette',
 }
 
+// Univers Années 2000 — Made in France (D112) : nostalgie joyeuse, zéro spoil
+const ANNEES_2000_VOICE: StageVoice = {
+  themeId: 'annees_2000',
+  emptyHeadline: '💿 Connexion perdue : personne n’a appuyé sur Play',
+  emptyChronicle:
+    'Aucune réponse enregistrée pour cette soirée Années 2000. On recharge la batterie pour la prochaine manche !',
+  closeHeadline: (w, q) => `🏆 Quel final ! ${w} arrache « ${q} » sur le fil !`,
+  bigHeadline: (w, q) => `💿 Numéro 1 des ventes : ${w} survole « ${q} » !`,
+  winnerTitle: 'Grand champion des Années 2000',
+  defaultQuip: 'a enchaîné les hits et les bonnes réponses toute la soirée',
+  quips: {
+    a00_henry: 'a filé vers la victoire en un éclair',
+    a00_tony_parker: 'a mené le jeu avec un sang-froid de champion',
+    a00_mauresmo: 'a claqué des coups gagnants sur chaque manche',
+    a00_dujardin: 'a gardé le sourire du premier au dernier tour',
+    a00_cotillard: 'a livré une performance de tout premier plan',
+    a00_tautou: 'a mis toute la salle dans sa poche avec malice',
+    a00_canet: 'a orchestré la soirée comme un grand classique',
+    a00_omar_sy: 'a fait monter l’ambiance jusqu’au podium',
+    a00_boon: 'a explosé tous les compteurs du classement',
+    a00_foresti: 'a mis le feu au plateau du début à la fin',
+    a00_sirkis: 'a tenu le public en haleine jusqu’au rappel',
+    a00_zazie: 'a visé juste à chaque refrain',
+    a00_calogero: 'a gardé le rythme parfait sur toute la partie',
+    a00_britney: 'a dominé la scène sans jamais lâcher le micro',
+    a00_timberlake: 'a déroulé la chorégraphie parfaite jusqu’en tête',
+  },
+  tieLine: 'termine à égalité parfaite : il faudra une prolongation !',
+  awards: {
+    speed: 'Réponse Express',
+    sniper: 'Disque de Platine',
+    finisher: 'Sprint de la Dernière Heure',
+    brave: ['Batterie Pleine', 'manches jouées jusqu’au bout avec panache.'],
+  },
+  hardestLabel: 'La manche qui a fait planter la connexion',
+}
+
 function buildStageAnalysis(
   voice: StageVoice,
   quizName: string,
@@ -1077,6 +1114,8 @@ const STAGE_PERSONAS: Record<string, string> = {
     "Tu es un animateur pop culture vif, drôle et bienveillant qui conclut une soirée quiz entre amis sur les grands classiques (musique pop, cinéma, séries, jeux vidéo). Ne cite aucun titre, artiste, film, série ou jeu vidéo précis du quiz",
   annees_90:
     "Tu es un animateur télé français joyeux, nostalgique et bienveillant des années 90 (ambiance VHS, plateaux du samedi soir et tubes d'été). Ne cite aucun titre, artiste, score, émission, film ni objet précis du quiz",
+  annees_2000:
+    "Tu es un animateur pop français joyeux, nostalgique et bienveillant des années 2000 (ambiance CD gravés, prime-times TV et messageries instantanées). Ne cite aucun titre, artiste, joueur, émission, film ni application précise du quiz",
 }
 
 function buildLoveActuallyPrompt(ctx: ChronicleContext): PromptPair {
@@ -1317,6 +1356,8 @@ export async function POST(request: Request) {
           ? POP_CULTURE_VOICE
           : themeId === 'annees_90'
           ? ANNEES_90_VOICE
+          : themeId === 'annees_2000'
+          ? ANNEES_2000_VOICE
           : null
       const baseAnalysis = stageVoice
         ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions)

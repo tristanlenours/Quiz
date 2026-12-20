@@ -1,0 +1,236 @@
+{
+  "name": "Années 2000 — Made in France",
+  "description": "12 manches faciles et nostalgiques : tubes des années 2000, télé-réalité, jeux TV cultes, cinéma français et MSN Messenger.",
+  "mode": "mixed",
+  "avatar_theme": "annees_2000",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "blind_test",
+      "body": "🎵 Été 2000 : Quelle chanteuse française a cartonné dès ses 16 ans avec ce tube ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/34/73/b7/3473b7da-9986-d5f0-b2af-b936fad2d293/mzaf_1119262600276621424.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Moi... Lolita",
+      "reveal_artist": "Alizée",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fc/f3/81/fcf38156-2ee4-0f55-e15f-6c22700d211e/cover.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Lorie", "is_correct": false },
+        { "body": "Nâdiya", "is_correct": false },
+        { "body": "Alizée", "is_correct": true },
+        { "body": "Shy'm", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "blind_test",
+      "body": "🎵 Été 2004 : Quel groupe moldave a fait chanter « Ma-ia-hii » à toute la France ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/46/13/5e/46135e6b-2791-3e87-3d03-af55a79e5d34/mzaf_8471806707500924489.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Dragostea Din Tei",
+      "reveal_artist": "O-Zone",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/96/0d/85/960d8540-8160-ccb8-95fa-1cb02cad46aa/6420565323606.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "O-Zone", "is_correct": true },
+        { "body": "Las Ketchup", "is_correct": false },
+        { "body": "Basshunter", "is_correct": false },
+        { "body": "Crazy Frog", "is_correct": false }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "blind_test",
+      "body": "🎵 Tube pop 2001 : Quel titre a lancé le raz-de-marée Shakira dans les classements français ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/03/db/c9/03dbc935-12c2-4922-51ff-76170883753a/mzaf_13989672290091509449.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Whenever, Wherever",
+      "reveal_artist": "Shakira",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c5/4b/ff/c54bffa0-2333-1a55-e67e-a9c640e06f6f/mzi.hwxgzhsl.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Hips Don't Lie", "is_correct": false },
+        { "body": "Waka Waka", "is_correct": false },
+        { "body": "La Tortura", "is_correct": false },
+        { "body": "Whenever, Wherever", "is_correct": true }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "blind_test",
+      "body": "🎵 R&B 2003 : Quel duo français a squatté les radios et les Skyblogs avec ce refrain ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/40/9d/81/409d811e-457c-d964-b54c-a6076b073ac8/mzaf_13922562934280844047.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Hey Oh",
+      "reveal_artist": "Tragédie",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/22/b1/b5/22b1b5f4-5494-e2e2-b154-6f967d4047af/cover.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "K-Maro", "is_correct": false },
+        { "body": "Tragédie", "is_correct": true },
+        { "body": "Willy Denzey", "is_correct": false },
+        { "body": "Matt Houston", "is_correct": false }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "blind_test",
+      "body": "🎵 Tube 2006 : Quelle rappeuse française retourne toute la France avec ce refrain ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c2/d7/71/c2d7717b-f895-faec-6878-42ae13045d65/mzaf_12181315465696583178.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "La boulette (Génération Nan Nan)",
+      "reveal_artist": "Diam's",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/e4/cc/5b/e4cc5b90-f81b-d49e-e42e-2bf9b28f56c4/094635064452.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Vitaa", "is_correct": false },
+        { "body": "Zaho", "is_correct": false },
+        { "body": "Sheryfa Luna", "is_correct": false },
+        { "body": "Diam's", "is_correct": true }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "⚽ Coupe du monde 2006 : En finale à Berlin, contre quel défenseur italien Zinédine Zidane reçoit-il son carton rouge ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Fabio Cannavaro", "is_correct": false },
+        { "body": "Marco Materazzi", "is_correct": true },
+        { "body": "Gianluigi Buffon", "is_correct": false },
+        { "body": "Andrea Pirlo", "is_correct": false }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "quiz",
+      "body": "📺 Loft Story (2001) : Sur M6, quel duo remporte la toute première saison de l'émission ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Loana et Christophe", "is_correct": true },
+        { "body": "Steevy et Julie", "is_correct": false },
+        { "body": "Laure et Aziz", "is_correct": false },
+        { "body": "Jean-Édouard et Loana", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "📺 Jeux TV : Quel animateur présentait « Qui veut gagner des millions ? » sur TF1 dans les années 2000 ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Julien Lepers", "is_correct": false },
+        { "body": "Arthur", "is_correct": false },
+        { "body": "Jean-Pierre Foucault", "is_correct": true },
+        { "body": "Nikos Aliagas", "is_correct": false }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "📺 Star Academy : Qui a remporté la toute première saison en janvier 2002 ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Jenifer", "is_correct": true },
+        { "body": "Nolwenn Leroy", "is_correct": false },
+        { "body": "Élodie Frégé", "is_correct": false },
+        { "body": "Olivia Ruiz", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "🎬 Amélie Poulain (2001) : Dans quel quartier parisien se déroule la majeure partie du film ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 10,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=FBh0Bt5fmEo",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le Marais", "is_correct": false },
+        { "body": "Saint-Germain", "is_correct": false },
+        { "body": "Belleville", "is_correct": false },
+        { "body": "Montmartre", "is_correct": true }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "quiz",
+      "body": "🎬 Astérix & Obélix : Mission Cléopâtre (2002) : Qui incarne le scribe Otis (« une bonne situation ») ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 5,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=7Nd1ZCwB5PI",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Jamel Debbouze", "is_correct": false },
+        { "body": "Édouard Baer", "is_correct": true },
+        { "body": "Alain Chabat", "is_correct": false },
+        { "body": "Gérard Darmon", "is_correct": false }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "💻 Internet des années 2000 : Quelle messagerie instantanée permettait d'envoyer un « wizz » pour faire vibrer la fenêtre de ses amis ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Skype", "is_correct": false },
+        { "body": "ICQ", "is_correct": false },
+        { "body": "MSN Messenger", "is_correct": true },
+        { "body": "Skyblog", "is_correct": false }
+      ]
+    }
+  ]
+}
