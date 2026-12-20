@@ -281,6 +281,40 @@ const POP_CULTURE_THEME: UniverseTheme = {
   deterministicChronicleLabel: '🕹️ Chronique de la soirée Pop Culture',
 }
 
+// Univers Années 90 — Made in France (D110) : tubes, télé et nostalgie 90s (zéro spoil)
+const ANNEES_90_THEME: UniverseTheme = {
+  id: 'annees_90',
+  universe: 'Années 90',
+  avatars: getThemeAvatars('annees_90'),
+  pageBg: 'from-fuchsia-950 via-indigo-950 to-cyan-950',
+  hostLobbyBadge: '📺 ÉCRAN HÔTE (TV) • ANNÉES 90 — MADE IN FRANCE',
+  hostLobbyIntro: 'rembobinez la cassette et choisissez votre icône 90s',
+  hostLobbyEmpty:
+    '📼 Branchez la VHS... Scannez le QR code avec votre téléphone pour choisir votre star des années 90 !',
+  hostLobbyQuote:
+    '« C’était l’été, la télé cathodique, et le CD 2 titres dans le Walkman. » 💿',
+  playerRegisterBadge: '📼 Thème Années 90',
+  playerRegisterMissing: 'Choisis ton icône des années 90 !',
+  playerLobbyBadge: '💿 Prêt pour la soirée 90s',
+  lobbyPlaylist: [
+    {
+      title: 'Respect — Alliance Ethnik',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/27/19/63/27196375-6ee6-5454-964a-904fbd37ec76/mzaf_16317688024127530273.plus.aac.p.m4a',
+    },
+    {
+      title: 'What Is Love — Haddaway',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/89/ea/52/89ea5203-802f-2158-614c-8c7d5cedd3df/mzaf_13828661315018209252.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'The Rhythm of the Night — Corona',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5f/9e/0f/5f9e0f8f-f1fe-7ebd-ccfe-cab48ba7dbb4/mzaf_7541665307700108080.plus.aac.p.m4a',
+  },
+  quizModeLabel: '📼 Mode Années 90 — Made in France',
+  debriefBadge: '💿 Le Débrief du Club 90s & Trophées',
+  deterministicChronicleLabel: '📼 Chronique de la soirée Années 90',
+}
+
 const THEMES: Record<string, UniverseTheme> = {
   love_actually: LOVE_ACTUALLY_THEME,
   harry_potter: HARRY_POTTER_THEME,
@@ -289,6 +323,7 @@ const THEMES: Record<string, UniverseTheme> = {
   scenes_films: SCENES_FILMS_THEME,
   la_noelle: LA_NOELLE_THEME,
   pop_culture: POP_CULTURE_THEME,
+  annees_90: ANNEES_90_THEME,
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {

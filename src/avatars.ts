@@ -418,6 +418,47 @@ export const POP_CULTURE_AVATARS: AvatarCharacter[] = [
   popIcon('pc_miyamoto', 'Shigeru Miyamoto', 'Architecte japonais des mondes cultes à manette', '🎮'),
 ]
 
+// Univers Années 90 — Made in France (D110) : 15 figures cultes des 90s en France.
+// Photos Wikimedia Commons recadrées en carré. Aucune réponse du pack dans les noms ou sous-titres.
+const ANNEES_90_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/annees-90'
+
+function icon90(
+  id: string,
+  name: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor: '',
+    tagline,
+    emoji,
+    accent: 'from-fuchsia-500 to-cyan-400 border-yellow-300',
+    imageUrl: `${ANNEES_90_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `a90_` : aucune collision avec les autres univers
+export const ANNEES_90_AVATARS: AvatarCharacter[] = [
+  icon90('a90_zidane', 'Zinédine Zidane', 'Numéro 10 légendaire des Bleus et maître du contrôle orienté', '⚽'),
+  icon90('a90_barthez', 'Fabien Barthez', 'Gardien emblématique au crâne rasé porte-bonheur', '🧤'),
+  icon90('a90_deschamps', 'Didier Deschamps', 'Capitaine infatigable du milieu de terrain', '🏆'),
+  icon90('a90_cantona', 'Éric Cantona', 'Col relevé et aura de légende sur la pelouse', '👑'),
+  icon90('a90_dorothee', 'Dorothée', 'Reine des mercredis après-midi et des dessins animés', '📺'),
+  icon90('a90_gildas', 'Philippe Gildas', 'Voix et sourire mythiques de l’access TV', '🎙️'),
+  icon90('a90_dechavanne', 'Christophe Dechavanne', 'Animateur survolté des soirées télé des années 90', '⚡'),
+  icon90('a90_nagui', 'Nagui', 'Micro toujours prêt et punchlines garanties', '🎤'),
+  icon90('a90_clavier', 'Christian Clavier', 'Pilier incontournable des comédies françaises cultes', '🎬'),
+  icon90('a90_reno', 'Jean Reno', 'Du polar culte aux grandes comédies populaires', '😎'),
+  icon90('a90_gad', 'Gad Elmaleh', 'Révélation humour de la toute fin de décennie', '😂'),
+  icon90('a90_dion', 'Céline Dion', 'Voix planétaire des ballades des années 90', '🎶'),
+  icon90('a90_goldman', 'Jean-Jacques Goldman', 'Refrains éternels et plumes en or de la chanson française', '🎸'),
+  icon90('a90_mylene', 'Mylène Farmer', 'Icône pop mystérieuse et shows gigantesques', '🌟'),
+  icon90('a90_depp', 'Johnny Depp', 'Idole cinéma d’une génération entière', '🎞️'),
+]
+
 export const DEFAULT_AVATAR_THEME = 'love_actually'
 
 export const AVATAR_THEMES: Record<
@@ -459,6 +500,11 @@ export const AVATAR_THEMES: Record<
     label: '🎮 Pop Culture Intemporelle (15 icônes)',
     avatars: POP_CULTURE_AVATARS,
   },
+  annees_90: {
+    id: 'annees_90',
+    label: '📼 Années 90 — Made in France (15 icônes)',
+    avatars: ANNEES_90_AVATARS,
+  },
 }
 
 /**
@@ -475,6 +521,7 @@ export function resolveAvatarTheme(
   if (/^lives\b/i.test(set?.name ?? '')) return 'lives'
   if (/la\s+no[eë]lle/i.test(set?.name ?? '')) return 'la_noelle'
   if (/pop\s+culture/i.test(set?.name ?? '')) return 'pop_culture'
+  if (/ann[eé]es?\s*90/i.test(set?.name ?? '')) return 'annees_90'
   return DEFAULT_AVATAR_THEME
 }
 

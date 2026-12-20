@@ -1,0 +1,236 @@
+{
+  "name": "Années 90 — Made in France",
+  "description": "12 manches faciles et nostalgiques : tubes de l'été, Coupe du monde 1998, jeux TV cultes, cinéma et cours de récré des années 90 en France.",
+  "mode": "mixed",
+  "avatar_theme": "annees_90",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "blind_test",
+      "body": "🎵 Tube des années 90 : Quelle chanteuse italienne signe cet hymne dance-pop devenu incontournable dans les stades ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8a/a6/ed/8aa6edd7-c6b8-a99a-d5ee-d092e1460e9d/mzaf_12498017299340318780.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Freed from Desire",
+      "reveal_artist": "Gala",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/70/a3/33/70a333a9-29d8-bfde-fe2d-79d2a9a72518/mzi.hroawrfd.tif/600x600bb.jpg",
+      "choices": [
+        { "body": "Corona", "is_correct": false },
+        { "body": "Haddaway", "is_correct": false },
+        { "body": "Gala", "is_correct": true },
+        { "body": "Eiffel 65", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "blind_test",
+      "body": "🎵 Été 1998 : Quel groupe breton a cartonné avec ce tube celtique ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e3/ca/90/e3ca9030-eb9b-3110-b1cd-108c45240be8/mzaf_7655644159394650739.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "La tribu de Dana",
+      "reveal_artist": "Manau",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ea/52/4f/ea524fc7-06e8-ba62-2a7c-fbece0df306f/06UMGIM40490.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Manau", "is_correct": true },
+        { "body": "Matmatah", "is_correct": false },
+        { "body": "Tri Yann", "is_correct": false },
+        { "body": "Louise Attaque", "is_correct": false }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "blind_test",
+      "body": "🎵 Été 1996 : Quel tube a fait danser la planète entière avec sa chorégraphie ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b2/f0/2a/b2f02a99-3339-5625-9990-773271169fa3/mzaf_1478085364092991906.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Macarena",
+      "reveal_artist": "Los del Río",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/a1/2d/6a/a12d6a7b-6173-ed2e-9682-a30d245ed7fe/mzi.ndplymif.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "La Lambada", "is_correct": false },
+        { "body": "Mambo No. 5", "is_correct": false },
+        { "body": "Aserejé", "is_correct": false },
+        { "body": "Macarena", "is_correct": true }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "blind_test",
+      "body": "🎵 Tube 1994 : Quel groupe marseillais a enflammé la France avec ce morceau légendaire ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/39/ed/bf/39edbfaf-ab79-1b85-2dc1-78fbb25b280d/mzaf_18203348230730398069.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Je danse le Mia",
+      "reveal_artist": "IAM",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Features/v4/2b/ef/02/2bef0268-14d1-5a07-53b4-8aa045f12aeb/dj.zzupllji.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "NTM", "is_correct": false },
+        { "body": "IAM", "is_correct": true },
+        { "body": "MC Solaar", "is_correct": false },
+        { "body": "Fonky Family", "is_correct": false }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "quiz",
+      "body": "⚽ Coupe du monde 1998 : Le 12 juillet au Stade de France, sur quel score les Bleus battent-ils le Brésil en finale ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=hEdMh6zTo7U",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "2–1", "is_correct": false },
+        { "body": "1–0", "is_correct": false },
+        { "body": "4–2", "is_correct": false },
+        { "body": "3–0", "is_correct": true }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "blind_test",
+      "body": "⚽ Hymne des Bleus 1998 : Quel tube disco repris par Hermes House Band a rythmé toute la fête (« Lala lala ») ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6c/97/4f/6c974f08-84ba-1fc1-4c8a-c1e75479b3c2/mzaf_11197568291667182290.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "I Will Survive",
+      "reveal_artist": "Hermes House Band",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/61/07/0d/61070d6c-a278-e639-58c6-466f54cb7f25/WK_i_tunes.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "We Are the Champions", "is_correct": false },
+        { "body": "I Will Survive", "is_correct": true },
+        { "body": "The Final Countdown", "is_correct": false },
+        { "body": "Jump", "is_correct": false }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "quiz",
+      "body": "📺 Fort Boyard : Comment s'appelle le personnage barbu qui pose des énigmes du haut de sa vigie ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=zuyrBDCFyok",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le Père Fouras", "is_correct": true },
+        { "body": "Passe-Partout", "is_correct": false },
+        { "body": "Félindra", "is_correct": false },
+        { "body": "La Boule", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "📺 Le Bigdil (1998) : Comment s'appelle l'extraterrestre bleu qui accompagne Vincent Lagaf' sur TF1 ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Bob", "is_correct": false },
+        { "body": "Bip", "is_correct": false },
+        { "body": "Bill", "is_correct": true },
+        { "body": "Ben", "is_correct": false }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "📺 Motus : Dans le jeu animé par Thierry Beccaro, que provoque le tirage de la fameuse boule noire ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 18,
+      "video_url": "https://www.youtube.com/watch?v=43CUtPbmEpE",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "La main passe à l'équipe adverse", "is_correct": true },
+        { "body": "Points doublés", "is_correct": false },
+        { "body": "Une lettre offerte", "is_correct": false },
+        { "body": "Bonus chrono", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "🎬 Les Visiteurs (1993) : Quelle réplique culte crie Jacquouille la Fripouille tout au long du film ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "« Merci la gueuse »", "is_correct": false },
+        { "body": "« C'est pas faux »", "is_correct": false },
+        { "body": "« Bazinga »", "is_correct": false },
+        { "body": "« Okay ! »", "is_correct": true }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "quiz",
+      "body": "🎬 Taxi (1998) : Quelle marque de voiture conduit Daniel (Samy Naceri) dans les rues de Marseille ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Renault", "is_correct": false },
+        { "body": "Peugeot", "is_correct": true },
+        { "body": "Citroën", "is_correct": false },
+        { "body": "BMW", "is_correct": false }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "🕹️ Cour de récré (1997) : Quel petit animal virtuel japonais en porte-clés a envahi toute la France ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le Furby", "is_correct": false },
+        { "body": "Le Pog", "is_correct": false },
+        { "body": "Le Tamagotchi", "is_correct": true },
+        { "body": "Polly Pocket", "is_correct": false }
+      ]
+    }
+  ]
+}

@@ -791,6 +791,43 @@ const POP_CULTURE_VOICE: StageVoice = {
   hardestLabel: 'La manche qui a donné du fil à retordre',
 }
 
+// Univers Années 90 — Made in France (D110) : ambiance plateau TV 90s, zéro spoil
+const ANNEES_90_VOICE: StageVoice = {
+  themeId: 'annees_90',
+  emptyHeadline: '📼 Silence antenne : personne n’a appuyé sur Play',
+  emptyChronicle:
+    'Aucune réponse enregistrée pour cette soirée Années 90. On rembobine la cassette pour la prochaine manche !',
+  closeHeadline: (w, q) => `🏆 Quel final digne d’un été 98 ! ${w} arrache « ${q} » !`,
+  bigHeadline: (w, q) => `💿 Disque de diamant : ${w} survole « ${q} » !`,
+  winnerTitle: 'Grand champion des Années 90',
+  defaultQuip: 'a fait vibrer tout le plateau comme un tube de l’été',
+  quips: {
+    a90_zidane: 'a plié le match avec une maîtrise insolente',
+    a90_barthez: 'a tout arrêté jusqu’au coup de sifflet final',
+    a90_deschamps: 'a mené l’équipe vers le trophée sans trembler',
+    a90_cantona: 'a joué le col relevé et la victoire dans la poche',
+    a90_dorothee: 'a mis une ambiance de mercredi après-midi sur le podium',
+    a90_gildas: 'a animé la tête du classement avec classe',
+    a90_dechavanne: 'a survolté toute la salle jusqu’à la dernière seconde',
+    a90_nagui: 'a enchaîné les bons réflexes micro en main',
+    a90_clavier: 'a déclenché les fous rires et empilé les points',
+    a90_reno: 'a gardé son calme olympien jusqu’au générique',
+    a90_gad: 'a mis tout le monde d’accord avec un timing impeccable',
+    a90_dion: 'a tenu la note jusqu’au sommet du classement',
+    a90_goldman: 'a signé un classique instantané du début à la fin',
+    a90_mylene: 'a assuré un show magistral sur toute la partie',
+    a90_depp: 'a traversé la décennie avec style jusqu’à la première place',
+  },
+  tieLine: 'termine à égalité parfaite : séance de tirs au but demandée !',
+  awards: {
+    speed: 'Buzzer Express',
+    sniper: 'Disque de Diamant',
+    finisher: 'Remontada de l’Été',
+    brave: ['VHS d’Or', 'manches jouées jusqu’au générique de fin.'],
+  },
+  hardestLabel: 'La manche qui a fait grésiller la cassette',
+}
+
 function buildStageAnalysis(
   voice: StageVoice,
   quizName: string,
@@ -1038,6 +1075,8 @@ const STAGE_PERSONAS: Record<string, string> = {
     "Tu es le maître de cérémonie chaleureux, facétieux et délicieusement suranné d'une « Veillée cinématographique de la Noëlle » entre amis (tu emploies volontiers l'expression « la Noëlle »). N'évoque jamais Love Actually",
   pop_culture:
     "Tu es un animateur pop culture vif, drôle et bienveillant qui conclut une soirée quiz entre amis sur les grands classiques (musique pop, cinéma, séries, jeux vidéo). Ne cite aucun titre, artiste, film, série ou jeu vidéo précis du quiz",
+  annees_90:
+    "Tu es un animateur télé français joyeux, nostalgique et bienveillant des années 90 (ambiance VHS, plateaux du samedi soir et tubes d'été). Ne cite aucun titre, artiste, score, émission, film ni objet précis du quiz",
 }
 
 function buildLoveActuallyPrompt(ctx: ChronicleContext): PromptPair {
@@ -1276,6 +1315,8 @@ export async function POST(request: Request) {
           ? LA_NOELLE_VOICE
           : themeId === 'pop_culture'
           ? POP_CULTURE_VOICE
+          : themeId === 'annees_90'
+          ? ANNEES_90_VOICE
           : null
       const baseAnalysis = stageVoice
         ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions)

@@ -368,6 +368,39 @@ const POP_CULTURE_VOICE: Voice = {
   },
 }
 
+// Univers Années 90 — Made in France (D110) : nostalgie joyeuse, sans citer aucune réponse du quiz
+const ANNEES_90_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `🏆 ${s.displayName} : médaille d’or du millésime 90s !`,
+    great: (s) => `💿 ${s.displayName} assure comme un CD 2 titres en boucle`,
+    ok: (s) => `📼 ${s.displayName} garde de beaux réflexes cathodiques`,
+    meh: (s) => `📻 ${s.displayName} a un peu perdu la fréquence FM`,
+    disaster: (s) => `🕹️ ${s.displayName} doit souffler dans la cartouche`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : parcours sans faute, la cassette reste au sommet du hit-parade.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points : un très beau retour dans les années 90.`,
+    ok: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points, de jolis souvenirs encore bien frais.`,
+    meh: (s, who) => `${who} s'arrête à ${score(s)} et ${s.totalScore} points : quelques tubes d’été et émissions cultes se sont fait la malle.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points : un petit voyage en VHS de rattrapage s’impose.`,
+  },
+  trait: {
+    speedster: (s) => `Déclenchement aussi rapide qu’un appel en direct : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Réflexion tranquille devant l’écran : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `Magnifique remontée en seconde mi-temps, digne d’un match d’été.`,
+    fader: () => `Gros démarrage à l’intro, puis petit ralentissement avant le générique.`,
+    ghost: (s) => `${s.timeouts} manches laissées au chrono : un petit moment de nostalgie devant le jingle.`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d'affilée, un vrai hit de l’été.`,
+  },
+  closer: {
+    perfect: 'Ovation du public et confettis sur le plateau !',
+    great: 'Encore un refrain et c’est le disque de diamant.',
+    ok: 'De bons souvenirs, la revanche va être serrée.',
+    meh: 'On rembobine la cassette et on remet ça !',
+    disaster: 'L’essentiel, c’est de garder la bonne humeur des 90s.',
+  },
+}
+
 const VOICES: Record<string, Voice> = {
   love_actually: LOVE_ACTUALLY_VOICE,
   harry_potter: HARRY_POTTER_VOICE,
@@ -376,6 +409,7 @@ const VOICES: Record<string, Voice> = {
   scenes_films: SCENES_FILMS_VOICE,
   la_noelle: LA_NOELLE_VOICE,
   pop_culture: POP_CULTURE_VOICE,
+  annees_90: ANNEES_90_VOICE,
 }
 
 export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
@@ -408,6 +442,8 @@ const TONES: Record<string, string> = {
     "Tu es le maître de cérémonie facétieux, chaleureux et légèrement suranné d'une « Veillée cinématographique de la Noëlle » (qui dit toujours « la Noëlle »). Commente la partie solo avec panache et bonne humeur hivernale. Ne cite aucun film, aucune chanson, aucun chanteur, aucune ville, aucun bâtiment, aucun ingrédient ni aucun chien précis du quiz, hors du personnage incarné par le joueur, et ne mentionne jamais Love Actually.",
   pop_culture:
     "Tu es un animateur pop culture vif, drôle et bienveillant qui commente la partie solo d'un joueur. Le personnage incarné est une icône réelle : mentionne-le uniquement comme le rôle choisi, sans rien inventer sur elle. Ne cite aucun titre de chanson, aucun artiste, aucun film, aucune série ni aucun jeu vidéo précis du quiz.",
+  annees_90:
+    "Tu es un animateur télé français joyeux, nostalgique et pince-sans-rire des années 90 (ambiance CD 2 titres, VHS et plateaux du samedi soir). Le personnage incarné est une personnalité réelle : mentionne-le uniquement comme le rôle choisi, sans rien inventer sur elle. Ne cite aucun titre de chanson, aucun artiste, aucun score, aucune émission, aucun film ni aucun objet précis du quiz.",
 }
 
 export function buildSoloSystemInstruction(themeId: string): string {
