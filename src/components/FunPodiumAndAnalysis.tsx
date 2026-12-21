@@ -1,12 +1,14 @@
 'use client'
 
 import { getParticipantIdentity } from '@/avatars'
+import { Stage, useCeremony } from './Celebrations'
 import type { GameAnalysisPayload } from '@/app/api/game-analysis/route'
 import { getUniverseTheme } from '@/themes'
 import { GameResult, Participant } from '@/types/types'
 import { useEffect, useState } from 'react'
 
 export function FunPodiumAndAnalysis({
+  show,
   gameId,
   gameResults,
   participants,
@@ -14,6 +16,7 @@ export function FunPodiumAndAnalysis({
   compact = false,
 }: {
   gameId: string
+  show?: ReturnType<typeof useCeremony>
   gameResults: GameResult[]
   participants?: Participant[]
   highlightParticipantId?: string
@@ -70,7 +73,12 @@ export function FunPodiumAndAnalysis({
   return (
     <div className="w-full space-y-6">
       {/* 1. Podium Visuel Top 3 (2e, 1er, 3e) */}
-      {gameResults.length > 0 && (
+      {gameResults.length > 0 && show && <Stage show={show} rows={gameResults.map((row, i) => {
+        const identity = resolveIdentity(row)
+        return { id: row.participant_id!, name: identity.displayName, image: identity.avatar?.imageUrl,
+          score: row.total_score ?? 0, rank: i + 1 }
+      })} />}
+      {gameResults.length > 0 && !show && (
         <div className="max-w-3xl mx-auto pt-4 px-2">
           <div className="flex justify-center items-end gap-3 md:gap-6">
             {podiumSlots.map((slot) => {

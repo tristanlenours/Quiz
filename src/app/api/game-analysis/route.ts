@@ -9,6 +9,7 @@ import {
 import { generateGeminiChronicle } from '@/gemini'
 import { baseScore } from '@/jokers'
 import { timeShareFromScore } from '@/scoring'
+import { readMix } from '@/blind/mix'
 
 export const dynamic = 'force-dynamic'
 
@@ -909,7 +910,8 @@ function buildStageAnalysis(
   quizName: string,
   players: PlayerComputedStats[],
   hardestQ: { body: string; pct: number } | null,
-  totalQuestions: number
+  totalQuestions: number,
+  first = false
 ): GameAnalysisPayload {
   if (players.length === 0) {
     return {
@@ -966,7 +968,7 @@ function buildStageAnalysis(
   const fastest = [...scorers].sort(
     (a, b) => b.bestSingleScore - a.bestSingleScore || b.avgSpeedScore - a.avgSpeedScore
   )[0]
-  if (fastest) {
+  if (fastest && !first) {
     giveAward('speed', '⚡', voice.awards.speed, fastest, `Le plus rapide : une pointe à ${fastest.bestSingleScore} pts.`)
   }
   const sniper = [...scorers].sort(
@@ -1143,6 +1145,7 @@ JSON en français : "headline" (titre percutant avec 1 emoji, ≤100 car.) et "c
 }
 
 const STAGE_PERSONAS: Record<string, string> = {
+  blind_mix: "Tu es le DJ d’un blind test entre amis. Raconte leurs exploits avec humour, sans citer de titre ni d’artiste.",
   lives:
     "Tu es un critique rock gouailleur, drôle et bienveillant qui signe le compte rendu d'une soirée Quiz « Lives » entre amis",
   scenes_films:
@@ -1224,6 +1227,7 @@ export async function POST(request: Request) {
 
     const quizSetId = gameRes.data?.quiz_set_id
     const quizSetRow = (gameRes.data as any)?.quiz_sets
+    const { first } = readMix(quizSetRow)
     const themeId = resolveAvatarTheme(quizSetRow)
     const isHarryPotter = themeId === 'harry_potter'
     const quizName =
@@ -1314,7 +1318,7 @@ export async function POST(request: Request) {
               )
             : 0
         const avgTimeUsedPct =
-          correctAnswers.length > 0
+          !first && correctAnswers.length > 0
             ? Math.round(
                 (correctAnswers.reduce(
                   (s: number, a: any) => s + timeShareFromScore(a.score ?? 0),
@@ -1358,7 +1362,7 @@ export async function POST(request: Request) {
           rank: idx + 1,
           midGameRank: midGameRankByParticipant.get(r.participant_id) ?? null,
           answeredCount: myAnswers.length,
-          timeouts: Math.max(0, questions.length - myAnswers.length),
+          timeouts: first ? 0 : Math.max(0, questions.length - myAnswers.length),
           correctCount: correctAnswers.length,
           accuracyPct: Math.round((correctAnswers.length / totalQuestions) * 100),
           bestSingleScore,
@@ -1373,7 +1377,7 @@ export async function POST(request: Request) {
 
       // Find hardest question
       let hardestQ: { body: string; pct: number } | null = null
-      if (questions.length > 0 && participants.length > 0) {
+      if (!first && questions.length > 0 && participants.length > 0) {
         let minPct = 101
         for (const q of questions) {
           const qAnswers = gameAnswers.filter((a: any) => a.question_id === q.id)
@@ -1390,7 +1394,9 @@ export async function POST(request: Request) {
       const isRetro = themeId === 'retro_2026'
       // Univers Lives, Scènes musicales de films (D88) et La Noëlle (D105)
       const stageVoice =
-        themeId === 'lives'
+        themeId === 'blind_mix'
+          ? { ...LIVES_VOICE, themeId, quips: {} }
+          : themeId === 'lives'
           ? LIVES_VOICE
           : themeId === 'scenes_films'
           ? SCENES_FILMS_VOICE
@@ -1408,7 +1414,7 @@ export async function POST(request: Request) {
           ? DISNEY_VOICE
           : null
       const baseAnalysis = stageVoice
-        ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions)
+        ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions, first)
         : (isHarryPotter
             ? buildHarryPotterAnalysis
             : isRetro

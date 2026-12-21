@@ -1,0 +1,71 @@
+import { NextRequest } from 'next/server'
+import { createClient } from '@supabase/supabase-js'
+import type { Database } from '@/types/supabase'
+import { catalog } from './catalog'
+import { drawMix, families, levels, musicHint, scoringModes, Song, validSettings } from '@/blind/mix'
+import { createTrainingSession, hasStudioAccess } from '../liveSession'
+import { createOral } from './oralState'
+
+export function GET() {
+  const counts = Object.fromEntries(Object.keys(families).map(key =>
+    [key, key === 'all' ? catalog.length : catalog.filter(t => t.family === key).length]
+  ))
+  return Response.json(counts)
+}
+
+async function playable(song: Song) {
+  try {
+    const response = await fetch(song.audio, {
+      method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(3500),
+    })
+    return response.ok && !!response.headers.get('content-type')?.startsWith('audio/')
+  } catch {
+    return false
+  }
+}
+
+const fail = (error: string, status: number) => Response.json({ error }, { status })
+
+export async function POST(request: NextRequest) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
+  if (!key || !url) return fail('Configuration serveur incomplète.', 503)
+  if (!hasStudioAccess(request)) return fail('Déverrouillez à nouveau le Studio.', 401)
+  const { settings, recent = [] } = (await request.json().catch(() => null)) ?? {}
+  if (!validSettings(settings) || !Array.isArray(recent) || recent.length > 2000 ||
+      !recent.every(Number.isSafeInteger)) return fail('Paramètres invalides.', 400)
+
+  const mix = await drawMix(catalog, settings, recent, playable).catch(() => null)
+  if (!mix) return fail('Trop peu d’extraits disponibles. Réessayez ou changez de thème.', 503)
+
+  const db = createClient<Database>(url, key)
+  const { level, family, seconds, count, jokers, scoring } = settings
+  const setId = crypto.randomUUID()
+  const oral = scoring === 'oral'
+  const tracks = mix.map(m => m.song.id)
+  const { error } = await db.from('quiz_sets').insert({
+    id: setId, mode: 'blind_test', avatar_theme: 'blind_mix',
+    name: ['Blind test', families[family], levels[level], count + ' titres', scoringModes[scoring], oral ? '' : seconds + ' s'].filter(Boolean).join(' · '),
+    description: oral ? createOral(setId, tracks, level === 'easy' ? 'artist' : 'title') : JSON.stringify({
+      scoring, hints: scoring === 'first' && jokers ? mix.map(m => musicHint(m.song)) : [],
+    }),
+  })
+  if (error) return fail('Impossible de préparer le blind test.', 503)
+  try {
+    if (oral) return await createTrainingSession(request, db, setId, false, tracks, true)
+    const questions = mix.map(({ song, body }, order) => ({
+      id: crypto.randomUUID(), quiz_set_id: setId, order, body,
+      question_type: 'blind_test' as const, audio_url: song.audio, audio_duration_sec: seconds,
+      reveal_artist: song.artist, reveal_title: song.title, reveal_cover_url: song.cover,
+    }))
+    await db.from('quiz_questions').insert(questions).throwOnError()
+    const choices = mix.flatMap(({ choices }, i) =>
+      choices.map(c => ({ ...c, question_id: questions[i].id }))
+    )
+    await db.from('quiz_choices').insert(choices).throwOnError()
+    return await createTrainingSession(request, db, setId, jokers, tracks)
+  } catch {
+    await db.from('quiz_sets').delete().eq('id', setId).eq('avatar_theme', 'blind_mix')
+    return fail('Création interrompue. Relancez le tirage.', 503)
+  }
+}

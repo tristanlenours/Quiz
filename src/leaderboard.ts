@@ -132,4 +132,16 @@ export async function purgeStaleTrainingGames(): Promise<void> {
     .delete()
     .eq('is_training', true)
     .lt('created_at', cutoff)
+  // D125. Seuls les tirages temporaires désormais sans session peuvent disparaître.
+  const { data } = await supabase.from('quiz_sets')
+    .select('id, quiz_games(id)')
+    .eq('avatar_theme', 'blind_mix')
+    .eq('mode', 'blind_test')
+    .lt('created_at', cutoff)
+    .is('quiz_games', null)
+  if (data?.length) {
+    await supabase.from('quiz_sets').delete()
+      .eq('avatar_theme', 'blind_mix')
+      .in('id', data.map(set => set.id))
+  }
 }

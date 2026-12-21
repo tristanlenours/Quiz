@@ -1,4 +1,6 @@
 import { FunPodiumAndAnalysis } from '@/components/FunPodiumAndAnalysis'
+import { useCeremony } from '@/components/Celebrations'
+import { compareStandings } from '@/jokers'
 import { resolveAvatarTheme } from '@/avatars'
 import { getUniverseTheme } from '@/themes'
 import {
@@ -13,12 +15,14 @@ import Confetti from 'react-confetti'
 import useWindowSize from 'react-use/lib/useWindowSize'
 
 export default function Results({
+  show,
   participants,
   quizSet,
   jokers,
   gameId,
 }: {
   participants: Participant[]
+  show: ReturnType<typeof useCeremony>
   quizSet: QuizSet
   jokers?: boolean
   gameId: string
@@ -39,7 +43,7 @@ export default function Results({
       if (error) {
         return alert(error.message)
       }
-      if (data) setGameResults(data)
+      if (data) setGameResults(data.sort(compareStandings))
     }
     getResults()
 
@@ -126,6 +130,7 @@ export default function Results({
 
       <div className="my-6">
         <FunPodiumAndAnalysis
+          show={show}
           gameId={gameId}
           gameResults={gameResults}
           participants={participants}
@@ -133,12 +138,19 @@ export default function Results({
       </div>
 
       <div className="text-center pb-4 flex justify-center gap-4">
-        <button
+        {theme.id === 'blind_mix' ? (
+          <Link
+            href="/host/dashboard#blind-test"
+            className="px-6 py-3 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 font-bold text-white"
+          >
+            🎧 Nouveau tirage
+          </Link>
+        ) : <button
           onClick={handleReplayGame}
           className="px-6 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 font-bold text-white shadow-lg transition"
         >
           🔄 Rejouer ce Pack
-        </button>
+        </button>}
         <Link
           href="/host/dashboard"
           className="inline-block px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-white transition"

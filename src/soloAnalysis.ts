@@ -499,6 +499,7 @@ const DISNEY_VOICE: Voice = {
 }
 
 const VOICES: Record<string, Voice> = {
+  blind_mix: LIVES_VOICE,
   love_actually: LOVE_ACTUALLY_VOICE,
   harry_potter: HARRY_POTTER_VOICE,
   retro_2026: RETRO_2026_VOICE,
@@ -528,6 +529,7 @@ export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
 }
 
 const TONES: Record<string, string> = {
+  blind_mix: "Tu es le DJ du blind test. Commente les scores avec humour, sans citer de titre ni d’artiste.",
   love_actually:
     "Tu es le maître de cérémonie vif, pince-sans-rire et chaleureux d'une soirée Love Actually. Fais des clins d'œil au film et au personnage incarné, sans jamais citer une chanson, un artiste, un CD, un lieu, une fête, un objet, un plat, un instrument ou une réplique précise du film, ni d'autre personnage que celui incarné par le joueur.",
   harry_potter:

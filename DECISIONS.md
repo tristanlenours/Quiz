@@ -73,6 +73,13 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I62** | 2026-12-20 | Documenter les Jokers en quiz et blind test et illustrer le mode dans un esprit de course arcade. | Demande auteur | Actif |
 | **I63** | 2026-12-20 | Mettre la tête du classement sous pression, permettre le renvoi par bouclier et distribuer une ou deux attaques collectives à la moitié basse en fin de partie. | Demande auteur | Actif |
 | **I64** | 2026-12-20 | Rééquilibrer le mode Jokers (esprit Mario Kart sans dénaturer le quiz) : recalibrer le Pari (`×1,5`/`×2`, −500 si faux ou abstention), renforcer l'Onde de choc (+500 Boost Étoile), sauter l'intermanche joker si plus aucun objet n'est en stock, attribuer aléatoirement au plus rapide de la manche précédente (sauf la dernière) l'un de 3 bonus (**Sablier 8 s**, **Peau de banane**, **Champi 2e chance**) avec annonces fun sur la TV, proposer un **avatar selfie** dans tous les salons live et créer une **page dédiée `/jokers`** résumant les règles. | Demande & arbitrage auteur | Actif |
+| **I67** | 2026-12-21 | Lancer un blind test rejouable puisé dans un grand catalogue, avec difficulté, thème facultatif, nombre de questions et compatibilité Jokers. Deviner l’artiste en facile, le titre en normal et difficile. | Demande et arbitrage auteur | Actif |
+| **I68** | 2026-12-21 | Proposer « Winner takes all » où la première bonne réponse remporte le point, ou « Quiz » avec 20 ou 30 secondes et un léger bonus de vitesse. | Demande auteur | Actif |
+| **I69** | 2026-12-21 | En Winner takes all, conserver 1 000 points par bonne réponse pour l’équilibre, adapter le bonus 50/50 et donner un indice sur la manche suivante. | Arbitrage auteur | Actif |
+| **I70** | 2026-12-21 | Ajouter un blind test oral. Après le même QR, chacun choisit joueur ou arbitre. Un seul arbitre obligatoire, avec corrigé et liste des joueurs sur son téléphone. La TV annonce qui a la main. Validation à 1 000 points ou refus et réouverture aux autres. | Demande et arbitrage auteur | Actif |
+| **I71** | 2026-12-21 | Pouvoir inviter deux joueurs simulés DeepSeek V4.1, un casual et un compétitif, pour tester les parties live avec les Jokers en production. | Demande auteur | Actif |
+| **I72** | 2026-12-21 | Célébrations du podium choisies sur les téléphones selon la place pendant le dernier récapitulatif, dont le champagne du premier sur le deuxième. Animation standard par défaut et réactions en direct. | Demande auteur | Actif |
+| **I73** | 2026-12-21 | Rendre les remontées et dégringolades visibles et amusantes entre les manches. | Demande auteur | Actif |
 
 ---
 
@@ -199,6 +206,14 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D117** | 2026-12-20 | Pression sur le leader et butin de fin de partie | Couronne dans le sélecteur. Onde de choc tirée dans la moitié basse, renvoi sans cumul. | Adopté |
 | **D118** | 2026-12-20 | Arbitrage auteur sur le butin (I63) | Une distribution dans le dernier tiers, 3 s sans cumul, bouclier indépendant utilisable une fois par tous. | Adopté |
 | **D119** | 2026-12-20 | Rééquilibrage Jokers, 3 bonus du plus rapide (Sablier, Banane, Champi), avatar selfie & page `/jokers` (I64) | Pari ramené à `×1,5 / ×2` (`−500` si faux ou abstention), Onde de choc + Boost Étoile `+500 pts`, intermanche joker sauté si 0 objet en stock ; le plus rapide des bonnes réponses (sauf dernière manche) gagne aléatoirement (déterministe via UUID de réponse) **Sablier 8 s** (`hourglass:<id>`), **Peau de banane** (`banana:<id>`) ou **Champi 2e chance** (`mushroom`, 500 pts), tous annoncés en direct sur TV et renvoyables par Bouclier (pour Sablier/Banane) ; **avatar selfie** (`POST /api/selfie-avatar`, `selfie_<hex>` dans `quiz-media/avatars/selfies/`) ouvert dans tous les salons live ; page dédiée `/jokers` liée depuis Studio et Salon TV. | Adopté |
+| **D124** | 2026-12-21 | Blind test à la carte (I67) | Catalogue iTunes France, tirage par artiste et historique local. Quatre titres du même artiste en difficile. | Adopté |
+| **D125** | 2026-12-21 | Session générée | Pack temporaire hors classement et hors éditeur, live avec ou sans Jokers. | Adopté |
+| **D126** | 2026-12-21 | Deux barèmes pour le blind test (I68) | Quiz classique ou première bonne réponse enregistrée. | Barème remplacé par D127 |
+| **D127** | 2026-12-21 | Équilibre Winner takes all (I69) | 1 000 points de base, Jokers actifs et indice sur la prochaine piste à la place du ticket supplémentaire. | Adopté |
+| **D128** | 2026-12-21 | Buzzer oral (I70) | Salon commun avec un arbitre obligatoire, décision manuelle, rebond et podium des joueurs. | Adopté |
+| **D129** | 2026-12-21 | Bots de répétition (I71) | Deux participants facultatifs dans les salons Jokers, modèle serveur DeepSeek V4.1 Flash et actions selon le stock réel. | Adopté |
+| **D130** | 2026-12-21 | Podium interactif (I72) | Dernier récapitulatif, figures par place et réactions éphémères sur la TV. | Adopté |
+| **D131** | 2026-12-21 | Intermanches (I73) | Comparer les classements avant et après la manche, animer les écarts sur la TV. | Adopté |
 
 ---
 
@@ -215,6 +230,58 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-21 — D131 — Remontées et dégringolades
+
+- **Contexte.** I73 demande du rythme entre les manches sans interrompre les Jokers.
+- **Décision.** Sur la TV live, comparer les places en retirant les points de la manche du total, y compris les pénalités. Signaler les plus grandes variations, ou une tête stable. Aucun mouvement fictif à la première manche. Même départage du QCM par identifiant sur TV, téléphones et résultat. Conserver les ex æquo à l’oral.
+- **Alternatives écartées.** Pas de nouvelle phase ni de délai obligatoire, pas de calcul à partir des clics ou d’un précédent écran qui manquerait après rechargement.
+
+### 2026-12-21 — D130 — Célébrations
+
+- **Contexte.** I72 prévoit des choix facultatifs par place et une animation par défaut.
+- **Décision.** En quiz live et blind test, choix pendant le dernier récapitulatif, réactions au podium. Transmission éphémère par Realtime, figures prédéfinies validées selon le rang sur la TV. Le premier peut arroser le deuxième, le deuxième se protéger ou riposter et le troisième lancer la fête. Les autres encouragent le podium. Entrée standard en l’absence de choix. Respect de la réduction des animations.
+- **Alternatives écartées.** Aucun vote obligatoire ni enregistrement permanent, aucune écriture de score ou de Joker. Un rechargement de la TV peut rétablir la cérémonie standard. Les mini-jeux et le solo conservent leurs finales.
+
+### 2026-12-21 — D129 — Bots de répétition
+
+- **Contexte.** I71 demande de tester le live même sans réunir plusieurs téléphones.
+- **Décision.** Un bot Casual et un bot Compétitif ajoutables et retirables au salon par l’hôte authentifié. Réservés aux parties live Jokers en training. Même moteur de réponses, délais après apparition des choix, barème, inventaire, défenses et validation serveur que les humains. La TV pilote les actions tant qu’elle reste ouverte.
+- **Modèle.** Une seule demande DeepSeek V4.1 Flash par manche pour les deux profils, via OpenRouter ou l’API directe. Envoyer la question et les propositions mélangées, sans corrigé, médias, noms de joueurs ni identifiants. Simuler la reconnaissance musicale, la vitesse, les hésitations et les erreurs. Repli local signalé si indisponibilité, sans attendre au-delà de l’écoute.
+- **Alternatives écartées.** Pas de bots dans les records, d’inscription depuis une manette, d’arbitre automatisé, de nouveau barème ni de tâche persistante sur Railway.
+
+### 2026-12-21 — D128 — Blind test oral
+
+- **Contexte.** I70 complète les deux QCM avec une épreuve à voix haute. Le même QR ou PIN donne accès aux deux rôles.
+- **Décision auteur.** Un seul arbitre volontaire hors classement. Il voit le corrigé, les joueurs et la main. La première demande acceptée met la musique en pause et s’affiche sur la TV. Validation +1 000 ou refus excluant le joueur de cet extrait. Réouverture si un autre joueur reste en lice.
+- **Mise en œuvre.** Session live training −4, état temporaire signé dans la description du tirage oral. Écriture conditionnelle sur l’état précédent pour les inscriptions, buzz et décisions. Identité par navigateur et par partie. Realtime sur la session et relecture périodique. Aucune question QCM pour cette variante. L’arbitre peut passer une piste et piloter l’enchaînement. Son et pochette sur la TV uniquement, corrigé texte privé avant révélation.
+- **Alternatives écartées.** Pas de deuxième QR, d’arbitre désigné par la TV, de cumul de points pour une piste ni de jokers modifiant la décision de l’arbitre.
+
+### 2026-12-21 — D126 — Deux barèmes pour le blind test
+
+- **Contexte.** I68 complète D125. Le barème est indépendant du niveau, du thème et du temps de réponse (20 ou 30 secondes après les 5 secondes d’écoute).
+- **Décision.** Stocker le mode dans la description des tirages `blind_mix`. Quiz conserve D82 et tous les Jokers. En Winner takes all, chaque bonne réponse tente une insertion avec l’UUID de la question comme clé primaire de réponse. Une question générée appartient à une seule session. PostgreSQL départage les arrivées concurrentes. La TV clôt au premier succès, à épuisement des essais ou du temps et scelle les absences. Les erreurs ne coupent pas la musique des autres.
+- **Équilibre. Remplacé par D127.** Un seul point, sans Pari ni Boost Étoile. Les attaques, défenses, 50/50 et secondes chances restent disponibles.
+- **Alternatives écartées.** Comparer des horloges de téléphones ou attribuer les points puis les reprendre aux perdants.
+
+### 2026-12-21 — D127 — Équilibre Winner takes all
+
+- **Contexte.** I69 conserve l’échelle de points des Jokers. Une victoire donne mécaniquement une seule bonne réponse et rendrait le 50/50 quasi permanent.
+- **Décision.** En Winner takes all, 1 000 points de base au premier, sans bonus de vitesse. Les modificateurs du Pari, de l’Onde et du Champi restent ceux de D119. Un pari non remporté coûte 500 points. Ticket 50/50 initial conservé, aucun rechargement. L’indice musical porte sur le style et la décennie de l’édition iTunes, parfois différente de la première sortie. Aucun titre ni nom d’artiste dans cet indice.
+- **Alternatives écartées.** Supprimer les modificateurs de points ou recharger le ticket à chaque manche.
+
+### 2026-12-21 — D124 — Blind test à la carte
+
+- **Contexte.** I67 demande des parties variées et une difficulté qui change la question.
+- **Décision.** Catalogue serveur issu des résultats iTunes France par artiste, filtrés et dédoublonnés. Sélection libre ou famille musicale. Un artiste et un titre distincts par manche. Priorité aux morceaux absents de l’historique du navigateur hôte, puis aux plus anciens. Extraits vérifiés avant création.
+- **Arbitrage auteur.** En facile, retrouver l’artiste. En normal et difficile, retrouver le titre. Pour graduer la difficulté, privilégier les premiers résultats en facile, proposer des titres de la même famille en normal et du même artiste en difficile. Le rang de recherche est un indice approximatif de notoriété.
+- **Alternatives écartées.** Alterner systématiquement artiste et titre, interroger la recherche musicale à chaque manche ou demander à un modèle de deviner les métadonnées.
+
+### 2026-12-21 — D125 — Session générée
+
+- **Contexte.** Un tirage unique ne se compare pas aux packs classés. Les Jokers s’appuient sur les questions et réponses live en base.
+- **Décision.** De 2 à 30 manches en training, avec ou sans Jokers, moteur et barème existants. Univers `blind_mix` avec les avatars de cinéma, ambiance du salon sans réponse du catalogue. Le serveur crée un pack temporaire par lancement. Nettoyage à 24 h avec le training. Seul le catalogue est durable. Le podium propose un nouveau tirage depuis le Studio.
+- **Alternatives écartées.** Modifier un pack partagé, synchroniser chaque tirage dans packs/ ou maintenir une seconde implémentation des Jokers.
 
 ### 2026-10-24 — D01 : Adoption de `supabase-community/kahoot-alternative` (Next.js / React)
 - **Contexte** : Trois pistes étaient envisagées : (A) serveur Node.js pur calqué sur `DraftMaster`, (B) le projet officiel `supabase-community/kahoot-alternative` en Next.js / React / Supabase, ou (C) `Rahoot` en Socket.io + JSON.

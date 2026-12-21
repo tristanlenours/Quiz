@@ -1,6 +1,7 @@
 'use client'
 
 import { GROOVE_SEQUENCE_MARKER } from '@/groove'
+import { ORAL_SEQUENCE } from '@/blind/oral'
 import { WRAP_SEQUENCE_MARKER } from '@/wrap'
 import { supabase } from '@/types/types'
 import Link from 'next/link'
@@ -40,6 +41,11 @@ export default function Home() {
     const data = (games ?? []).find((g) => g.play_mode !== 'solo')
     if (!data) {
       setErrorMsg('Aucune partie trouvée avec ce code PIN.')
+      return
+    }
+
+    if (data.current_question_sequence === ORAL_SEQUENCE) {
+      router.push(`/oral/${data.id}`)
       return
     }
 

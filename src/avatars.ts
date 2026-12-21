@@ -622,6 +622,11 @@ export const AVATAR_THEMES: Record<
     label: '🎬 Scènes musicales de films (15 acteurs)',
     avatars: SCENES_FILMS_AVATARS,
   },
+  blind_mix: {
+    id: 'blind_mix',
+    label: '🎧 Blind test à la carte',
+    avatars: SCENES_FILMS_AVATARS,
+  },
   la_noelle: {
     id: 'la_noelle',
     label: '🎄 La Noëlle (15 figures des films de Noël)',

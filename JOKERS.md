@@ -4,11 +4,21 @@
 
 Page web dédiée aux règles : **`/jokers`** (accessible depuis le Studio Hôte et le Salon TV).
 
+## Répéter avec des bots
+
+Dans le Studio, lancez une partie **Jokers**. Sur la TV, ajoutez ou retirez **Casual** et **Compétitif** avant de démarrer. Les deux peuvent jouer seuls ou avec des humains. La TV reste ouverte et l’hôte clôt les Jokers comme d’habitude. Aucun score n’entre dans les records.
+
+Casual hésite et privilégie les aides. Compétitif répond plus vite et vise le leader. Ils peuvent se tromper, utiliser leur stock de Jokers, subir des attaques et riposter. Le badge TV indique **DeepSeek V4.1** ou **Simulation locale** si le modèle est indisponible. Une demande par manche contient le texte et les quatre propositions. La reconnaissance des médias est simulée.
+
+Le serveur utilise `DEEPSEEK_API_KEY` ou, via OpenRouter, `OPENROUTER_PREMIUM_API_KEY` puis `OPENROUTER_API_KEY` selon les clés présentes. Le test `npx playwright test tests/e2e/blind-bots.spec.ts` peut déclencher deux appels facturés si une clé est configurée.
+
 ## À lire à voix haute avant de commencer
 
 > La première manche se joue normalement. Ensuite, regardez le thème annoncé sur la TV. À chaque manche (sauf la dernière), le plus rapide des bonnes réponses gagne aléatoirement un bonus : **Sablier**, **Peau de banane** ou **Champi**. Sur votre téléphone, vous pouvez miser sur votre réponse, attaquer un adversaire, utiliser un 50/50, croquer un Champi ou passer. La couronne montre qui est en tête. Gardez un œil sur les attaques ! Même après avoir joué, vous pouvez riposter une fois avec votre bouclier. Un joueur de la moitié basse recevra l’unique Onde de choc (+500 pts bonus) dans le dernier tiers. Si vous êtes seul à trouver la bonne réponse, vous gagnez un 50/50 !
 
 ## Piloter la soirée
+
+Dans **Blind test à la carte**, le mode Quiz conserve les règles ci-dessus. En **Winner takes all**, la première bonne réponse clôt la manche et rapporte 1 000 points avant les effets des Jokers. Un pari perdu ou sans réponse coûte 500 points. Chacun a un seul ticket 50/50. Le gagnant reçoit un indice sur la prochaine piste à la place du ticket supplémentaire.
 
 1. Dans le **Studio Hôte**, choisissez le pack puis **🃏 Jokers · hors classement** (le bouton **📖 Règles Jokers** ouvre `/jokers`). Les joueurs rejoignent le Salon par PIN ou QR code — avec un avatar de l’univers ou leur propre **📸 selfie**. Le mode est réservé au live.
 2. Faites jouer la première question. À la révélation, la TV affiche le classement, le bonus remporté par le plus rapide et un indice sur la manche suivante. Les joueurs font **un choix définitif**, avec une riposte possible en plus, sur leur téléphone. Ceux qui passent gardent tous leurs jokers.

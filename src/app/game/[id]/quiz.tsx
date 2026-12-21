@@ -1,18 +1,16 @@
 import { JokerHand } from '@/components/JokerBar'
+import { CelebrationControls } from '@/components/Celebrations'
 import { nextTheme, useJokers } from '@/useJokers'
 import {
-  betScore,
   compareStandings,
   effects,
   hasAnyJokerAvailable,
   HOURGLASS_MS,
-  MUSHROOM_SCORE,
-  WAVE_BONUS,
 } from '@/jokers'
 import { shuffleChoicesForGame } from '@/choiceOrder'
 import { getParticipantIdentity } from '@/avatars'
 import { QUESTION_ANSWER_TIME, getChoiceRevealMs } from '@/constants'
-import { computeAnswerScore } from '@/scoring'
+import { livePoints, recordLiveAnswer } from '@/liveAnswers'
 import {
   Choice,
   GameResult,
@@ -24,6 +22,8 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { ColorFormat, CountdownCircleTimer } from 'react-countdown-circle-timer'
 
 export default function Quiz({
+  first = false,
+  nextHint,
   question,
   jokerQuestions,
   questionCount,
@@ -32,6 +32,8 @@ export default function Quiz({
   isAnswerRevealed,
   themeId,
 }: {
+  first?: boolean
+  nextHint?: string
   question: Question
   jokerQuestions?: Question[]
   questionCount: number
@@ -108,7 +110,7 @@ export default function Quiz({
   const canUseAnyJoker = Boolean(
     next &&
       history?.[question.order] &&
-      hasAnyJokerAvailable(history, players.map((p) => p.id), questionCount)
+      hasAnyJokerAvailable(history, players.map((p) => p.id), questionCount, first)
   )
   // Même délai que l'Écran Hôte, qui reste maître via le broadcast `show_choices` (D27, D83)
   const choiceRevealMs = getChoiceRevealMs(themeId)
@@ -124,10 +126,10 @@ export default function Quiz({
       .order('total_score', { ascending: false })
 
     if (data) {
-      if (jokerQuestions) data.sort(compareStandings)
+      data.sort(compareStandings)
       setLeaderboard(data)
     }
-  }, [gameId, jokerQuestions])
+  }, [gameId])
 
   useEffect(() => {
     fetchLiveStandings()
@@ -206,39 +208,16 @@ export default function Quiz({
 
     setChosenChoice(choice)
 
-    const now = Date.now()
-    const base = computeAnswerScore(
-      choice.is_correct,
-      now - questionStartTime,
-      answerDurationMs
-    )
-
-    const score =
-      mushroom && mushroomTriedId
-        ? choice.is_correct
-          ? MUSHROOM_SCORE
-          : 0
-        : action === 'bet'
-          ? betScore(base, now - questionStartTime)
-          : waveBoost && choice.is_correct
-            ? base + WAVE_BONUS
-            : base
-    setEarnedScore(score)
-
-    const { error } = await supabase.from('quiz_answers').upsert(
-      {
-        participant_id: playerId,
-        question_id: question.id,
-        choice_id: choice.id,
-        score,
-      },
-      { onConflict: 'participant_id,question_id', ignoreDuplicates: Boolean(jokerQuestions) }
-    )
-    if (error) {
+    const score = livePoints(choice.is_correct, Date.now() - questionStartTime, answerDurationMs,
+      first, action, waveBoost, Boolean(mushroom && mushroomTriedId))
+    if (!first) setEarnedScore(score)
+    const { error } = await recordLiveAnswer(playerId, question.id, choice, score, first, Boolean(jokerQuestions))
+    if (error && !(first && error.code === '23505')) {
       setChosenChoice(null)
       alert(error.message)
       return
     }
+    if (first) setEarnedScore(error ? (action === 'bet' ? -500 : 0) : score)
     fetchLiveStandings()
   }
 
@@ -298,7 +277,7 @@ export default function Quiz({
 
       <div className="text-center pt-3 px-4 flex-shrink-0">
         <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/10 text-rose-300 text-[11px] font-bold uppercase tracking-wider mb-1.5">
-          {isBlindTest ? '🎵 Blind Test' : '🎬 Manche'} {question.order + 1}/
+          {first ? '⚡ Première bonne réponse' : isBlindTest ? '🎵 Blind Test' : '🎬 Manche'} {question.order + 1}/
           {questionCount}
         </div>
         <h2 className="text-lg md:text-xl bg-white text-slate-900 font-black mx-auto p-3.5 rounded-2xl block shadow">
@@ -427,7 +406,7 @@ export default function Quiz({
       )}
 
       {isAnswerRevealed && (
-        <div className={`flex-grow overflow-y-auto flex flex-col items-center p-4 space-y-3 ${jokerQuestions ? '[&>*]:shrink-0' : 'justify-center'}`}>
+        <div className={`flex-grow overflow-y-auto flex flex-col items-center p-4 space-y-3 ${jokerQuestions || question.order + 1 === questionCount ? '[&>*]:shrink-0' : 'justify-center'}`}>
           {/* Résultat de la manche avec l'avatar du joueur */}
           <div className="flex items-center gap-3.5 bg-slate-800/90 border border-white/15 px-5 py-3.5 rounded-2xl shadow-xl max-w-sm w-full">
             <div className="relative flex-shrink-0">
@@ -454,7 +433,9 @@ export default function Quiz({
             </div>
             <div className="text-left">
               <div className="text-xl font-black text-white">
-                {chosenChoice?.is_correct
+                {first && earnedScore <= 0
+                  ? action === 'bet' ? 'Pari perdu · −500 pts' : chosenChoice?.is_correct ? 'Bonne réponse, trop tard !' : 'Pas de point'
+                  : chosenChoice?.is_correct
                   ? `Exact ! +${earnedScore} pts`
                   : earnedScore < 0 || (action === 'bet' && !chosenChoice)
                     ? 'Pari perdu · −500 pts'
@@ -468,9 +449,17 @@ export default function Quiz({
             </div>
           </div>
 
+          {question.order + 1 === questionCount && myRank && (
+            <CelebrationControls gameId={gameId} player={playerId} rank={myRank} hasSecond={leaderboard.length > 1} />
+          )}
+          {next && first && nextHint && earnedScore > 0 && (
+            <div className="max-w-sm w-full rounded-xl border border-teal-300/40 bg-teal-950 p-3 text-center text-teal-100 font-bold">
+              🎧 Indice pour la suite · {nextHint}
+            </div>
+          )}
           {next && (history?.[question.order] && !offline ? (
             canUseAnyJoker ? (
-              <JokerHand total={questionCount} gameId={gameId} sessionId={participant.client_session_id} players={players} history={history} theme={nextTheme(next)} id={playerId} questionId={question.id} />
+              <JokerHand first={first} total={questionCount} gameId={gameId} sessionId={participant.client_session_id} players={players} history={history} theme={nextTheme(next)} id={playerId} questionId={question.id} />
             ) : (
               <div className="text-xs font-bold text-slate-300 bg-slate-800/80 px-4 py-2 rounded-xl border border-white/10">
                 Prochaine manche : {nextTheme(next)} · Plus de jokers en réserve

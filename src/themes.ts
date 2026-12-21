@@ -418,6 +418,23 @@ const DISNEY_THEME: UniverseTheme = {
 }
 
 const THEMES: Record<string, UniverseTheme> = {
+  blind_mix: {
+    ...LIVES_THEME,
+    id: 'blind_mix',
+    universe: 'Blind test à la carte',
+    avatars: getThemeAvatars('blind_mix'),
+    hostLobbyBadge: '🎧 BLIND TEST À LA CARTE',
+    hostLobbyIntro: 'choisissez votre star du grand écran',
+    hostLobbyEmpty: 'Scannez le QR code pour rejoindre la piste !',
+    hostLobbyQuote: '« C’est facile, je l’ai sur le bout de la langue… »',
+    playerRegisterBadge: '🎧 Blind test à la carte',
+    playerRegisterMissing: 'Choisis ta star !',
+    playerLobbyBadge: '🎧 En attendant le premier extrait',
+    lobbyPlaylist: MARQUES_THEME.lobbyPlaylist,
+    podiumTrack: POP_CULTURE_THEME.podiumTrack,
+    quizModeLabel: '🎧 Blind test',
+    debriefBadge: '🎧 Le débrief du DJ & Trophées',
+  },
   love_actually: LOVE_ACTUALLY_THEME,
   harry_potter: HARRY_POTTER_THEME,
   retro_2026: RETRO_2026_THEME,

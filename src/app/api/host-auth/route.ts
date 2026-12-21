@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { grantStudioAccess } from '../liveSession'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,7 +43,9 @@ export async function POST(request: Request) {
     const candidate =
       typeof body?.password === 'string' ? body.password.trim() : ''
     if (candidate === sitePassword) {
-      return NextResponse.json({ ok: true })
+      const response = NextResponse.json({ ok: true })
+      grantStudioAccess(response, request)
+      return response
     }
     return NextResponse.json(
       { ok: false, error: 'Mot de passe incorrect' },

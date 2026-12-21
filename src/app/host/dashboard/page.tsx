@@ -1,6 +1,7 @@
 'use client'
 
 import { resolveAvatarTheme } from '@/avatars'
+import BlindStudio from '@/blind/Studio'
 import { DEFAULT_QUESTION_DURATION_SEC } from '@/constants'
 import { GROOVE_SEQUENCE_MARKER } from '@/groove'
 import { WRAP_SEQUENCE_MARKER } from '@/wrap'
@@ -129,6 +130,7 @@ export default function HostDashboardPage() {
     const { data, error } = await supabase
       .from('quiz_sets')
       .select(`*, questions:quiz_questions(*, choices:quiz_choices(*))`)
+      .neq('avatar_theme', 'blind_mix')
       .order('created_at', { ascending: false })
 
     setLoading(false)
@@ -798,6 +800,12 @@ export default function HostDashboardPage() {
               </button>
             </div>
           </div>
+
+          <BlindStudio onUnlock={() => {
+            window.sessionStorage.removeItem('quiz_host_unlocked')
+            setPasswordInput('')
+            setIsUnlocked(false)
+          }} />
 
           {quizSets.length === 0 && !dbMissingTableError && (
             <div className="p-12 text-center bg-slate-900/60 border border-white/10 rounded-3xl space-y-4">

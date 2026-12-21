@@ -1,6 +1,7 @@
 'use client'
 
-import { isJokerGame } from '@/jokers'
+import { compareStandings, isJokerGame } from '@/jokers'
+import { CelebrationControls } from '@/components/Celebrations'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -12,6 +13,7 @@ import { FunPodiumAndAnalysis } from '@/components/FunPodiumAndAnalysis'
 import { GROOVE_SEQUENCE_MARKER } from '@/groove'
 import { WRAP_SEQUENCE_MARKER } from '@/wrap'
 import { getUniverseTheme } from '@/themes'
+import { readMix } from '@/blind/mix'
 import {
   Game,
   GameResult,
@@ -43,6 +45,7 @@ export default function PlayerGamePage({
   const [currentQuestionSequence, setCurrentQuestionSequence] = useState(0)
   const [isAnswerRevealed, setIsAnswerRevealed] = useState(false)
   const [themeId, setThemeId] = useState<string | null>(null)
+  const [mix, setMix] = useState(() => readMix())
 
   // Thème d'avatars du pack (D21/D29), nécessaire dès le salon avant inscription
   useEffect(() => {
@@ -72,6 +75,7 @@ export default function PlayerGamePage({
         return
       }
       const resolved = resolveAvatarTheme(set)
+      setMix(readMix(set))
       setThemeId(resolved)
       preloadAvatarImages(resolved)
     }
@@ -186,10 +190,13 @@ export default function PlayerGamePage({
           <div className="min-h-[100dvh] bg-slate-950" />
         ))}
       {currentScreen === Screens.quiz &&
+        themeId &&
         questions &&
         questions[currentQuestionSequence] &&
         participant && (
           <Quiz
+            first={mix.first}
+            nextHint={mix.hints[currentQuestionSequence + 1]}
             jokerQuestions={jokers ? questions : undefined}
             key={questions[currentQuestionSequence].id}
             question={questions[currentQuestionSequence]}
@@ -236,6 +243,7 @@ function Results({
 
       if (pData) setAllParticipants(pData)
       if (resData) {
+        resData.sort(compareStandings)
         setGameResults(resData)
         const idx = resData.findIndex(
           (r) => r.participant_id === participant.id
@@ -317,6 +325,8 @@ function Results({
         )}
       </div>
 
+      {rank && <CelebrationControls gameId={gameId} player={participant.id} rank={rank}
+        hasSecond={gameResults.length > 1} final />}
       {/* Podium Top 3, Débrief IA / Déterministe & Classement complet */}
       <FunPodiumAndAnalysis
         gameId={gameId}

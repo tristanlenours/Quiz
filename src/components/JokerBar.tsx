@@ -31,7 +31,7 @@ function Item({ kind }: { kind: keyof typeof positions }) {
   )
 }
 
-export function JokerRules() {
+export function JokerRules({ first = false }: { first?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   return (
     <>
@@ -79,8 +79,8 @@ export function JokerRules() {
           <div className="rounded-2xl bg-violet-950 p-4">
             <Item kind="half" /> <b>50/50</b>
             <br />
-            Gardez deux choix. Si vous êtes seul à trouver, vous gagnez un
-            ticket (jusqu’à deux en réserve).
+            Gardez deux choix. {first ? 'Un seul ticket pour toute la partie. Le gagnant reçoit un indice sur la prochaine piste.' :
+              'Si vous êtes seul à trouver, vous gagnez un ticket (jusqu’à deux en réserve).'}
           </div>
           <div className="rounded-2xl bg-cyan-950 p-4">
             <Item kind="shield" /> <b>Bouclier</b>
@@ -119,6 +119,7 @@ export function JokerRules() {
 
 type Player = { id: string; nickname: string }
 type Props = {
+  first?: boolean
   total: number
   players: Player[]
   history: Round[]
@@ -126,6 +127,7 @@ type Props = {
 }
 
 export function JokerTV({
+  first,
   players,
   history,
   theme,
@@ -136,7 +138,7 @@ export function JokerTV({
   const { drop, leader } = race(history, total)
   const name = (id?: string) => players.find((p) => p.id === id)?.nickname
   const wave = players.find((p) => effects(round, p.id).action === 'wave')
-  const winner = players.find((p) => inventory(history, p.id).earned)
+  const winner = players.find((p) => inventory(history, p.id, first).earned)
   const fastest = fastestBonus(round)
 
   const announcements: string[] = []
@@ -246,6 +248,7 @@ export function JokerTV({
 }
 
 export function JokerHand({
+  first,
   players,
   history,
   theme,
@@ -264,7 +267,7 @@ export function JokerHand({
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const round = history[history.length - 1]
-  const stock = inventory(history, id)
+  const stock = inventory(history, id, first)
   const { leader, available, drop } = race(history, total)
   const { action, attackers, shielded, closed, hourglass, banana } = effects(
     round,

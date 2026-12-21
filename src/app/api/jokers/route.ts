@@ -1,8 +1,9 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
+import { createTrainingSession, ownsJokerGame } from '../liveSession'
+import { readMix } from '@/blind/mix'
 import { createClient } from '@supabase/supabase-js'
 import { Database } from '@/types/supabase'
-import { effects, inventory, race, isJokerGame, jokerGameId } from '@/jokers'
+import { effects, inventory, race, isJokerGame } from '@/jokers'
 
 const refused = () => Response.json({ ok: false }, { status: 409 })
 
@@ -17,44 +18,23 @@ export async function POST(request: NextRequest) {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
   if (!key || !url) return Response.json({ ok: false }, { status: 503 })
   const db = createClient<Database>(url, key)
-  const hostToken = (id: string) =>
-    createHmac('sha256', key)
-      .update('quiz-jokers-host:' + id)
-      .digest()
   if (action === 'create' && typeof setId === 'string') {
-    const id = jokerGameId()
-    const { error } = await db.from('quiz_games').insert({
-      id,
-      quiz_set_id: setId,
-      play_mode: 'live',
-      is_training: true,
-    })
-    if (error) return refused()
-    const response = NextResponse.json({ id })
-    response.cookies.set('joker-' + id, hostToken(id).toString('hex'), {
-      httpOnly: true,
-      sameSite: 'strict',
-      path: '/api/jokers',
-      maxAge: 86400,
-      secure: request.nextUrl.protocol === 'https:',
-    })
-    return response
+    const { data: set } = await db.from('quiz_sets').select('avatar_theme').eq('id', setId).single()
+    if (!set || set.avatar_theme === 'blind_mix') return refused()
+    return createTrainingSession(request, db, setId, true).catch(refused)
   }
   if (typeof action !== 'string' || typeof gameId !== 'string') return refused()
   if (['freeze', 'finish', 'replay'].includes(action)) {
-    const token = Buffer.from(
-      request.cookies.get('joker-' + gameId)?.value || '',
-      'hex',
-    )
-    if (token.length !== 32 || !timingSafeEqual(token, hostToken(gameId)))
-      return refused()
+    if (!ownsJokerGame(request, gameId)) return refused()
   }
   const { data: game } = await db
     .from('quiz_games')
-    .select('*')
+    .select('*,quiz_sets(avatar_theme,description)')
     .eq('id', gameId)
     .single()
   if (!game || !isJokerGame(game)) return refused()
+  const { first } = readMix(game.quiz_sets)
+  if (first && action === 'replay') return refused()
   if (action === 'replay' && game.phase === 'result') {
     const { data } = await db
       .from('quiz_participants')
@@ -101,6 +81,8 @@ export async function POST(request: NextRequest) {
   )
     return refused()
   const ids = players.map((p) => p.id)
+  if (players.some(p => p.id === playerId && p.client_session_id.startsWith('bot:')) &&
+      !ownsJokerGame(request, gameId)) return refused()
   const update = (text_answer: string) =>
     db
       .from('quiz_answers')
@@ -147,7 +129,7 @@ export async function POST(request: NextRequest) {
       ? refused()
       : Response.json({ ok: true })
   }
-  const stock = inventory(rounds, playerId)
+  const stock = inventory(rounds, playerId, first)
   const previous = rounds[i].find(
     (p) => p.participant_id === playerId,
   )?.text_answer

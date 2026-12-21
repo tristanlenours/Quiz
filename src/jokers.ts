@@ -180,7 +180,7 @@ export function effects(round: Round, id: string) {
   }
 }
 
-export function inventory(history: Round[], id: string) {
+export function inventory(history: Round[], id: string, first = false) {
   let half = 1,
     attack = true,
     shield = true,
@@ -193,6 +193,7 @@ export function inventory(history: Round[], id: string) {
   for (const round of history) {
     const correct = round.filter((p) => p.score > 0)
     earned =
+      !first &&
       round.length > 1 &&
       correct.length === 1 &&
       correct[0].participant_id === id &&
@@ -232,10 +233,11 @@ export function hasAnyJokerAvailable(
   history: Round[],
   playerIds: string[],
   total: number,
+  first = false,
 ) {
   const { available } = race(history, total)
   return playerIds.some((id) => {
-    const s = inventory(history, id)
+    const s = inventory(history, id, first)
     return (
       s.bet ||
       s.half > 0 ||

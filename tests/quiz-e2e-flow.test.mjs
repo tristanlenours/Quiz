@@ -1276,3 +1276,134 @@ test('18. Onde de choc (D118) — tirage unique, bas du classement et bouclier i
   assert.equal(effects(shots,'e').blockMs,3000)
   assert.equal(effects(shots,'e').reflected,true)
 })
+
+test('Blind test · catalogue, niveaux, historique et extraits indisponibles', async () => {
+  const { defaults, drawMix, validSettings, levels, families, musicHint } = await import('../src/blind/mix.ts')
+  const catalog = JSON.parse(fs.readFileSync('src/blind/catalog.json', 'utf8'))
+  assert.ok(catalog.length > 8000)
+  assert.equal(new Set(catalog.map(t => t.audio)).size, catalog.length)
+  assert.equal(new Set(catalog.map(t => t.id)).size, catalog.length)
+  for (const t of catalog) {
+    assert.ok(t.audio.startsWith('https://audio-ssl.itunes.apple.com/'))
+    assert.match(t.cover, /^https:\/\/is\d+-ssl\.mzstatic\.com\/.*600x600bb/)
+    assert.ok(!['Take Five', 'Feeling Good', 'Don’t Stop Believin’'].includes(t.title))
+    assert.ok(t.family !== 'all' && families[t.family])
+    assert.match(musicHint(t), /années \d{4}$/)
+  }
+  for (const change of [{ count: 31 }, { count: 1.5 }, { family: 'constructor' }, { seconds: 0 }, { scoring: 'oral', jokers: true }]) {
+    assert.equal(validSettings({ ...defaults, ...change }), false)
+  }
+  for (const level of Object.keys(levels)) {
+    for (const family of Object.keys(families)) {
+      const settings = { ...defaults, count: 30, level, family }
+      const recent = []
+      for (let i = 0; i < 2; i++) {
+        let failed
+        const mix = await drawMix(catalog, settings, recent, async t => {
+          if (!failed) failed = t.id
+          return failed !== t.id
+        })
+        assert.equal(mix.length, 30)
+        assert.equal(new Set(mix.map(m => m.song.artist)).size, 30)
+        assert.equal(new Set(mix.map(m => m.song.title)).size, 30)
+        for (const { song, choices } of mix) {
+          assert.ok(!recent.includes(song.id) && song.id !== failed)
+          assert.ok(family === 'all' || family === song.family)
+          assert.equal(new Set(choices.map(c => c.body)).size, 4)
+          assert.equal(choices.length, 4)
+          assert.deepEqual(choices.filter(c => c.is_correct).map(c => c.body),
+            [level === 'easy' ? song.artist : song.title])
+          if (level === 'hard') {
+            for (const c of choices) assert.ok(catalog.some(t => t.artist === song.artist && t.title === c.body))
+          }
+          recent.push(song.id)
+        }
+      }
+    }
+  }
+  await assert.rejects(() => drawMix(catalog, defaults, [], async () => false))
+})
+
+test('Blind test · un seul 50/50 en Winner takes all, barème Joker conservé', async () => {
+  const { inventory, betScore } = await import('../src/jokers.ts')
+  const history = [[{ id: 'a', participant_id: 'a', score: 1000 }, { id: 'b', participant_id: 'b', score: 0 }]]
+  assert.equal(inventory(history, 'a', true).half, 1)
+  assert.equal(inventory(history, 'a').half, 2)
+  assert.equal(betScore(1000, 1000), 2000)
+  assert.equal(betScore(1000, 3000), 1500)
+})
+
+test('Podium · figures par place, remontée, pénalité et égalité orale', async () => {
+  const { optionsFor, swings } = await import('../src/celebrations.ts')
+  const keys = rank => optionsFor(rank, true).map(([key]) => key)
+  assert.ok(keys(1).includes('champagne'))
+  assert.ok(!optionsFor(1, false).some(([key]) => key === 'champagne'))
+  assert.ok(keys(2).includes('umbrella'))
+  assert.ok(keys(3).includes('rocket'))
+  assert.deepEqual(keys(15), ['clap', 'hearts'])
+  const rows = [
+    { id: 'a', score: 2000, earned: 1000 },
+    { id: 'b', score: 1500, earned: 0 },
+    { id: 'c', score: 1200, earned: -500 },
+  ]
+  const { up, down } = swings(rows)
+  assert.equal(up.delta, 2)
+  assert.equal(down.delta, -2)
+  const oral = swings([{ id: 'a', score: 1000, earned: 1000 }, { id: 'b', score: 1000, earned: 0 }], true)
+  assert.equal(oral.up.delta, 1)
+  assert.equal(oral.down, undefined)
+})
+
+test('Bots · délais, reconnaissance, priorités et stock de Jokers', async () => {
+  const { decision, botPick, botAction } = await import('../src/bots.ts')
+  const casual = decision('casual', { pick: 1, delay: -50, certainty: 1, tactic: 'half' })
+  const pro = decision('competitive', { delay: 50000, tactic: 'attack' })
+  assert.equal(casual.delay, 2900)
+  assert.equal(casual.certainty, 0.7)
+  assert.equal(pro.delay, 3900)
+  const options = [{ is_correct: true }, { is_correct: false }]
+  assert.equal(botPick(casual, options, false, () => 0), options[1])
+  assert.equal(botPick(casual, options, true, () => 0), options[0])
+  assert.equal(botPick(casual, options, true, () => 0.99), options[1])
+  const stock = { attack: true, half: 1 }
+  assert.equal(botAction(casual, stock, 'bob'), 'half')
+  assert.equal(botAction(pro, stock, 'bob'), 'attack:bob')
+  assert.equal(botAction(pro, {}, 'bob'), 'pass')
+  assert.equal(botAction(pro, stock, 'bob', true), 'wave')
+  assert.equal(botAction(pro, { banana: 1 }, 'bob'), 'banana:bob')
+})
+
+test('Blind test oral · droits, rebond, score unique, remise à zéro et podium', async () => {
+  const { initialOral, moveOral } = await import('../src/blind/oral.ts')
+  let state = initialOral(2)
+  const act = (me, action, name) => {
+    state = moveOral(state, me, action, name)
+    assert.ok(state)
+  }
+  act('r', 'referee', 'Arbitre')
+  assert.equal(moveOral(state, 'r', 'start'), null)
+  assert.equal(moveOral(state, 'x', 'referee', 'Autre'), null)
+  act('a', 'join', 'Ana')
+  act('b', 'join', 'Bob')
+  assert.equal(moveOral(state, 'a', 'start'), null)
+  act('r', 'start')
+  assert.equal(moveOral(state, 'r', 'buzz'), null)
+  act('b', 'buzz')
+  assert.equal(moveOral(state, 'a', 'buzz'), null)
+  assert.equal(moveOral(state, 'b', 'accept'), null)
+  act('r', 'refuse')
+  assert.equal(moveOral(state, 'b', 'buzz'), null)
+  act('a', 'buzz')
+  act('r', 'accept')
+  assert.equal(moveOral(state, 'r', 'accept'), null)
+  assert.deepEqual(state.players.map(p => p.score), [1000, 0])
+  act('r', 'next')
+  act('b', 'buzz')
+  act('r', 'refuse')
+  act('a', 'buzz')
+  act('r', 'refuse')
+  assert.equal(state.phase, 'reveal')
+  act('r', 'next')
+  assert.equal(state.phase, 'result')
+  assert.deepEqual(state.players.map(p => p.score), [1000, 0])
+})

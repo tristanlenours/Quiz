@@ -1,4 +1,7 @@
 import { JokerTV } from '@/components/JokerBar'
+import { QuizBots } from '@/components/QuizBots'
+import { Movement } from '@/components/Celebrations'
+import { botProfile } from '@/bots'
 import { closeJokers, nextTheme, sealAnswers, useJokers } from '@/useJokers'
 import { compareStandings, effects, hasAnyJokerAvailable } from '@/jokers'
 import { shuffleChoicesForGame } from '@/choiceOrder'
@@ -23,6 +26,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CountdownCircleTimer } from 'react-countdown-circle-timer'
 
 export default function Quiz({
+  first = false,
   question,
   jokerQuestions,
   questionCount,
@@ -31,6 +35,7 @@ export default function Quiz({
   isAnswerRevealedProp = false,
   themeId,
 }: {
+  first?: boolean
   question: Question
   jokerQuestions?: Question[]
   questionCount: number
@@ -51,12 +56,13 @@ export default function Quiz({
   const anyJokerLeft = Boolean(
     next &&
       history &&
-      hasAnyJokerAvailable(history, participants.map((p) => p.id), questionCount)
+      hasAnyJokerAvailable(history, participants.map((p) => p.id), questionCount, first)
   )
   const [hasShownChoices, setHasShownChoices] = useState(isAnswerRevealedProp)
   const [answers, setAnswers] = useState<Answer[]>([])
   const [isAudioPlaying, setIsAudioPlaying] = useState(false)
   const [liveStandings, setLiveStandings] = useState<GameResult[]>([])
+  const [earned, setEarned] = useState<Map<string, number>>()
 
   // Verrous synchrones pour éviter toute race condition (Décision D24)
   const hasRevealedRef = useRef(isAnswerRevealedProp)
@@ -97,10 +103,13 @@ export default function Quiz({
       .order('total_score', { ascending: false })
 
     if (data) {
-      if (jokerQuestions) data.sort(compareStandings)
+      data.sort(compareStandings)
       setLiveStandings(data)
+      const { data: scores } = await supabase.from('quiz_answers').select('participant_id,score')
+        .eq('question_id', question.id).in('participant_id', data.map(r => r.participant_id!))
+      if (scores) setEarned(new Map(scores.map(a => [a.participant_id, a.score])))
     }
-  }, [gameId, jokerQuestions])
+  }, [gameId, question.id])
 
   // Synchronisation avec la prop parent au cas où (ex: event realtime reçu au niveau HostGamePage)
   useEffect(() => {
@@ -118,13 +127,19 @@ export default function Quiz({
     hasRevealedRef.current = true
     hasShownChoicesRef.current = true
     setHasShownChoices(true)
-    if (jokerQuestions) {
+    if (jokerQuestions || first) {
       try {
         const prevRound = prevRoundRef.current
         const bettorIds = participantsRef.current
           .map((p) => p.id)
           .filter((id) => effects(prevRound, id).action === 'bet')
         await sealAnswers(participantsRef.current.map(p => p.id), question.id, bettorIds)
+        if (first) {
+          // Relire après scellement pour inclure une arrivée au moment du chrono.
+          const { data } = await supabase.from('quiz_answers').select()
+            .eq('question_id', question.id).in('participant_id', participantsRef.current.map(p => p.id))
+          if (data) setAnswers(data.filter(a => a.choice_id))
+        }
       } catch {
         hasRevealedRef.current = false
         alert('Connexion interrompue. Réessayez de révéler la réponse.')
@@ -149,7 +164,7 @@ export default function Quiz({
     if (currentQuestionIdRef.current === targetQuestionId) {
       fetchStandings()
     }
-  }, [gameId, fetchStandings, jokerQuestions, question.id])
+  }, [gameId, fetchStandings, jokerQuestions, question.id, first])
 
   const getNextQuestion = async () => {
     if (isTransitioningRef.current) return
@@ -236,6 +251,7 @@ export default function Quiz({
       uniqueParticipantAnswers.set(ans.participant_id, ans)
     }
     const validAnswers = Array.from(uniqueParticipantAnswers.values())
+    if (first && hasRevealedRef.current) return
     setAnswers(validAnswers)
 
     // Si tous les participants ont répondu, révéler automatiquement et immédiatement
@@ -243,11 +259,12 @@ export default function Quiz({
       !waitsForFullRound &&
       !hasRevealedRef.current &&
       currentParticipantIds.length > 0 &&
-      validAnswers.length >= currentParticipantIds.length
+      (validAnswers.length >= currentParticipantIds.length ||
+        (first && validAnswers.some(a => a.score > 0)))
     ) {
       onTimeUp()
     }
-  }, [question.id, onTimeUp, waitsForFullRound])
+  }, [question.id, onTimeUp, waitsForFullRound, first])
 
   useEffect(() => {
     currentQuestionIdRef.current = question.id
@@ -262,6 +279,10 @@ export default function Quiz({
     if (isAnswerRevealedProp) {
       setHasShownChoices(true)
       fetchStandings()
+      if (first) {
+        supabase.from('quiz_answers').select().eq('question_id', question.id)
+          .then(({ data }) => { if (data) setAnswers(data.filter(a => a.choice_id)) })
+      }
       return
     }
 
@@ -363,6 +384,7 @@ export default function Quiz({
   }
 
   const participantById = new Map(participants.map((p) => [p.id, p]))
+  const winner = first && participants.find(p => answers.some(a => a.score > 0 && a.participant_id === p.id))
 
   return (
     <div className="h-screen flex flex-col items-stretch bg-slate-900 relative overflow-hidden">
@@ -376,6 +398,14 @@ export default function Quiz({
       )}
 
       <div className="absolute right-6 top-6 z-20 flex items-center gap-3">
+        {jokerQuestions && participants.some(botProfile) && <QuizBots
+          gameId={gameId} players={participants} question={question} choices={orderedChoices}
+          duration={answerDurationSec * 1000} first={first} total={questionCount}
+          shown={hasShownChoices} revealed={isAnswerRevealed}
+          previous={prevRoundHistory.history?.[question.order - 1]}
+          history={anyJokerLeft ? history : undefined}
+          stopped={() => hasRevealedRef.current || isTransitioningRef.current}
+        />}
         {hasAudioTrack && (
           <button
             type="button"
@@ -408,7 +438,9 @@ export default function Quiz({
 
       <div className="text-center pt-6 px-6">
         <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 text-rose-300 text-xs font-bold uppercase tracking-widest mb-2">
-          {isBlindTest
+          {first
+            ? '⚡ Première bonne réponse • 1 000 pts de base'
+            : isBlindTest
             ? '🎵 Blind Test Musical'
             : videoEmbedUrl
             ? '🎬 Extrait Vidéo Culte'
@@ -583,6 +615,9 @@ export default function Quiz({
                     <div className="text-xs uppercase tracking-widest text-rose-400 font-bold mb-1">
                       Révélation Musicale
                     </div>
+                    {first && <div className="text-amber-300 font-bold">
+                      {winner ? getParticipantIdentity(winner).displayName + ' remporte la manche !' : 'Aucun point'}
+                    </div>}
                     <div className="text-2xl font-black text-white leading-tight">
                       {question.reveal_title}
                     </div>
@@ -657,6 +692,13 @@ export default function Quiz({
                 <div className="text-xs font-bold uppercase tracking-widest text-amber-300 text-center mb-2.5">
                   🏆 Top 9 Provisoire
                 </div>
+                {earned && <Movement first={question.order === 0} rows={liveStandings.map(r => ({
+                  id: r.participant_id!, name: getParticipantIdentity(r).displayName,
+                  score: r.total_score ?? 0, earned: earned.get(r.participant_id!) ?? 0,
+                }))} />}
+                {question.order + 1 === questionCount && <p className="text-center text-teal-200 text-sm mb-2">
+                  Choisissez votre célébration sur vos téléphones !
+                </p>}
                 <div
                   className={
                     liveStandings.length > 5
@@ -767,7 +809,7 @@ export default function Quiz({
       )}
 
       {isAnswerRevealed && next && (!history || offline || anyJokerLeft) ? (
-        history && !offline ? <JokerTV total={questionCount} players={participants.map(p => ({id: p.id, nickname: getParticipantIdentity(p).displayName}))} history={history} theme={nextTheme(next)} countdown={countdown} />
+        history && !offline ? <JokerTV first={first} total={questionCount} players={participants.map(p => ({id: p.id, nickname: getParticipantIdentity(p).displayName}))} history={history} theme={nextTheme(next)} countdown={countdown} />
         : <div className="text-center text-white py-3">Synchronisation des jokers…</div>
       ) : <div className="flex justify-between text-white py-3 px-6 items-center bg-slate-950 border-t border-white/10">
         <div className="text-xl font-bold">

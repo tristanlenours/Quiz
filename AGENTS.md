@@ -31,7 +31,7 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
    À chaque nouvelle décision `Dxx`, se demander si elle crée, change ou rend caduque une règle de travail durable (commande, convention, invariant, piège connu). Si oui, mettre à jour `AGENTS.md` **dans le même tour de travail**, sans attendre une révision d'ensemble ; une règle caduque est corrigée ou retirée, pas laissée en place.
    Dans tous les cas, avancer le marqueur ci-dessous jusqu'à la dernière décision relue. `npm test` échoue tant qu'une décision de `DECISIONS.md` est plus récente que ce marqueur.
 
-   **Dernière revue d'AGENTS.md : D119**
+   **Dernière revue d'AGENTS.md : D131**
 
 ---
 
@@ -56,6 +56,9 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
 ---
 
 ## 4. Écrans, médias & anti-spoil
+
+- **Bots de répétition (D129)**. Exclusivement en salon live Jokers signé et hors classement. Clés `OPENROUTER_PREMIUM_API_KEY`, `OPENROUTER_API_KEY` et `DEEPSEEK_API_KEY` côté serveur uniquement. Ne transmettre ni corrigé, média ni données de joueurs à DeepSeek. Utiliser les mêmes effets, barème et route Jokers pour les deux profils. Signaler le repli local à l’hôte.
+- **Podium live (D130–131)**. Figures sur la TV, commandes texte sur les téléphones, transmission éphémère séparée des scores et de `text_answer`. Aucun délai de jeu ajouté. Même ordre `compareStandings` pour les QCM sur TV et téléphones. Respecter `prefers-reduced-motion`.
 
 - **Écran Hôte (TV) = seul diffuseur de médias** : image, extrait YouTube, son (D19, D26).
 - **Manette Joueur = texte seul, `100dvh`, réponses grandes et hautes** : la question et les 4 réponses, sans image de question, vidéo, son ni pochette, pour un rendu garanti sur tous les téléphones (D31). Seuls les avatars s'y affichent. La manette (`/game/[id]`) utilise `100dvh` (+ `env(safe-area-inset-bottom)`, jamais `100vh`) et place les 4 choix juste sous la question en grille extensible (`minmax(76px, 1fr)`, `max-h-[620px]`), sans spacer vide au-dessus (D91).
@@ -84,6 +87,12 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
 ---
 
 ## 5. Packs de questions
+
+- **Blind test oral (D128)**. `/oral/[id]`, séquence −4, training. Un seul arbitre volontaire, hors podium. Garder les mutations conditionnelles et la vérification du rôle côté serveur. Les manettes joueurs ne reçoivent pas le corrigé avant révélation. Le mode oral ne génère ni QCM ni Jokers.
+
+- **Winner takes all (D126–D127)**. Réservé à un tirage `blind_mix` par partie. La première bonne réponse prend l’UUID de la question dans `quiz_answers.id` par INSERT unique. Ne jamais écraser cette ligne. Clôture et scellement même sans Jokers. Base fixe 1 000 pts puis modificateurs Jokers. Le 50/50 initial ne se recharge pas. Indice sans titre ni artiste sur la prochaine piste.
+
+- **Blind test à la carte (D124–D125)**. Les tirages `blind_mix` sont des packs temporaires réservés au training live, hors éditeur et hors `pack:sync`. Leur source est le catalogue serveur iTunes France. Ne jamais y intégrer les morceaux du salon. Facile = artiste, normal = titre, difficile = titre parmi quatre du même artiste. Toujours réutiliser le flux Jokers signé.
 
 - `packs/*.json` est la **source de vérité** du contenu (format Import/Export du Studio, D09). Toute modification d'un pack se fait dans le JSON **puis** en base, dans le même tour de travail.
 - Règles de contenu : **4 choix et 1 seule bonne réponse** par question ; faits vérifiés sur une source (script, transcript) avant d'être posés ; un fait invérifiable est signalé dans `DECISIONS.md`. Dans le pack « Vrai Connaisseur », le vocabulaire est volontairement faux (cape du maraudeur, nain géant, rouquin malin, Serpanthères, Poufsouf) : ne pas le « corriger » (D36).

@@ -1,4 +1,5 @@
 import { getParticipantIdentity } from '@/avatars'
+import { BotControls } from '@/components/QuizBots'
 import {
   DowningStreet23Door,
   DowningStreet23Plaque,
@@ -10,6 +11,7 @@ import { useQRCode } from 'next-qrcode'
 import { useEffect, useRef, useState } from 'react'
 
 export default function Lobby({
+  jokers,
   participants,
   gameId,
   pinCode,
@@ -17,6 +19,7 @@ export default function Lobby({
   themeId,
 }: {
   participants: Participant[]
+  jokers: boolean
   gameId: string
   pinCode?: string
   quizName?: string
@@ -239,6 +242,7 @@ export default function Lobby({
             </div>
           </div>
 
+          {jokers && <BotControls players={participants} gameId={gameId} />}
           <div
             className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 min-h-[210px] p-4 rounded-2xl border content-start max-h-[340px] overflow-y-auto ${
               isLoveActually

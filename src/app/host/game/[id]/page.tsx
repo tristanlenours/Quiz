@@ -1,7 +1,9 @@
 'use client'
 
 import { JokerRules } from '@/components/JokerBar'
+import { useCeremony } from '@/components/Celebrations'
 import { isJokerGame } from '@/jokers'
+import { readMix } from '@/blind/mix'
 
 import { preloadAvatarImages, resolveAvatarTheme } from '@/avatars'
 import {
@@ -151,10 +153,14 @@ export default function HostGamePage({
     }
   }, [gameId])
 
+  const { first } = readMix(quizSet)
+  const final = currentScreen === AdminScreens.result
+  const show = useCeremony(gameId, final || (currentScreen === AdminScreens.quiz &&
+    currentQuestionSequence + 1 === quizSet?.questions?.length), final)
   return (
     <main className="bg-slate-950 min-h-screen">
       {/* Partie training : scores jamais classés (D64) */}
-      {jokers && currentScreen === AdminScreens.lobby && <JokerRules />}
+      {jokers && currentScreen === AdminScreens.lobby && <JokerRules first={first} />}
       {isTraining && !jokers && (
         <div className="fixed bottom-14 left-4 z-50 pointer-events-none px-3 py-1 rounded-full bg-amber-500/90 text-slate-950 text-xs font-black shadow-lg">
           🧪 Training — scores non enregistrés
@@ -166,6 +172,7 @@ export default function HostGamePage({
       )}
       {currentScreen === AdminScreens.lobby && quizSet && (
         <Lobby
+          jokers={jokers}
           participants={participants}
           gameId={gameId}
           pinCode={pinCode}
@@ -176,6 +183,7 @@ export default function HostGamePage({
       {currentScreen === AdminScreens.quiz && quizSet && quizSet.questions && (
         quizSet.questions[currentQuestionSequence] ? (
           <Quiz
+            first={first}
             jokerQuestions={jokers ? quizSet.questions : undefined}
             key={quizSet.questions[currentQuestionSequence].id}
             question={quizSet.questions[currentQuestionSequence]}
@@ -199,6 +207,7 @@ export default function HostGamePage({
       )}
       {currentScreen === AdminScreens.result && quizSet && (
         <Results
+          show={show}
           jokers={jokers}
           participants={participants}
           quizSet={quizSet}

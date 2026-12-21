@@ -137,6 +137,11 @@ export default function JokersRulesPage() {
                   et un leurre). Si tu es <b>seul à trouver</b> la bonne réponse
                   dans le groupe, tu regagnes +1 ticket (max 2 en réserve).
                 </p>
+                <p className="text-sm text-violet-200 mt-2">
+                  En <b>Winner takes all</b>, tu gardes un seul ticket de départ.
+                  La première bonne réponse rapporte 1 000 points avant les effets
+                  des Jokers et donne un indice sur la prochaine piste.
+                </p>
               </div>
             </div>
 

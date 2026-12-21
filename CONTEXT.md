@@ -33,11 +33,20 @@ L'état d'une manche une fois le chronomètre écoulé ou lorsque tous les joueu
 Une instance d'un Pack de jeu. En **live** (`play_mode = 'live'`), lancée par l'Hôte et identifiée par un code PIN court permettant de rejoindre le Salon d'attente (`lobby`). En **solo** (`play_mode = 'solo'`), créée par un joueur seul depuis un lien.
 _Éviter_ : room.
 
+**Blind test à la carte**
+Une session live hors classement avec ou sans Jokers, sur un pack temporaire tiré du catalogue musical. En Quiz, tous peuvent marquer. En Winner takes all, la première bonne réponse remporte la manche.
+
 **Partie solo & Écran Solo (`/solo/[setId]`)** :
 Partie jouée seule, à distance, depuis un lien protégé par mot de passe. L'Écran Solo est à la fois TV et manette : il diffuse les médias et reçoit les réponses. Seule la première partie solo d'une personne est classée.
 
 **Mode training (`quiz_games.is_training`)** :
 Partie live ou solo jouée pour s'entraîner ou tester : jamais classée, puis supprimée. Les tests automatisés jouent toujours en training.
+
+**Bots de répétition (D129)**
+Deux joueurs facultatifs, Casual et Compétitif, dans un salon Jokers. La TV exécute leurs réponses et leurs actions. Le serveur sollicite DeepSeek V4.1 Flash pour les deux profils et signale tout repli sur la simulation locale.
+
+**Célébrations et changements de rang (D130, D131)**
+La TV anime les variations du classement à la révélation. Au dernier récapitulatif, les téléphones proposent des figures selon le rang. Au podium, les téléphones deviennent des télécommandes de réactions. Ces événements restent éphémères, sans effet sur la progression de la session.
 
 **Jokers (D115, D116)**
 Variante du live en training. Sur le récapitulatif, la TV annonce le prochain thème et la manette permet de miser, attaquer, riposter ou éliminer deux choix. Voir [les règles](./JOKERS.md).
