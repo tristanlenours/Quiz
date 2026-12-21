@@ -31,7 +31,7 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
    À chaque nouvelle décision `Dxx`, se demander si elle crée, change ou rend caduque une règle de travail durable (commande, convention, invariant, piège connu). Si oui, mettre à jour `AGENTS.md` **dans le même tour de travail**, sans attendre une révision d'ensemble ; une règle caduque est corrigée ou retirée, pas laissée en place.
    Dans tous les cas, avancer le marqueur ci-dessous jusqu'à la dernière décision relue. `npm test` échoue tant qu'une décision de `DECISIONS.md` est plus récente que ce marqueur.
 
-   **Dernière revue d'AGENTS.md : D133**
+   **Dernière revue d'AGENTS.md : D135**
 
 ---
 
@@ -57,6 +57,7 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
 
 ## 4. Écrans, médias & anti-spoil
 
+- **Vitesse Jokers (D135)**. Inclure `quiz_answers.created_at` dans les historiques côté serveur et client. Le bonus spécial va à la première bonne réponse reçue par la base, indépendamment du score et du 50/50. Aucune attribution à la dernière manche.
 - **Bots de répétition (D129)**. Exclusivement en salon live Jokers signé et hors classement. Clés `OPENROUTER_PREMIUM_API_KEY`, `OPENROUTER_API_KEY` et `DEEPSEEK_API_KEY` côté serveur uniquement. Ne transmettre ni corrigé, média ni données de joueurs à DeepSeek. Utiliser les mêmes effets, barème et route Jokers pour les deux profils. Signaler le repli local à l’hôte.
 - **Podium live (D130–131)**. Figures sur la TV, commandes texte sur les téléphones, transmission éphémère séparée des scores et de `text_answer`. Aucun délai de jeu ajouté. Même ordre `compareStandings` pour les QCM sur TV et téléphones. Respecter `prefers-reduced-motion`.
 
@@ -104,6 +105,8 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
 
 ## 6. Commandes de Développement & Qualité
 
+- **Next.js 16 et React 19 (D134)**. Les pages client dynamiques utilisent `useParams` de `next/navigation`. Utiliser Node 24 pour le développement et les tests. Lancer `npm run lint` séparément de `npm run build`, puis tester le serveur de production local avec `E2E_BASE_URL`.
+
 - `npm run dev` — Serveur de développement Next.js (`http://localhost:3000`).
 - `npm run build` — Compilation de production Next.js + vérification TypeScript.
 - `npm run lint` — Vérification ESLint.
@@ -111,6 +114,6 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
 - `npm run test:e2e:light` — Grand Quiz sur un tirage aléatoire de 5 manches (`-- 8` pour en changer le nombre), joué sur un pack temporaire « E2E light » supprimé à la fin. Pour itérer vite ; `E2E_SEED` rejoue un tirage. Ne remplace pas le test complet avant livraison (D45).
 - `npx playwright test tests/e2e/controller-layout.spec.ts` — Géométrie et clic de la manette quiz (D91) et de l'Écran Solo (D94) sur les 3 moteurs de rendu (**Chromium/Blink**, **WebKit/Safari**, **Firefox/Gecko**) et 3 tailles mobiles.
 - `npx playwright test tests/e2e/stage-lobbies.spec.ts` — Salons des univers Lives et Scènes musicales de films (15 avatars, photos chargées), en quelques secondes.
-- `npm run test:e2e` — Parties complètes en navigateur (Playwright) sur toutes les questions actives : 1 TV + 4 manettes sur la vraie base, pour le Warm-Up et le Grand Quiz, plus une partie solo du Warm-Up sur téléphone (`tests/e2e/solo-game.spec.ts`) (~17 min). Lance son propre `next dev` sur le port 3100 ; `E2E_BASE_URL` cible un serveur existant, `E2E_KEEP_GAME=1` conserve la partie de test. Le moteur commun est `tests/e2e/full-game.ts`, avec un fichier de scénario par pack.
+- `npm run test:e2e` — Parties complètes en navigateur (Playwright) sur toutes les questions actives : 1 TV + 4 manettes sur la vraie base, pour le Warm-Up et le Grand Quiz, plus une partie solo du Warm-Up sur téléphone (`tests/e2e/solo-game.spec.ts`) (~17 min). Lance son propre `npm run dev` sur le port 3100 ; `E2E_BASE_URL` cible un serveur existant, `E2E_KEEP_GAME=1` conserve la partie de test. Le moteur commun est `tests/e2e/full-game.ts`, avec un fichier de scénario par pack.
 
-**Fiabilité avant tout** (I13) : avant de livrer une modification de jeu ou d'écran, `npm test` **et** `npm run test:e2e` doivent passer. Pour un simple ajout de contenu (question, média, texte d'un pack), pas de `test:e2e` : `npm test` suffit (D48). Pour une retouche limitée au Groove (`src/app/groove/`, `src/app/host/groove/`, `src/groove.ts`, `src/components/GrooveDecor.tsx`), `npm test` et `npx playwright test tests/e2e/groove-game.spec.ts` suffisent, sans attendre la suite complète (D74). Ne jamais lancer `npm run build` pendant un E2E : le build et `next dev` partagent `.next`. **Toute partie créée par un test est en training** (`is_training: true`, bouton « 🧪 Training », `?training=1`) ; une partie classée de test ne se joue que sur un pack temporaire supprimé à la fin (D64). Le Chromium de Playwright ne lit ni l'AAC ni le H.264 : les tests vérifient la présence et le calage des médias, **pas leur lecture effective**, à contrôler en répétition sur la vraie TV.
+**Fiabilité avant tout** (I13) : avant de livrer une modification de jeu ou d'écran, `npm test` **et** `npm run test:e2e` doivent passer. Pour un simple ajout de contenu (question, média, texte d'un pack), pas de `test:e2e` : `npm test` suffit (D48). Pour une retouche limitée au Groove (`src/app/groove/`, `src/app/host/groove/`, `src/groove.ts`, `src/components/GrooveDecor.tsx`), `npm test` et `npx playwright test tests/e2e/groove-game.spec.ts` suffisent, sans attendre la suite complète (D74). Ne jamais lancer `npm run build` pendant un E2E : le build peut interrompre le serveur local en cours de test. **Toute partie créée par un test est en training** (`is_training: true`, bouton « 🧪 Training », `?training=1`) ; une partie classée de test ne se joue que sur un pack temporaire supprimé à la fin (D64). Le Chromium de Playwright ne lit ni l'AAC ni le H.264 : les tests vérifient la présence et le calage des médias, **pas leur lecture effective**, à contrôler en répétition sur la vraie TV.

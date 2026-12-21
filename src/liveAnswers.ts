@@ -16,6 +16,6 @@ export function recordLiveAnswer(playerId: string, questionId: string, choice: C
   // D126. Une seule insertion victorieuse par question du tirage éphémère.
   const answers = supabase.from('quiz_answers')
   return first
-    ? answers.insert(choice.is_correct ? { ...values, id: questionId } : values)
+    ? answers.insert({ ...values, ...(choice.is_correct ? { id: questionId } : {}) })
     : answers.upsert(values, { onConflict: 'participant_id,question_id', ignoreDuplicates: jokers })
 }

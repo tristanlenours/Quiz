@@ -1,5 +1,6 @@
 'use client'
 
+import { useParams } from 'next/navigation'
 import { compareStandings, isJokerGame } from '@/jokers'
 import { CelebrationControls } from '@/components/Celebrations'
 
@@ -30,12 +31,9 @@ enum Screens {
   results = 'result',
 }
 
-export default function PlayerGamePage({
-  params: { id: gameId },
-}: {
-  params: { id: string }
-}) {
-  const stateRef = useRef<Participant | null>()
+export default function PlayerGamePage() {
+  const { id: gameId } = useParams<{ id: string }>()
+  const stateRef = useRef<Participant | null | undefined>(undefined)
   const [participant, setParticipant] = useState<Participant | null>()
   stateRef.current = participant
 

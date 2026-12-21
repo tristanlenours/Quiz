@@ -26,7 +26,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npx next dev -p ${PORT}`,
+        command: `npm run dev -- -p ${PORT}`,
         url: `http://localhost:${PORT}/api/host-auth`,
         reuseExistingServer: true,
         timeout: 180_000,

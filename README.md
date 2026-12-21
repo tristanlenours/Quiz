@@ -1,6 +1,6 @@
 # 🎵 Quiz & Blind Test Perso (Kahoot-like)
 
-Plateforme personnelle de **Quiz interactif & Blind Test musical** en temps réel, propulsée par **Next.js 14**, **Supabase Realtime** et **Tailwind CSS**, conçue pour partager la base Supabase et le compte **Railway** de **DraftMaster (LMCDEU)**.
+Plateforme personnelle de **Quiz interactif & Blind Test musical** en temps réel, propulsée par **Next.js 16 et React 19**, **Supabase Realtime** et **Tailwind CSS**, conçue pour partager la base Supabase et le compte **Railway** de **DraftMaster (LMCDEU)**.
 
 **[Jokers · Règles du quiz et du blind test en live](./JOKERS.md)** — Lancement hors classement, objets, duel et conseils d’animation.
 

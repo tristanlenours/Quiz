@@ -1,5 +1,6 @@
 'use client'
 
+import { useParams } from 'next/navigation'
 import { getParticipantIdentity, preloadAvatarImages } from '@/avatars'
 import {
   applyDoorCloseComposureBonus,
@@ -42,11 +43,8 @@ const GROOVE_MUSIC_URL =
 const TV_DESIGN_WIDTH = 1920
 const TV_DESIGN_HEIGHT = 1080
 
-export default function HostGroovePage({
-  params: { id: gameId },
-}: {
-  params: { id: string }
-}) {
+export default function HostGroovePage() {
+  const { id: gameId } = useParams<{ id: string }>()
   const { Canvas } = useQRCode()
   const { width, height } = useWindowSize()
 

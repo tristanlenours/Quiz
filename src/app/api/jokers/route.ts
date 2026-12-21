@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
     return refused()
   const { data } = await db
     .from('quiz_answers')
-    .select('id,participant_id,question_id,score,text_answer')
+    .select('id,participant_id,question_id,created_at,score,text_answer')
     .in('participant_id', ids)
   if (!data) return refused()
   const rounds = questions

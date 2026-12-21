@@ -1185,6 +1185,13 @@ test('16. Jokers live (D115–D119) — pari rééquilibré, boomerang, bonus vi
 
   // Bonus du plus rapide (D119, D133) : attribué au plus rapide, à jouer tout de suite (jamais conservé)
   const fastRound = [play('a', 1024, null, 'id-a'), play('b', 1010, null, 'id-b'), play('c', 0, null, 'id-c')]
+  const before = { ...play('c', 500), created_at: '2026-12-21T20:01:00.123451+00:00' }
+  const after = { ...play('a', 2050), created_at: '2026-12-21T20:01:00.123452+00:00' }
+  const wrong = { ...play('b', 0), created_at: '2026-12-21T20:01:00+00:00' }
+  assert.equal(fastestBonus([after, before, wrong]).participantId, 'c')
+  assert.equal(fastestBonus([{ ...after, score: 1025 }, { ...before, score: 1025 }]).participantId, 'c')
+  assert.equal(fastestBonus([before, { ...after, created_at: before.created_at }]).participantId, 'a')
+  assert.equal(inventory([[after, before]], 'c').earnedSpeedBonus, fastestBonus([before, after]).bonus)
   const fb = fastestBonus(fastRound)
   assert.ok(fb && fb.participantId === 'a')
   assert.ok(['hourglass', 'banana', 'mushroom'].includes(fb.bonus))

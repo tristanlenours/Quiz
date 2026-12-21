@@ -81,6 +81,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I72** | 2026-12-21 | Célébrations du podium choisies sur les téléphones selon la place pendant le dernier récapitulatif, dont le champagne du premier sur le deuxième. Animation standard par défaut et réactions en direct. | Demande auteur | Actif |
 | **I73** | 2026-12-21 | Rendre les remontées et dégringolades visibles et amusantes entre les manches. | Demande auteur | Actif |
 | **I75** | 2026-12-21 | Simplifier et rendre plus lisible la manette en mode Jokers : optimiser sa surface d'affichage, imposer de jouer le bonus « le plus rapide » tout de suite (sans pouvoir le garder), et signaler clairement sur le téléphone de la cible tout sale coup reçu ainsi que le succès (ou le rebond) du Bouclier. | Demande auteur | Actif |
+| **I76** | 2026-12-21 | Corriger l’alerte de sécurité Next.js, vérifier les parcours avant publication et remettre la version corrigée en production. | Demande auteur | Actif |
+| **I77** | 2026-12-21 | Le 50/50 laisse deux choix sans autre avantage. Conserver le ticket de réponse unique en Quiz et l’indice en Winner takes all. Le premier à trouver gagne le bonus spécial sauf à la dernière manche. | Arbitrage auteur | Actif |
 
 ---
 
@@ -216,6 +218,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D130** | 2026-12-21 | Podium interactif (I72) | Dernier récapitulatif, figures par place et réactions éphémères sur la TV. | Adopté |
 | **D131** | 2026-12-21 | Intermanches (I73) | Comparer les classements avant et après la manche, animer les écarts sur la TV. | Adopté |
 | **D133** | 2026-12-21 | Bonus vitesse immédiat & lisibilité manette Jokers (I75) | Bonus du plus rapide non stockable (remis à 0 chaque manche), alertes détaillées sur téléphone (sale coup reçu, bouclier réussi, rebond adverse) et cartes manette élargies (`max-w-lg sm:max-w-xl` + `viewportFit: cover`). | Adopté |
+| **D134** | 2026-12-21 | Sécurité du socle (I76) | Next.js 16 maintenu, React 19, contrôles sur le serveur de production local avant publication. | Adopté |
+| **D135** | 2026-12-21 | Attribution du bonus spécial (I77) | Première bonne réponse horodatée en base, hors dernière manche. Distinct du 50/50. | Adopté |
 
 ---
 
@@ -232,6 +236,18 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-21 — D135 — Premier à trouver
+
+- **Contexte.** I77 confirme le 50/50 et les récompenses indépendantes. Le score arrondi peut donner le même résultat à deux personnes ou varier en fonction des Jokers.
+- **Décision.** Utiliser l’heure de création Supabase de la première réponse correcte, commune à la TV, aux téléphones et au serveur, avec l’identifiant de réponse pour une égalité exacte. Aucun tirage sans gagnant ou à la dernière manche. Les deux choix du 50/50, le ticket pour une réponse unique en Quiz et l’indice en Winner takes all restent inchangés.
+- **Alternatives écartées.** Ne pas déduire le temps du score ni comparer les horloges des téléphones.
+
+### 2026-12-21 — D134 — Mise à jour de sécurité Next.js
+
+- **Contexte.** I76 demande de traiter l’alerte critique signalée par npm sur Next.js 14.2.35. La [politique de maintenance](https://nextjs.org/support-policy) ne couvre plus cette branche.
+- **Décision.** Utiliser la [version stable 16.5.3](https://github.com/vercel/next.js/releases/tag/v16.5.3), aligner MDX et ESLint, passer à React 19 et adapter les pages dynamiques. Conserver Webpack pour limiter les changements de compilation. Corriger les dépendances signalées par npm sans forcer de nouvelle version majeure. Conserver les alertes des nouvelles règles du compilateur React en avertissements pour examiner les effets et minuteries du jeu séparément. Garder les packs et le schéma inchangés. Tester le build avec Playwright sur un serveur local avant le push sur main.
+- **Alternatives écartées.** La branche 15 est proche de la fin de maintenance. Éviter les versions de prépublication et les changements de dépendances non ciblés par audit fix --force.
 
 ### 2026-12-21 — D133 — Bonus vitesse immédiat & lisibilité manette Jokers
 

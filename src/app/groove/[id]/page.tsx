@@ -1,5 +1,6 @@
 'use client'
 
+import { useParams } from 'next/navigation'
 import Lobby from '@/app/game/[id]/lobby'
 import { getParticipantIdentity, preloadAvatarImages } from '@/avatars'
 import {
@@ -52,11 +53,8 @@ function vibrateSafe(pattern: number | number[]) {
   }
 }
 
-export default function PlayerGroovePage({
-  params: { id: gameId },
-}: {
-  params: { id: string }
-}) {
+export default function PlayerGroovePage() {
+  const { id: gameId } = useParams<{ id: string }>()
   const [participant, setParticipant] = useState<Participant | null>(null)
   const participantRef = useRef<Participant | null>(null)
   participantRef.current = participant

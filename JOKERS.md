@@ -39,6 +39,8 @@ Dans **Blind test à la carte**, le mode Quiz conserve les règles ci-dessus. En
 
 ## Les trois bonus du plus rapide
 
+La première bonne réponse enregistrée par la base gagne, même à score égal. Les multiplicateurs et le 50/50 ne changent pas cet ordre. Sans bonne réponse ou à la dernière manche, aucun bonus spécial.
+
 À la fin de chaque manche (sauf la dernière), le joueur le plus rapide parmi les bonnes réponses reçoit aléatoirement l’un de ces trois bonus **à jouer tout de suite** sur cet intermanche (non conservé pour les manches suivantes) :
 
 | Bonus | Effet sur la prochaine manche |

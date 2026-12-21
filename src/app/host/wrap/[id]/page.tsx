@@ -1,5 +1,6 @@
 'use client'
 
+import { useParams } from 'next/navigation'
 import { getParticipantIdentity, preloadAvatarImages } from '@/avatars'
 import { Garland, Snowfall } from '@/components/GrooveDecor'
 import {
@@ -61,11 +62,8 @@ const LAYER_PITCHES = [
   1046.5, // C6
 ]
 
-export default function HostWrapPage({
-  params: { id: gameId },
-}: {
-  params: { id: string }
-}) {
+export default function HostWrapPage() {
+  const { id: gameId } = useParams<{ id: string }>()
   const { Canvas } = useQRCode()
   const { width, height } = useWindowSize()
 

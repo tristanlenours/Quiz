@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useQRCode } from 'next-qrcode'
-import { useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { OralView } from '@/blind/oral'
 import { CelebrationControls, Movement, Stage, useCeremony } from '@/components/Celebrations'
@@ -12,7 +12,8 @@ import { supabase } from '@/types/types'
 const primary = 'rounded-2xl px-5 py-4 font-black text-lg bg-teal-300 text-slate-950 hover:bg-teal-200 disabled:opacity-40'
 const secondary = 'rounded-2xl px-5 py-4 font-bold text-lg bg-white/10 hover:bg-white/20 disabled:opacity-40'
 
-export default function OralPage({ params: { id } }: { params: { id: string } }) {
+export default function OralPage() {
+  const { id } = useParams<{ id: string }>()
   const tv = useSearchParams().get('tv') === '1'
   const [view, setView] = useState<OralView>()
   const [name, setName] = useState('')

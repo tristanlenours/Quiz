@@ -48,6 +48,7 @@ export function baseScore(score: number) {
 // text_answer contient son action POUR LA MANCHE SUIVANTE.
 export type Play = {
   id: string
+  created_at: string
   participant_id: string
   score: number
   text_answer: string | null
@@ -68,11 +69,12 @@ export function fastestBonus(
 ): { participantId: string; bonus: SpeedBonusKind } | null {
   const winners = round.filter((p) => p.score > 0)
   if (!winners.length) return null
-  const fastest = [...winners].sort(
-    (a, b) =>
-      baseScore(b.score) - baseScore(a.score) ||
-      (a.id ?? '').localeCompare(b.id ?? ''),
-  )[0]
+  // PostgREST renvoie les dates en UTC. Garder les microsecondes de Postgres
+  // que perdrait Date.parse, même si deux joueurs ont le même score.
+  const fastest = winners.sort((a, b) => {
+    if (a.created_at === b.created_at) return a.id.localeCompare(b.id)
+    return a.created_at < b.created_at ? -1 : 1
+  })[0]
   const seed = fastest.id || fastest.participant_id
   let hash = 2166136261
   for (let i = 0; i < seed.length; i++) {

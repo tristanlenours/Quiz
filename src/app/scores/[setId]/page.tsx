@@ -1,5 +1,6 @@
 'use client'
 
+import { useParams } from 'next/navigation'
 import { resolveAvatarTheme } from '@/avatars'
 import { PackLeaderboard } from '@/components/PackLeaderboard'
 import { SoloGate, isHostUnlocked } from '@/components/SoloGate'
@@ -8,7 +9,8 @@ import { getUniverseTheme } from '@/themes'
 import { supabase } from '@/types/types'
 import { useEffect, useState } from 'react'
 
-export default function ScoresPage({ params: { setId } }: { params: { setId: string } }) {
+export default function ScoresPage() {
+  const { setId } = useParams<{ setId: string }>()
   return (
     <SoloGate>
       <Scores setId={setId} />

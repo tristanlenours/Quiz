@@ -1,5 +1,6 @@
 'use client'
 
+import { useParams } from 'next/navigation'
 import {
   encodeNicknameWithAvatar,
   getParticipantIdentity,
@@ -31,7 +32,8 @@ type PackInfo = { id: string; name: string; themeId: string; questions: Question
 type RoundResult = { questionId: string; choiceId: string | null; score: number; correct: boolean }
 type Analysis = { headline: string; chronicle: string; source: string }
 
-export default function SoloPage({ params: { setId } }: { params: { setId: string } }) {
+export default function SoloPage() {
+  const { setId } = useParams<{ setId: string }>()
   return (
     <SoloGate>
       <SoloGame setId={setId} />

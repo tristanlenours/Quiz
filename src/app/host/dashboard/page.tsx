@@ -406,9 +406,10 @@ export default function HostDashboardPage() {
     // Thème d'avatars (D21) : uniquement transmis quand il est connu (import JSON), sinon défaut SQL.
     // Si la colonne n'existe pas encore (migration D21 non jouée), on réessaie sans : le thème
     // est alors déduit du nom du pack (resolveAvatarTheme, D29).
-    const withTheme = avatarTheme
-      ? { name, description, mode, avatar_theme: avatarTheme }
-      : { name, description, mode }
+    const withTheme = {
+      name, description, mode,
+      ...(avatarTheme ? { avatar_theme: avatarTheme } : {}),
+    }
     const isMissingThemeColumn = (message?: string) =>
       Boolean(avatarTheme && message?.includes('avatar_theme'))
 

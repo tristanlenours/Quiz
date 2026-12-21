@@ -1,5 +1,6 @@
 'use client'
 
+import { useParams } from 'next/navigation'
 import { JokerRules } from '@/components/JokerBar'
 import { useCeremony } from '@/components/Celebrations'
 import { isJokerGame } from '@/jokers'
@@ -24,11 +25,8 @@ enum AdminScreens {
   result = 'result',
 }
 
-export default function HostGamePage({
-  params: { id: gameId },
-}: {
-  params: { id: string }
-}) {
+export default function HostGamePage() {
+  const { id: gameId } = useParams<{ id: string }>()
   const [jokers, setJokers] = useState(false)
   const [currentScreen, setCurrentScreen] = useState<AdminScreens>(
     AdminScreens.lobby
