@@ -14,7 +14,7 @@ Le serveur utilise `DEEPSEEK_API_KEY` ou, via OpenRouter, `OPENROUTER_PREMIUM_AP
 
 ## À lire à voix haute avant de commencer
 
-> La première manche se joue normalement. Ensuite, regardez le thème annoncé sur la TV. À chaque manche (sauf la dernière), le plus rapide des bonnes réponses gagne aléatoirement un bonus : **Sablier**, **Peau de banane** ou **Champi**. Sur votre téléphone, vous pouvez miser sur votre réponse, attaquer un adversaire, utiliser un 50/50, croquer un Champi ou passer. La couronne montre qui est en tête. Gardez un œil sur les attaques ! Même après avoir joué, vous pouvez riposter une fois avec votre bouclier. Un joueur de la moitié basse recevra l’unique Onde de choc (+500 pts bonus) dans le dernier tiers. Si vous êtes seul à trouver la bonne réponse, vous gagnez un 50/50 !
+> La première manche se joue normalement. Ensuite, regardez le thème annoncé sur la TV. À chaque manche (sauf la dernière), le plus rapide des bonnes réponses gagne aléatoirement un bonus **à jouer tout de suite** (non conservable) : **Sablier**, **Peau de banane** ou **Champi**. Sur votre téléphone, vous pouvez miser sur votre réponse, attaquer un adversaire, utiliser un 50/50, croquer un Champi ou passer. La couronne montre qui est en tête. Gardez un œil sur les attaques ! Même après avoir joué, vous pouvez riposter une fois avec votre bouclier. Un joueur de la moitié basse recevra l’unique Onde de choc (+500 pts bonus) dans le dernier tiers. Si vous êtes seul à trouver la bonne réponse, vous gagnez un 50/50 !
 
 ## Piloter la soirée
 
@@ -39,7 +39,7 @@ Dans **Blind test à la carte**, le mode Quiz conserve les règles ci-dessus. En
 
 ## Les trois bonus du plus rapide
 
-À la fin de chaque manche (sauf la dernière), le joueur le plus rapide parmi les bonnes réponses reçoit aléatoirement l’un de ces trois bonus (jouable tout de suite ou gardé pour plus tard) :
+À la fin de chaque manche (sauf la dernière), le joueur le plus rapide parmi les bonnes réponses reçoit aléatoirement l’un de ces trois bonus **à jouer tout de suite** sur cet intermanche (non conservé pour les manches suivantes) :
 
 | Bonus | Effet sur la prochaine manche |
 | --- | --- |

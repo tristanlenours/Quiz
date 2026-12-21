@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import {
+  attackKindLabel,
   effects,
   fastestBonus,
   inventory,
@@ -94,10 +95,10 @@ export function JokerRules({ first = false }: { first?: boolean }) {
             ⚡ Bonus du plus rapide (à chaque manche sauf la dernière) :
           </b>{' '}
           le joueur le plus rapide parmi les bonnes réponses tire au sort un
-          objet bonus à jouer ou garder : <b>⏱️ Sablier</b> (la cible n’a que
-          8 s pour répondre), <b>🍌 Peau de banane</b> (boutons inversés et
-          couleurs mélangées) ou <b>🍄 Champi</b> (seconde chance à 500 pts en
-          cas d’erreur).
+          objet bonus <b>à jouer tout de suite</b> (non conservable) :{' '}
+          <b>⏱️ Sablier</b> (la cible n’a que 8 s pour répondre),{' '}
+          <b>🍌 Peau de banane</b> (boutons inversés et couleurs mélangées) ou{' '}
+          <b>🍄 Champi</b> (seconde chance à 500 pts en cas d’erreur).
         </div>
         <div className="mt-3 flex gap-4 items-center text-base text-lime-200">
           <Image unoptimized src="/onde.webp" alt="" width={80} height={80} />
@@ -218,7 +219,7 @@ export function JokerTV({
         {fastest && (
           <div className="text-emerald-300">
             🏎️ Plus rapide : {name(fastest.participantId)} gagne{' '}
-            {speedBonusLabel(fastest.bonus)} !
+            {speedBonusLabel(fastest.bonus)} (à jouer tout de suite !)
           </div>
         )}
         {winner && (
@@ -269,14 +270,13 @@ export function JokerHand({
   const round = history[history.length - 1]
   const stock = inventory(history, id, first)
   const { leader, available, drop } = race(history, total)
-  const { action, attackers, shielded, closed, hourglass, banana } = effects(
+  const { action, incomingHits, reflectedHits, shielded, closed } = effects(
     round,
     id,
   )
-  const incoming = attackers
-    .map((a) => players.find((p) => p.id === a.participant_id)?.nickname)
-    .join(', ')
-  const canShield = stock.shield && incoming && !closed
+  const playerName = (pid: string) =>
+    players.find((p) => p.id === pid)?.nickname || 'Un adversaire'
+  const canShield = stock.shield && incomingHits.length > 0 && !closed
   const hasTargetedAttack =
     players.length > 1 &&
     (stock.attack || stock.hourglass > 0 || stock.banana > 0)
@@ -327,32 +327,24 @@ export function JokerHand({
                   : 'Tour passé'
   const card =
     'min-h-12 rounded-xl px-2 py-2 font-bold disabled:opacity-40 active:scale-95'
-  const incomingDetail = shielded
-    ? '· Attaque renvoyée !'
-    : [
-        hourglass ? '⏱️ Sablier 8 s' : '',
-        banana ? '🍌 Peau de banane' : '',
-        attackers.some(
-          (a) =>
-            a.text_answer?.startsWith('attack:') ||
-            a.text_answer?.startsWith('wave'),
-        )
-          ? 'Blocage 3 s'
-          : '',
-      ]
-        .filter(Boolean)
-        .join(' + ')
 
   return (
-    <section className="w-full max-w-sm rounded-2xl bg-indigo-950 border border-violet-400/40 text-white p-3 text-center space-y-2 shrink-0">
+    <section className="w-full max-w-lg sm:max-w-xl rounded-2xl bg-indigo-950 border border-violet-400/40 text-white p-3.5 sm:p-4 text-center space-y-2.5 shrink-0">
       <div className="text-xs font-bold tracking-widest uppercase text-violet-300">
         Prochaine manche
       </div>
       <h3 className="text-xl font-black">{theme}</h3>
       {stock.earnedSpeedBonus && (
-        <div className="rounded-xl bg-emerald-900/70 border border-emerald-400/50 px-3 py-1.5 text-emerald-200 font-bold text-sm">
-          🏎️ Plus rapide ! Bonus gagné :{' '}
-          {speedBonusLabel(stock.earnedSpeedBonus)}
+        <div className="rounded-xl bg-emerald-900/70 border border-emerald-400/50 px-3 py-2 text-emerald-100 font-bold text-sm">
+          <div>
+            🏎️ Plus rapide ! Bonus gagné :{' '}
+            {speedBonusLabel(stock.earnedSpeedBonus)}
+          </div>
+          {!action && (
+            <div className="text-xs font-medium text-emerald-200/90 mt-0.5">
+              À jouer tout de suite (non conservé pour la suite).
+            </div>
+          )}
         </div>
       )}
       {stock.earned && (
@@ -370,19 +362,79 @@ export function JokerHand({
           🎁 Tu as gagné l’Onde de choc !
         </div>
       )}
-      {incoming && (
-        <div role="status" className="rounded-xl bg-rose-950 p-2 text-sm">
-          🎯 {incoming} {incomingDetail}
-          {canShield && (
-            <button
-              className={card + ' block w-full mt-2 bg-cyan-700'}
-              disabled={saving}
-              ref={counterButton}
-              onClick={() => play('shield')}
-            >
-              <Item kind="shield" /> Renvoyer avec mon bouclier
-            </button>
-          )}
+      {incomingHits.length > 0 &&
+        (shielded ? (
+          <div
+            role="status"
+            className="rounded-xl bg-cyan-950/90 border-2 border-cyan-400/80 p-3 text-sm text-cyan-50 space-y-1 shadow-lg"
+          >
+            <div className="font-black text-cyan-200">
+              🛡️ Bouclier réussi · Attaque renvoyée !
+            </div>
+            <ul className="text-xs text-cyan-100 space-y-0.5">
+              {incomingHits.map((hit) => (
+                <li key={`${hit.source.id}-${hit.kind}`}>
+                  {playerName(hit.source.participant_id)} récupère son propre coup :{' '}
+                  <b>{attackKindLabel(hit.kind)}</b>
+                </li>
+              ))}
+            </ul>
+            <div className="text-xs font-semibold text-emerald-300">
+              Tu es protégé pour la prochaine manche !
+            </div>
+          </div>
+        ) : (
+          <div
+            role="status"
+            className="rounded-xl bg-rose-950/95 border-2 border-rose-400/80 p-3 text-sm text-rose-50 space-y-1.5 shadow-lg"
+          >
+            <div className="font-black text-rose-200">
+              🚨 Sale coup reçu !
+            </div>
+            <ul className="text-xs sm:text-sm text-white space-y-0.5">
+              {incomingHits.map((hit) => (
+                <li key={`${hit.source.id}-${hit.kind}`}>
+                  <b>{playerName(hit.source.participant_id)}</b> t’envoie :{' '}
+                  <span className="font-bold text-amber-200">
+                    {attackKindLabel(hit.kind)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {canShield ? (
+              <button
+                className={card + ' block w-full mt-2 bg-cyan-600 hover:bg-cyan-500 text-white border border-cyan-300/60'}
+                disabled={saving}
+                ref={counterButton}
+                onClick={() => play('shield')}
+              >
+                <Item kind="shield" /> Renvoyer avec mon bouclier
+              </button>
+            ) : (
+              <div className="text-xs text-rose-200">
+                {closed
+                  ? 'Riposte clôturée · cet effet s’appliquera à la prochaine manche.'
+                  : 'Bouclier déjà utilisé · cet effet s’appliquera à la prochaine manche.'}
+              </div>
+            )}
+          </div>
+        ))}
+      {reflectedHits.length > 0 && (
+        <div
+          role="status"
+          className="rounded-xl bg-amber-950/90 border-2 border-amber-400/80 p-3 text-sm text-amber-50 space-y-1 shadow-lg"
+        >
+          <div className="font-black text-amber-300">
+            🪃 Bouclier adverse ! Ton coup est renvoyé !
+          </div>
+          <ul className="text-xs sm:text-sm text-amber-100 space-y-0.5">
+            {reflectedHits.map((hit) => (
+              <li key={`${hit.target.id}-${hit.kind}`}>
+                <b>{playerName(hit.target.participant_id)}</b> s’est protégé : tu subis{' '}
+                <b>{attackKindLabel(hit.kind)}</b> à la prochaine manche.
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {action ? (
@@ -436,10 +488,10 @@ export function JokerHand({
           </div>
           {stock.mushroom > 0 && (
             <button
-              className={card + ' w-full bg-emerald-600 text-white'}
+              className={card + ' w-full bg-emerald-600 text-white border border-emerald-300/60'}
               onClick={() => play('mushroom')}
             >
-              🍄 Champi 2e chance · {stock.mushroom}
+              🍄 Champi 2e chance · immédiat
               <br />
               <small>Un 2e essai à 500 pts en cas d’erreur</small>
             </button>
@@ -474,20 +526,20 @@ export function JokerHand({
                 )}
                 {stock.hourglass > 0 && (
                   <button
-                    className={card + ' flex-1 bg-orange-600'}
+                    className={card + ' flex-1 bg-orange-600 border border-orange-300/60'}
                     disabled={!target}
                     onClick={() => play('hourglass:' + target)}
                   >
-                    ⏱️ Sablier 8 s · {stock.hourglass}
+                    ⏱️ Sablier 8 s · immédiat
                   </button>
                 )}
                 {stock.banana > 0 && (
                   <button
-                    className={card + ' flex-1 bg-yellow-400 text-slate-950'}
+                    className={card + ' flex-1 bg-yellow-400 text-slate-950 border border-yellow-200'}
                     disabled={!target}
                     onClick={() => play('banana:' + target)}
                   >
-                    🍌 Banane · {stock.banana}
+                    🍌 Banane · immédiat
                   </button>
                 )}
               </div>

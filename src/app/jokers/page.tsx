@@ -171,7 +171,8 @@ export default function JokersRulesPage() {
             <p className="text-sm text-slate-300 mt-1">
               Après chaque manche (sauf la dernière), le joueur le plus rapide
               parmi les bonnes réponses gagne aléatoirement l’un de ces trois
-              bonus. Il peut le jouer immédiatement ou le garder pour plus tard !
+              bonus. <b>Il doit être joué tout de suite</b> sur cet intermanche
+              (il n’est pas conservé pour les manches suivantes).
             </p>
           </div>
           <div className="grid sm:grid-cols-3 gap-4">

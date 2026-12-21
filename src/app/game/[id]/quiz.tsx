@@ -57,7 +57,25 @@ export default function Quiz({
   })) : []
   const next = jokerQuestions?.[question.order + 1]
   const {history, offline} = useJokers(jokerQuestions, question.order, isAnswerRevealed, players.map(p => p.id).sort())
-  const {action, blocked, reflected, blockMs, shielded, hourglass, banana, waveBoost, mushroom} = effects(history?.[question.order - 1] ?? [], playerId)
+  const {
+    action,
+    blocked,
+    incomingHits,
+    reflectedHits,
+    reboundMs,
+    reboundHourglass,
+    reboundBanana,
+    blockMs,
+    shielded,
+    hourglass,
+    banana,
+    waveBoost,
+    mushroom,
+  } = effects(history?.[question.order - 1] ?? [], playerId)
+  const nameOf = (pid: string) =>
+    players.find((p) => p.id === pid)?.nickname || 'un adversaire'
+  const formatNames = (ids: string[]) =>
+    Array.from(new Set(ids.map(nameOf))).join(', ')
   const waiting = Boolean(jokerQuestions && question.order > 0 && !history)
   const [delay, setDelay] = useState(0)
   const [hourglassLeft, setHourglassLeft] = useState<number | null>(null)
@@ -110,7 +128,8 @@ export default function Quiz({
   const canUseAnyJoker = Boolean(
     next &&
       history?.[question.order] &&
-      hasAnyJokerAvailable(history, players.map((p) => p.id), questionCount, first)
+      (hasAnyJokerAvailable(history, players.map((p) => p.id), questionCount, first) ||
+        history[question.order].some((p) => Boolean(p.text_answer)))
   )
   // Même délai que l'Écran Hôte, qui reste maître via le broadcast `show_choices` (D27, D83)
   const choiceRevealMs = getChoiceRevealMs(themeId)
@@ -285,31 +304,93 @@ export default function Quiz({
         </h2>
       </div>
 
-      {!isAnswerRevealed && !chosenChoice && (waiting || action === 'bet' || action === 'half' || blocked || shielded || hourglass || banana || waveBoost || mushroom) && (
-        <div className="text-center font-bold text-sm text-amber-200 pt-2 px-3">
-          {waiting ? 'Synchronisation des jokers…' : hourglassExpired
-            ? '⏱️ Temps du Sablier écoulé !'
-            : blocked && (!hasShownChoices || locked)
-              ? (reflected ? '🪃 Retour de ton attaque' : '🎯 Touché') + ' · Boutons bloqués ' + (delay || blockMs / 1000) + ' s'
-              : hourglass
-                ? (reflected ? '🪃 Retour Sablier' : '⏱️ Sablier !') + ' ' + (hourglassLeft ?? HOURGLASS_MS / 1000) + ' s pour répondre'
-                : banana
-                  ? (reflected ? '🪃 Retour Banane !' : '🍌 Peau de banane !') + ' Boutons inversés, lis bien !'
-                  : mushroomTriedId
-                    ? '🍄 Champi activé ! 2e chance (500 pts)'
-                    : mushroom
-                      ? '🍄 Champi prêt · 2e chance à 500 pts si erreur'
-                      : waveBoost
-                        ? '⚡ Onde de choc · Boost Étoile +500 pts si juste'
-                        : action === 'bet'
-                          ? '⚡ Pari ×1,5 · ×2 en 2 s · −500 si faux'
-                          : action === 'half'
-                            ? '✂️ 50/50'
-                            : shielded
-                              ? '🛡️ Attaque renvoyée'
-                              : 'À toi de jouer !'}
-        </div>
-      )}
+      {!isAnswerRevealed &&
+        !chosenChoice &&
+        (waiting ||
+          action === 'bet' ||
+          action === 'half' ||
+          (blocked && (!hasShownChoices || locked)) ||
+          shielded ||
+          hourglass ||
+          banana ||
+          waveBoost ||
+          mushroom) && (
+          <div className="flex flex-wrap justify-center gap-1.5 pt-2 px-3 flex-shrink-0">
+            {waiting ? (
+              <div className="rounded-xl bg-slate-800 border border-white/15 px-3 py-1 text-xs sm:text-sm font-bold text-slate-200">
+                Synchronisation des jokers…
+              </div>
+            ) : (
+              <>
+                {shielded && (
+                  <div
+                    role="status"
+                    className="rounded-xl bg-cyan-950/90 border border-cyan-400/80 px-3 py-1.5 text-xs sm:text-sm font-black text-cyan-100 shadow"
+                  >
+                    🛡️ Bouclier réussi !{' '}
+                    {incomingHits.length > 0
+                      ? `Coup de ${formatNames(incomingHits.map((h) => h.source.participant_id))} renvoyé`
+                      : 'Attaque renvoyée'}
+                  </div>
+                )}
+                {blocked && (!hasShownChoices || locked) && (
+                  <div
+                    role="status"
+                    className="rounded-xl bg-rose-950/95 border border-rose-400/80 px-3 py-1.5 text-xs sm:text-sm font-black text-rose-100 shadow"
+                  >
+                    {reboundMs > 0
+                      ? `🪃 ${formatNames(reflectedHits.filter((h) => h.kind === 'block' || h.kind === 'wave').map((h) => h.target.participant_id))} a renvoyé ton coup · Boutons bloqués ${delay || blockMs / 1000} s`
+                      : `🚨 ${formatNames(incomingHits.filter((h) => h.kind === 'block' || h.kind === 'wave').map((h) => h.source.participant_id))} t’a bloqué · ${delay || blockMs / 1000} s`}
+                  </div>
+                )}
+                {hourglass && (
+                  <div
+                    role="status"
+                    className="rounded-xl bg-orange-950/95 border border-orange-400/80 px-3 py-1.5 text-xs sm:text-sm font-black text-orange-100 shadow"
+                  >
+                    {hourglassExpired
+                      ? '⏱️ Temps du Sablier écoulé ! Boutons verrouillés'
+                      : reboundHourglass
+                        ? `🪃 ${formatNames(reflectedHits.filter((h) => h.kind === 'hourglass').map((h) => h.target.participant_id))} t’a renvoyé le Sablier · ${hourglassLeft ?? HOURGLASS_MS / 1000} s`
+                        : `⏱️ Sablier de ${formatNames(incomingHits.filter((h) => h.kind === 'hourglass').map((h) => h.source.participant_id))} · ${hourglassLeft ?? HOURGLASS_MS / 1000} s pour répondre`}
+                  </div>
+                )}
+                {banana && (
+                  <div
+                    role="status"
+                    className="rounded-xl bg-yellow-950/95 border border-yellow-400/80 px-3 py-1.5 text-xs sm:text-sm font-black text-yellow-100 shadow"
+                  >
+                    {reboundBanana
+                      ? `🪃 ${formatNames(reflectedHits.filter((h) => h.kind === 'banana').map((h) => h.target.participant_id))} t’a renvoyé la Banane · Boutons inversés !`
+                      : `🍌 Peau de banane de ${formatNames(incomingHits.filter((h) => h.kind === 'banana').map((h) => h.source.participant_id))} · Boutons inversés !`}
+                  </div>
+                )}
+                {mushroom && (
+                  <div className="rounded-xl bg-emerald-950/90 border border-emerald-400/70 px-3 py-1.5 text-xs sm:text-sm font-bold text-emerald-100">
+                    {mushroomTriedId
+                      ? '🍄 Champi activé ! 2e chance (500 pts)'
+                      : '🍄 Champi prêt · 2e chance (500 pts) si erreur'}
+                  </div>
+                )}
+                {waveBoost && (
+                  <div className="rounded-xl bg-lime-950/90 border border-lime-400/70 px-3 py-1.5 text-xs sm:text-sm font-bold text-lime-200">
+                    ⚡ Onde de choc · Boost Étoile +500 pts si juste
+                  </div>
+                )}
+                {action === 'bet' && (
+                  <div className="rounded-xl bg-amber-950/90 border border-amber-400/70 px-3 py-1.5 text-xs sm:text-sm font-bold text-amber-200">
+                    ⚡ Pari ×1,5 · ×2 en 2 s · −500 si faux
+                  </div>
+                )}
+                {action === 'half' && (
+                  <div className="rounded-xl bg-violet-950/90 border border-violet-400/70 px-3 py-1.5 text-xs sm:text-sm font-bold text-violet-200">
+                    ✂️ 50/50 actif
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
       {!isAnswerRevealed && chosenChoice && (
         <div className="flex-grow flex flex-col justify-center items-center px-6 gap-4">
           {myIdentity.avatar && (
@@ -408,7 +489,7 @@ export default function Quiz({
       {isAnswerRevealed && (
         <div className={`flex-grow overflow-y-auto flex flex-col items-center p-4 space-y-3 ${jokerQuestions || question.order + 1 === questionCount ? '[&>*]:shrink-0' : 'justify-center'}`}>
           {/* Résultat de la manche avec l'avatar du joueur */}
-          <div className="flex items-center gap-3.5 bg-slate-800/90 border border-white/15 px-5 py-3.5 rounded-2xl shadow-xl max-w-sm w-full">
+          <div className="flex items-center gap-3.5 bg-slate-800/90 border border-white/15 px-5 py-3.5 rounded-2xl shadow-xl w-full max-w-lg sm:max-w-xl">
             <div className="relative flex-shrink-0">
               {myIdentity.avatar ? (
                 <img
@@ -453,7 +534,7 @@ export default function Quiz({
             <CelebrationControls gameId={gameId} player={playerId} rank={myRank} hasSecond={leaderboard.length > 1} />
           )}
           {next && first && nextHint && earnedScore > 0 && (
-            <div className="max-w-sm w-full rounded-xl border border-teal-300/40 bg-teal-950 p-3 text-center text-teal-100 font-bold">
+            <div className="w-full max-w-lg sm:max-w-xl rounded-xl border border-teal-300/40 bg-teal-950 p-3 text-center text-teal-100 font-bold">
               🎧 Indice pour la suite · {nextHint}
             </div>
           )}
@@ -469,7 +550,7 @@ export default function Quiz({
 
           {/* Révélation du morceau sur mobile en mode Blind Test */}
           {isBlindTest && (question.reveal_title || question.reveal_artist) && (
-            <div className="flex items-center gap-3.5 bg-slate-800 border border-indigo-500/40 p-3.5 rounded-2xl max-w-sm w-full">
+            <div className="flex items-center gap-3.5 bg-slate-800 border border-indigo-500/40 p-3.5 rounded-2xl w-full max-w-lg sm:max-w-xl">
               <div className="text-left min-w-0">
                 <div className="text-[10px] uppercase text-indigo-400 font-bold">
                   🎵 Morceau mystère
@@ -486,7 +567,7 @@ export default function Quiz({
 
           {/* Top 9 provisoire en direct à chaque révélation (Décisions D21, D107) */}
           {leaderboard.length > 0 && (
-            <div className="bg-slate-950/90 border border-white/10 rounded-2xl p-3.5 max-w-sm w-full">
+            <div className="bg-slate-950/90 border border-white/10 rounded-2xl p-3.5 w-full max-w-lg sm:max-w-xl">
               <div className="text-[11px] font-bold uppercase tracking-widest text-amber-300 text-center mb-2.5">
                 🏆 Top 9 Provisoire
               </div>

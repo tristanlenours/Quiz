@@ -63,7 +63,7 @@ export function CelebrationControls({ gameId, player, rank, hasSecond, final = f
     setBusy(false)
   }
   const options = final ? reactions : optionsFor(rank, hasSecond)
-  return <section className="mx-auto w-full max-w-sm rounded-2xl border border-fuchsia-300/30 bg-slate-950/90 p-3 text-white text-center">
+  return <section className="mx-auto w-full max-w-lg sm:max-w-xl rounded-2xl border border-fuchsia-300/30 bg-slate-950/90 p-3 text-white text-center">
     <strong>{final ? 'Réagir sur la TV' : 'Ta célébration · #' + rank}</strong>
     <div className="mt-2 flex gap-2">
       {options.map(([key, label]) => <button key={key} type="button" disabled={busy}

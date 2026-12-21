@@ -136,6 +136,13 @@ function blockDuration(kind: AttackKind | null) {
   return kind === 'block' || kind === 'wave' ? BLOCK_MS : 0
 }
 
+export function attackKindLabel(kind: AttackKind) {
+  if (kind === 'wave') return '⚡ Onde de choc (blocage 3 s)'
+  if (kind === 'hourglass') return '⏱️ Sablier (8 s max)'
+  if (kind === 'banana') return '🍌 Peau de banane (boutons inversés)'
+  return '🚀 Fusée (blocage 3 s)'
+}
+
 export function effects(round: Round, id: string) {
   const me = round.find((p) => p.participant_id === id)
   const action = move(me)
@@ -149,12 +156,13 @@ export function effects(round: Round, id: string) {
   const incomingBanana = incomingHits.some((h) => h.kind === 'banana')
 
   // Un renvoi ne se renvoie pas à son tour. Seul le plus long retard compte.
-  const reboundKinds: AttackKind[] = me
+  const reflectedHits = me
     ? round
         .filter((p) => protectedByShield(p))
-        .map((p) => attackKindOn(me, p.participant_id))
-        .filter((k): k is AttackKind => k !== null)
+        .map((p) => ({ target: p, kind: attackKindOn(me, p.participant_id) }))
+        .filter((h): h is { target: Play; kind: AttackKind } => h.kind !== null)
     : []
+  const reboundKinds = reflectedHits.map((h) => h.kind)
   const reboundMs = Math.max(0, ...reboundKinds.map((k) => blockDuration(k)))
   const reboundHourglass = reboundKinds.includes('hourglass')
   const reboundBanana = reboundKinds.includes('banana')
@@ -167,11 +175,16 @@ export function effects(round: Round, id: string) {
   return {
     action,
     attackers,
+    incomingHits,
+    reflectedHits,
     shielded,
     incomingMs,
     blockMs,
+    reboundMs,
     hourglass,
+    reboundHourglass,
     banana,
+    reboundBanana,
     waveBoost: action === 'wave',
     mushroom: action === 'mushroom',
     reflected,
@@ -191,6 +204,11 @@ export function inventory(history: Round[], id: string, first = false) {
     mushroom = 0
   let earnedSpeedBonus: SpeedBonusKind | null = null
   for (const round of history) {
+    // Le bonus « plus rapide » est à jouer tout de suite : jamais conservé sur la manche suivante (D133).
+    hourglass = 0
+    banana = 0
+    mushroom = 0
+
     const correct = round.filter((p) => p.score > 0)
     earned =
       !first &&
@@ -202,9 +220,9 @@ export function inventory(history: Round[], id: string, first = false) {
 
     const fast = fastestBonus(round)
     earnedSpeedBonus = fast?.participantId === id ? fast.bonus : null
-    if (earnedSpeedBonus === 'hourglass') hourglass++
-    if (earnedSpeedBonus === 'banana') banana++
-    if (earnedSpeedBonus === 'mushroom') mushroom++
+    if (earnedSpeedBonus === 'hourglass') hourglass = 1
+    if (earnedSpeedBonus === 'banana') banana = 1
+    if (earnedSpeedBonus === 'mushroom') mushroom = 1
 
     const me = round.find((p) => p.participant_id === id)
     const action = move(me)
@@ -212,9 +230,13 @@ export function inventory(history: Round[], id: string, first = false) {
     if (action === 'bet') bet = false
     if (protectedByShield(me)) shield = false
     if (action?.startsWith('attack:')) attack = false
-    if (action?.startsWith('hourglass:')) hourglass = Math.max(0, hourglass - 1)
-    if (action?.startsWith('banana:')) banana = Math.max(0, banana - 1)
-    if (action === 'mushroom') mushroom = Math.max(0, mushroom - 1)
+    // Dès qu'une action principale est choisie (ou passée), le bonus immédiat est consommé ou abandonné.
+    // Un '+shield' seul laisse action vide ('') : le joueur peut encore jouer son bonus immédiat.
+    if (action) {
+      hourglass = 0
+      banana = 0
+      mushroom = 0
+    }
   }
   return {
     half,

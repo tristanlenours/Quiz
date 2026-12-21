@@ -80,6 +80,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I71** | 2026-12-21 | Pouvoir inviter deux joueurs simulés DeepSeek V4.1, un casual et un compétitif, pour tester les parties live avec les Jokers en production. | Demande auteur | Actif |
 | **I72** | 2026-12-21 | Célébrations du podium choisies sur les téléphones selon la place pendant le dernier récapitulatif, dont le champagne du premier sur le deuxième. Animation standard par défaut et réactions en direct. | Demande auteur | Actif |
 | **I73** | 2026-12-21 | Rendre les remontées et dégringolades visibles et amusantes entre les manches. | Demande auteur | Actif |
+| **I75** | 2026-12-21 | Simplifier et rendre plus lisible la manette en mode Jokers : optimiser sa surface d'affichage, imposer de jouer le bonus « le plus rapide » tout de suite (sans pouvoir le garder), et signaler clairement sur le téléphone de la cible tout sale coup reçu ainsi que le succès (ou le rebond) du Bouclier. | Demande auteur | Actif |
 
 ---
 
@@ -214,6 +215,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D129** | 2026-12-21 | Bots de répétition (I71) | Deux participants facultatifs dans les salons Jokers, modèle serveur DeepSeek V4.1 Flash et actions selon le stock réel. | Adopté |
 | **D130** | 2026-12-21 | Podium interactif (I72) | Dernier récapitulatif, figures par place et réactions éphémères sur la TV. | Adopté |
 | **D131** | 2026-12-21 | Intermanches (I73) | Comparer les classements avant et après la manche, animer les écarts sur la TV. | Adopté |
+| **D133** | 2026-12-21 | Bonus vitesse immédiat & lisibilité manette Jokers (I75) | Bonus du plus rapide non stockable (remis à 0 chaque manche), alertes détaillées sur téléphone (sale coup reçu, bouclier réussi, rebond adverse) et cartes manette élargies (`max-w-lg sm:max-w-xl` + `viewportFit: cover`). | Adopté |
 
 ---
 
@@ -230,6 +232,16 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-21 — D133 — Bonus vitesse immédiat & lisibilité manette Jokers
+
+- **Contexte.** I75 : optimiser la surface d'affichage de la manette, simplifier le bonus « le plus rapide » en le rendant immédiatement jouable uniquement, et garantir que chaque joueur voie clairement sur son téléphone les sales coups reçus et le succès ou le rebond du Bouclier.
+- **Décision.**
+  1. **Bonus « plus rapide » immédiat (`src/jokers.ts`, `src/components/JokerBar.tsx`, `/jokers`, `JOKERS.md`)** : `inventory()` remet `hourglass`, `banana` et `mushroom` à 0 à chaque nouvelle manche et dès qu'une action principale (hors `+shield` seul) est validée. L'objet ne peut plus être conservé ni cumulé d'une manche à l'autre.
+  2. **Lisibilité des attaques et du Bouclier sur téléphone (`src/jokers.ts`, `src/components/JokerBar.tsx`, `src/app/game/[id]/quiz.tsx`)** : `effects()` expose `incomingHits`, `reflectedHits`, `reboundMs`, `reboundHourglass` et `reboundBanana`. Pendant l'intermanche et au début de la manche suivante, la cible voit distinctement qui lui envoie quel sale coup (`🚨`), un bandeau dédié cyan quand son Bouclier a renvoyé l'attaque (`🛡️ Bouclier réussi`), et l'attaquant voit un avertissement dédié (`🪃 Bouclier adverse !`) lorsque son coup rebondit. Les effets actifs s'affichent en pastilles distinctes (un Pari ou un 50/50 ne masque plus le retour du Bouclier ni une seconde attaque).
+  3. **Surface d'affichage manette (`src/app/layout.tsx`, `src/app/game/[id]/quiz.tsx`, `src/components/JokerBar.tsx`, `src/components/Celebrations.tsx`)** : export `viewport` explicite (`width: 'device-width'`, `initialScale: 1`, `viewportFit: 'cover'`) et passage des cartes d'intermanche de `max-w-sm` à `w-full max-w-lg sm:max-w-xl`.
+  4. **Maintien de l'intermanche sur le dernier joker (`src/app/game/[id]/quiz.tsx`, `src/app/host/game/[id]/quiz.tsx`)** : garder l'intermanche ouvert si une action a déjà été posée sur la manche courante, afin qu'un dernier joker ou bonus immédiat puisse encore être contré au Bouclier.
+- **Alternatives écartées.** Garder une réserve illimitée de bonus vitesse (complique les écrans et l'arbitrage de fin de partie) ; n'afficher qu'une seule ligne ternaire de statut sur la manette (masquait le Bouclier lorsqu'un autre joker était joué).
 
 ### 2026-12-21 — D131 — Remontées et dégringolades
 

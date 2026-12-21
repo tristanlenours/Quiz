@@ -56,7 +56,8 @@ export default function Quiz({
   const anyJokerLeft = Boolean(
     next &&
       history &&
-      hasAnyJokerAvailable(history, participants.map((p) => p.id), questionCount, first)
+      (hasAnyJokerAvailable(history, participants.map((p) => p.id), questionCount, first) ||
+        history[question.order]?.some((p) => Boolean(p.text_answer)))
   )
   const [hasShownChoices, setHasShownChoices] = useState(isAnswerRevealedProp)
   const [answers, setAnswers] = useState<Answer[]>([])

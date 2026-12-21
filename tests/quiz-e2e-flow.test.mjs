@@ -1183,24 +1183,50 @@ test('16. Jokers live (D115–D119) — pari rééquilibré, boomerang, bonus vi
   assert.equal(inventory([win,used,win],'a').half, 2)
   assert.equal(inventory([win,used],'b').bet, false)
 
-  // Bonus du plus rapide (D119) : attribué au plus rapide des bonnes réponses
+  // Bonus du plus rapide (D119, D133) : attribué au plus rapide, à jouer tout de suite (jamais conservé)
   const fastRound = [play('a', 1024, null, 'id-a'), play('b', 1010, null, 'id-b'), play('c', 0, null, 'id-c')]
   const fb = fastestBonus(fastRound)
   assert.ok(fb && fb.participantId === 'a')
   assert.ok(['hourglass', 'banana', 'mushroom'].includes(fb.bonus))
   assert.equal(fastestBonus([play('a', 0), play('b', 0)]), null)
+  const stockNow = inventory([fastRound], 'a')
+  assert.equal(stockNow[fb.bonus], 1, 'Bonus vitesse disponible immédiatement')
+  // Un bouclier seul (+shield) ne consomme pas le bonus immédiat
+  const shieldOnlyRound = [play('a', 1024, '+shield', 'id-a'), play('b', 1010, 'attack:a', 'id-b')]
+  assert.equal(inventory([shieldOnlyRound], 'a')[fb.bonus], 1, 'Un +shield seul conserve le bonus immédiat sur cette manche')
+  // Jouer une autre action (ou passer) sur la manche annule le bonus immédiat
+  const skippedRound = [play('a', 1024, 'pass', 'id-a'), play('b', 1010, 'pass', 'id-b')]
+  assert.equal(inventory([skippedRound], 'a')[fb.bonus], 0, 'Passer abandonne le bonus immédiat')
+  // Sur la manche suivante, le bonus non joué n'est plus en réserve
+  const nextRoundNoWin = [play('a', 0, null, 'id-a2'), play('b', 0, null, 'id-b2')]
+  const stockNext = inventory([fastRound, nextRoundNoWin], 'a')
+  assert.equal(stockNext.hourglass, 0)
+  assert.equal(stockNext.banana, 0)
+  assert.equal(stockNext.mushroom, 0)
 
-  // Sablier & Peau de banane + renvoi par Bouclier (D119)
+  // Sablier & Peau de banane + renvoi par Bouclier + détail des cibles/attaquants (D119, D133)
   const specialDuel = [
     play('a', 1020, 'hourglass:b'),
     play('b', 1010, 'banana:c+shield'),
     play('c', 1005, 'mushroom'),
   ]
-  assert.equal(effects(specialDuel, 'b').hourglass, false)
-  assert.equal(effects(specialDuel, 'a').hourglass, true)
-  assert.equal(effects(specialDuel, 'a').reflected, true)
-  assert.equal(effects(specialDuel, 'c').banana, true)
-  assert.equal(effects(specialDuel, 'c').mushroom, true)
+  const fxA = effects(specialDuel, 'a')
+  const fxB = effects(specialDuel, 'b')
+  const fxC = effects(specialDuel, 'c')
+  assert.equal(fxB.hourglass, false)
+  assert.equal(fxB.shielded, true)
+  assert.equal(fxB.incomingHits.length, 1)
+  assert.equal(fxB.incomingHits[0].source.participant_id, 'a')
+  assert.equal(fxB.incomingHits[0].kind, 'hourglass')
+  assert.equal(fxA.hourglass, true)
+  assert.equal(fxA.reboundHourglass, true)
+  assert.equal(fxA.reflected, true)
+  assert.equal(fxA.reflectedHits.length, 1)
+  assert.equal(fxA.reflectedHits[0].target.participant_id, 'b')
+  assert.equal(fxC.banana, true)
+  assert.equal(fxC.reboundBanana, false)
+  assert.equal(fxC.incomingHits[0].source.participant_id, 'b')
+  assert.equal(fxC.mushroom, true)
 
   // Onde de choc + Boost Étoile (D119)
   assert.equal(effects([play('a', 1000, 'wave'), play('b', 1000, 'pass')], 'a').waveBoost, true)
