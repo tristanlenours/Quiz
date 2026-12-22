@@ -53,7 +53,9 @@ test('Blind test oral · un arbitre, buzz simultané, refus, rebond et podium', 
     })).json()
     expect(playerState.answer).toBeUndefined()
     expect(playerState.audio).toBeUndefined()
-    await Promise.all([other, c].map(p => button(p, /Répondre/).click()))
+    for (const p of [other, c]) await expect(button(p, /Répondre/)).toBeEnabled()
+    // Clic natif : le perdant peut voir son bouton désactivé avant son clic, sans que le test l'attende
+    await Promise.all([other, c].map(p => button(p, /Répondre/).evaluate((b: HTMLButtonElement) => b.click())))
     await expect(page.getByRole('heading', { name: /a la main/ })).toBeVisible()
     const first = await page.getByRole('heading', { name: /Marc a la main/ }).isVisible() ? c : other
     const second = first === c ? other : c
