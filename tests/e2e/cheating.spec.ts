@@ -154,7 +154,10 @@ test('un temps de réponse impossible est relevé', async ({ playwright, baseURL
     test.skip(!data.round_started_at, 'migration 20261222180000 pas encore jouée')
     const body = { gameId: id, questionId: first.id, choiceId: right(first), elapsed: 0 }
     expect((await answer(a.api, body)).status(), 'avant l’apparition des choix').toBe(409)
-    await new Promise((resolve) => setTimeout(resolve, 14_000))
+    // Le serveur local compare son horloge à celle de Postgres. Attendre la
+    // même échéance, même si les deux machines ont un léger décalage.
+    const deadline = Date.parse(data.round_started_at) + 14_000
+    await new Promise((resolve) => setTimeout(resolve, Math.max(0, deadline - Date.now())))
     const { score } = await (await answer(a.api, body)).json()
     const duration = (first.audio_duration_sec || 30) * 1000
     // Au moins 9 s écoulées, moins 3 s de tolérance
