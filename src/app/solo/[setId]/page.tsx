@@ -1,8 +1,8 @@
 'use client'
 
+import { loadPlayerSession, postJson } from '@/playerClient'
 import { useParams } from 'next/navigation'
 import {
-  encodeNicknameWithAvatar,
   getParticipantIdentity,
   preloadAvatarImages,
   resolveAvatarTheme,
@@ -21,7 +21,6 @@ import {
   Choice,
   Participant,
   Question,
-  getClientSessionId,
   preloadQuestionImages,
   supabase,
 } from '@/types/types'
@@ -94,7 +93,7 @@ function SoloGame({ setId }: { setId: string }) {
       if (!training) {
         try {
           const scores = await fetchPackScores(setId)
-          const mySession = getClientSessionId()
+          const mySession = await loadPlayerSession()
           setPreviousAttempt(
             scores.find((e) => e.playMode === 'solo' && e.clientSessionId === mySession) ?? null
           )
@@ -132,55 +131,41 @@ function SoloGame({ setId }: { setId: string }) {
         })
     }
 
-    const { data: game, error: gErr } = await supabase
-      .from('quiz_games')
-      .insert({ quiz_set_id: pack.id, play_mode: 'solo', is_training: isTraining, phase: 'quiz' })
-      .select()
-      .single()
-    if (gErr || !game) {
-      setWriteError(`Impossible de démarrer la partie : ${gErr?.message}`)
-      return
-    }
-    const { data: player, error: pErr } = await supabase
-      .from('quiz_participants')
-      .insert({
-        nickname: encodeNicknameWithAvatar(nickname, avatarId),
-        avatar_id: avatarId,
-        game_id: game.id,
-        client_session_id: getClientSessionId(),
-      })
-      .select()
-      .single()
-    if (pErr || !player) {
-      await supabase.from('quiz_games').delete().eq('id', game.id)
-      setWriteError(`Impossible de démarrer la partie : ${pErr?.message}`)
+    await loadPlayerSession().catch(() => null)
+    const { ok, data } = await postJson('/api/solo', {
+      action: 'start', setId: pack.id, nickname, avatarId, training: isTraining,
+    })
+    if (!ok || !data?.participant) {
+      setWriteError(`Impossible de démarrer la partie : ${data?.error || 'connexion impossible'}`)
       return
     }
     savePlayerName(nickname)
-    setGameId(game.id)
-    setParticipant(player)
+    setGameId(data.gameId)
+    setParticipant(data.participant)
     setResults([])
     setIndex(0)
     setStage('playing')
   }
 
   const onAnswer = useCallback(
-    (question: Question, choice: Choice | null, score: number) => {
+    (question: Question, choice: Choice | null, score: number, elapsed: number) => {
       setResults((prev) => [
         ...prev,
         { questionId: question.id, choiceId: choice?.id ?? null, score, correct: Boolean(choice?.is_correct) },
       ])
       // Chrono écoulé : aucune ligne, comme en live
-      if (!choice || !participant) return
-      const write = supabase
-        .from('quiz_answers')
-        .insert({ participant_id: participant.id, question_id: question.id, choice_id: choice.id, score })
-        .then(({ error }) => {
-          if (error) setWriteError(`Réponse non enregistrée : ${error.message}`)
+      if (!choice || !gameId) return
+      const send = () => postJson('/api/solo', {
+        action: 'answer', gameId, questionId: question.id, choiceId: choice.id, elapsed,
+      })
+      const write = send()
+        .then((r) => (r.status === 0 || r.status >= 500 ? send() : r))
+        .then((r) => {
+          if (!r.ok) setWriteError('Réponse non enregistrée. Vérifie ta connexion.')
         })
       answerWritesRef.current.push(write)
     },
-    [participant]
+    [gameId]
   )
 
   const onNext = async () => {
@@ -191,7 +176,11 @@ function SoloGame({ setId }: { setId: string }) {
     }
     audioRef.current?.pause()
     await Promise.all(answerWritesRef.current)
-    await supabase.from('quiz_games').update({ phase: 'result', is_answer_revealed: true }).eq('id', gameId)
+    const { ok } = await postJson('/api/solo', { action: 'finish', gameId })
+    if (!ok) {
+      setWriteError('Score non enregistré. Vérifie ta connexion, puis touche à nouveau le bouton.')
+      return
+    }
     setStage('finished')
   }
 
@@ -239,7 +228,7 @@ function SoloGame({ setId }: { setId: string }) {
             totalScore={totalScore}
             audioRef={audioRef}
             isLast={index + 1 === pack.questions.length}
-            onAnswer={(choice, score) => onAnswer(pack.questions[index], choice, score)}
+            onAnswer={(choice, score, elapsed) => onAnswer(pack.questions[index], choice, score, elapsed)}
             onNext={onNext}
             themeId={pack.themeId}
           />
@@ -438,7 +427,7 @@ function SoloResults({
         if (!cancelled) setAnalysisFailed(true)
       }
       if (isTraining) {
-        await supabase.from('quiz_games').delete().eq('id', gameId)
+        await postJson('/api/solo', { action: 'discard', gameId })
       } else {
         try {
           const list = await fetchPackScores(pack.id)

@@ -31,7 +31,7 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
    À chaque nouvelle décision `Dxx`, se demander si elle crée, change ou rend caduque une règle de travail durable (commande, convention, invariant, piège connu). Si oui, mettre à jour `AGENTS.md` **dans le même tour de travail**, sans attendre une révision d'ensemble ; une règle caduque est corrigée ou retirée, pas laissée en place.
    Dans tous les cas, avancer le marqueur ci-dessous jusqu'à la dernière décision relue. `npm test` échoue tant qu'une décision de `DECISIONS.md` est plus récente que ce marqueur.
 
-   **Dernière revue d'AGENTS.md : D137**
+   **Dernière revue d'AGENTS.md : D138**
 
 ---
 
@@ -57,7 +57,8 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
 
 ## 4. Écrans, médias & anti-spoil
 
-- **Écritures d’hôte (D137)**. Packs et parties s’écrivent avec `studioDb()` (`src/studioDb.ts`), jamais avec `supabase` : le relais `/api/studio/rest/v1/*` exige le cookie du Studio. Ne pas ajouter de table hors `quiz_` à sa liste blanche (la clé de service ouvre aussi DraftMaster). Exception : le solo gère ses propres parties. Aucun mot de passe par défaut dans le code. Dans les E2E, ouvrir tout écran `/host` après `openStudio()` (`tests/e2e/studio.ts`). Retouche de ces points : ajouter `npx playwright test tests/e2e/security.spec.ts`.
+- **Joueurs, réponses et scores (D138)**. Le navigateur ne fait que lire avec `supabase`. Inscription : `/api/player`. Réponse live : `/api/answer`, solo : `/api/solo`, bots : `/api/jokers/bots`, abstentions : `/api/studio/seal`. Ne jamais accepter un score ni une identité du téléphone : l’appareil est reconnu par son cookie signé (`src/app/api/playerSession.ts`), pas par `client_session_id`, qui est public. Tout nouvel effet de Joker se vérifie aussi dans `src/app/api/answers.ts`. Dans les E2E, un joueur créé en base s’ouvre avec `openPlayer()`. Retouche de ces points : ajouter `npx playwright test tests/e2e/cheating.spec.ts`.
+- **Écritures d’hôte (D137)**. Packs et parties s’écrivent avec `studioDb()` (`src/studioDb.ts`), jamais avec `supabase` : le relais `/api/studio/rest/v1/*` exige le cookie du Studio. Ne pas ajouter de table hors `quiz_` à sa liste blanche (la clé de service ouvre aussi DraftMaster). Aucun mot de passe par défaut dans le code. Dans les E2E, ouvrir tout écran `/host` après `openStudio()` (`tests/e2e/studio.ts`). Retouche de ces points : ajouter `npx playwright test tests/e2e/security.spec.ts`.
 - **Socle live (D136)**. La clé anon ne peut pas supprimer de réponses et l’échec est silencieux : tout effacement passe par le serveur (`/api/replay`, `replayGame`). Vérifier l’erreur de chaque écriture de phase. État local de la manche à conserver au rechargement dans `src/roundResume.ts`. Retouche de ces points : ajouter `npx playwright test tests/e2e/live-regressions.spec.ts`.
 - **Vitesse Jokers (D135)**. Inclure `quiz_answers.created_at` dans les historiques côté serveur et client. Le bonus spécial va à la première bonne réponse reçue par la base, indépendamment du score et du 50/50. Aucune attribution à la dernière manche.
 - **Bots de répétition (D129)**. Exclusivement en salon live Jokers signé et hors classement. Clés `OPENROUTER_PREMIUM_API_KEY`, `OPENROUTER_API_KEY` et `DEEPSEEK_API_KEY` côté serveur uniquement. Ne transmettre ni corrigé, média ni données de joueurs à DeepSeek. Utiliser les mêmes effets, barème et route Jokers pour les deux profils. Signaler le repli local à l’hôte.

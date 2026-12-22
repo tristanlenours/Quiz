@@ -50,10 +50,6 @@ export default function Quiz({
   const next = jokerQuestions?.[question.order + 1]
   const { history, offline } = useJokers(isAnswerRevealed && next ? jokerQuestions : undefined, question.order, isAnswerRevealed, participants.map(p => p.id))
   const prevRoundHistory = useJokers(jokerQuestions && question.order > 0 ? jokerQuestions : undefined, question.order, false, participants.map(p => p.id))
-  const prevRoundRef = useRef(prevRoundHistory.history?.[question.order - 1] ?? [])
-  useEffect(() => {
-    prevRoundRef.current = prevRoundHistory.history?.[question.order - 1] ?? []
-  }, [prevRoundHistory.history, question.order])
   const anyJokerLeft = Boolean(
     next &&
       history &&
@@ -138,11 +134,7 @@ export default function Quiz({
     setHasShownChoices(true)
     if (jokerQuestions || first) {
       try {
-        const prevRound = prevRoundRef.current
-        const bettorIds = participantsRef.current
-          .map((p) => p.id)
-          .filter((id) => effects(prevRound, id).action === 'bet')
-        await sealAnswers(participantsRef.current.map(p => p.id), question.id, bettorIds)
+        await sealAnswers(gameId, question.id)
         if (first) {
           // Relire après scellement pour inclure une arrivée au moment du chrono.
           const { data } = await supabase.from('quiz_answers').select()

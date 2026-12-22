@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { botAction, botNames, botPick, botProfile, BotPlan, localPlan, profiles, Profile } from '@/bots'
 import { effects, HOURGLASS_MS, inventory, race, Round } from '@/jokers'
 import { shuffleChoicesForGame } from '@/choiceOrder'
-import { livePoints, recordLiveAnswer } from '@/liveAnswers'
 import { Choice, Participant, Question } from '@/types/types'
 
 function post(data: object, url = '/api/jokers/bots') {
@@ -90,7 +89,7 @@ function Bot(props: Props & { player: Participant, profile: Profile, plan?: BotP
     if (!shown || revealed) return
     const start = Date.now()
     const timer = setInterval(() => {
-      const { stopped, previous, choices, first, duration, plan } = latest.current
+      const { stopped, previous, choices, duration, plan } = latest.current
       if (stopped() || !plan || (!previous && question.order > 0)) return
       const d = plan.decisions[profile]
       const fx = effects(previous ?? [], player.id)
@@ -113,14 +112,16 @@ function Bot(props: Props & { player: Participant, profile: Profile, plan?: BotP
         return
       }
       clearInterval(timer)
-      const score = livePoints(choice.is_correct, elapsed, duration, first, fx.action, fx.waveBoost, !!missed)
-      void recordLiveAnswer(player.id, question.id, choice, score, first, true).then(({ error }) => {
-        if (error && error.code !== '23505') console.warn('Réponse du bot indisponible', error.code)
-      })
+      void post({ action: 'answer', gameId, questionId: question.id, playerId: player.id,
+        choiceId: choice.id, elapsed, triedId: missed?.id })
+        .then((response) => {
+          if (!response.ok && response.status !== 409) console.warn('Réponse du bot indisponible', response.status)
+        })
+        .catch(() => console.warn('Réponse du bot indisponible'))
     }, 100)
     let missed: Choice | undefined
     return () => clearInterval(timer)
-  }, [shown, revealed, player.id, profile, question.id, question.order, question.image_url, question.video_url, question.question_type])
+  }, [gameId, shown, revealed, player.id, profile, question.id, question.order, question.image_url, question.video_url, question.question_type])
 
   useEffect(() => {
     if (!revealed) return
@@ -148,13 +149,13 @@ function Bot(props: Props & { player: Participant, profile: Profile, plan?: BotP
       busy = true
       try {
         const response = await post({ action, gameId, questionId: question.id,
-          playerId: player.id, sessionId: player.client_session_id }, '/api/jokers')
+          playerId: player.id }, '/api/jokers')
         if (response.ok) sent.add(action)
       } catch {
         // La prochaine lecture de l'historique permettra une nouvelle tentative.
       } finally { busy = false }
     }, 450)
     return () => clearInterval(timer)
-  }, [revealed, plan, fallback, profile, gameId, question.id, question.order, player.id, player.client_session_id])
+  }, [revealed, plan, fallback, profile, gameId, question.id, question.order, player.id])
   return null
 }

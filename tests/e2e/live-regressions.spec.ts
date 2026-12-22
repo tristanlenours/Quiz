@@ -1,4 +1,4 @@
-import { openStudio } from './studio'
+import { openPlayer, openStudio } from './studio'
 import { test, expect, Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { loadEnvConfig } from '@next/env'
@@ -119,10 +119,10 @@ test('la révélation est réessayée après une coupure réseau', async ({ page
   }
 })
 
-test('recharger la manette ne relance pas le chrono', async ({ page }) => {
+test('recharger la manette ne relance pas le chrono', async ({ page, baseURL }) => {
   const { id, player, questions } = await session('quiz')
   try {
-    await page.addInitScript((s) => localStorage.setItem('quiz_client_session_id', s), player.client_session_id)
+    await openPlayer(page.context(), baseURL, player.client_session_id)
     await page.goto('/game/' + id)
     const grid = page.getByTestId('quiz-choices-grid')
     await expect(grid).toBeVisible({ timeout: 15_000 })

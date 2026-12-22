@@ -1,5 +1,6 @@
 'use client'
 
+import { loadPlayerSession } from '@/playerClient'
 import { useParams } from 'next/navigation'
 import Lobby from '@/app/game/[id]/lobby'
 import { getParticipantIdentity, preloadAvatarImages } from '@/avatars'
@@ -19,7 +20,7 @@ import {
   WrapPhase,
   WrapPlayerState,
 } from '@/wrap'
-import { getClientSessionId, Participant, supabase } from '@/types/types'
+import { Participant, supabase } from '@/types/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 function vibrateSafe(pattern: number | number[]) {
@@ -64,7 +65,7 @@ export default function PlayerWrapPage() {
   }, [karenAlert])
 
   const syncFromDatabase = useCallback(async () => {
-    const sessionId = getClientSessionId()
+    const sessionId = await loadPlayerSession().catch(() => null)
     const { data: pList } = await supabase
       .from('quiz_participants')
       .select()

@@ -5,6 +5,7 @@ import type { Database } from '@/types/supabase'
 import { botNames, BotPlan, decision, localPlan, profiles } from '@/bots'
 import { shuffleChoicesForGame } from '@/choiceOrder'
 import { isJokerGame } from '@/jokers'
+import { answerLive, readAnswer } from '../../answers'
 import { hasStudioAccess, ownsJokerGame } from '../../liveSession'
 
 const fail = (error: string, status = 409) => Response.json({ error }, { status })
@@ -42,7 +43,8 @@ pick = index 0..3 du choix probable. Pour recognition, tu n’as pas le média, 
 }
 
 export async function POST(request: NextRequest) {
-  const { gameId, action, profile, questionId } = await request.json().catch(() => null) ?? {}
+  const body = await request.json().catch(() => null) ?? {}
+  const { gameId, action, profile, questionId } = body
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
   if (!key || !url) return fail('Configuration serveur absente.', 503)
@@ -64,6 +66,13 @@ export async function POST(request: NextRequest) {
       ? await db.from('quiz_participants').insert({ game_id: game.id, client_session_id, nickname: botNames[role] })
       : await db.from('quiz_participants').delete().eq('game_id', game.id).eq('client_session_id', client_session_id)
     return error ? fail('Modification impossible. Actualisez le salon.') : Response.json({ ok: true })
+  }
+  if (action === 'answer') {
+    const input = readAnswer(body)
+    const bots = profiles.map(session)
+    const result = input && await answerLive(db, input,
+      (p) => p.id === body.playerId && bots.includes(p.client_session_id))
+    return Response.json(result ?? { ok: false }, { status: result?.ok ? 200 : 409 })
   }
   if (action !== 'plan' || game.phase !== 'quiz' || game.is_answer_revealed ||
       !game.quiz_participants.some(b => profiles.some(p => b.client_session_id === session(p)))) {

@@ -85,6 +85,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I77** | 2026-12-21 | Le 50/50 laisse deux choix sans autre avantage. Conserver le ticket de réponse unique en Quiz et l’indice en Winner takes all. Le premier à trouver gagne le bonus spécial sauf à la dernière manche. | Arbitrage auteur | Actif |
 | **I78** | 2026-12-22 | Corriger les bugs de jeu relevés par l’audit du dépôt : rejeu classique, salon TV, révélation, chronique Jokers et rechargement de la manette. | Demande auteur | Actif |
 | **I79** | 2026-12-22 | Fermer les failles de sécurité relevées par l’audit du dépôt. | Demande auteur | Actif |
+| **I80** | 2026-12-22 | Calculer les scores côté serveur pour empêcher la triche et l’usurpation. | Demande auteur | Actif |
 
 ---
 
@@ -224,6 +225,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D135** | 2026-12-21 | Attribution du bonus spécial (I77) | Première bonne réponse horodatée en base, hors dernière manche. Distinct du 50/50. | Adopté |
 | **D136** | 2026-12-22 | Fiabilité du socle live (I78) | Rejeu classique par le serveur, révélation réessayée, chrono de la manette conservé au rechargement, vitesse de la chronique calculée selon le joker joué. | Adopté |
 | **D137** | 2026-12-22 | Accès aux écritures d’hôte (I79) | Packs et parties live modifiés uniquement par le serveur après mot de passe. Aucun mot de passe par défaut. Droits de la clé publique réduits par migration, à jouer après déploiement. | Adopté |
+| **D138** | 2026-12-22 | Scores et identité côté serveur (I80) | Le téléphone envoie son choix et son temps, le serveur calcule les points. Identité par cookie signé. La clé publique ne fait plus que lire. | Adopté |
 
 ---
 
@@ -240,6 +242,20 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-22 — D138 — Scores et identité côté serveur
+
+- **Contexte.** I80. Après D137, la clé publique pouvait encore inscrire un joueur, écrire une réponse avec le score de son choix et agir au nom d’un autre grâce à son `client_session_id`, lisible par tous.
+- **Décision.**
+  1. `/api/player` donne à chaque appareil un cookie signé, invisible aux scripts. `client_session_id` reste public mais ne prouve plus rien. Inscriptions, Jokers et réponses exigent ce cookie.
+  2. `/api/answer` reçoit le choix et le temps, jamais un score. Le serveur vérifie la manche, les effets des Jokers (blocage, Sablier, 50/50, Champi) puis applique le même barème (`livePoints`). La première réponse compte ; une réponse arrivée après la révélation est refusée.
+  3. La base date le départ de chaque manche (`quiz_games.round_started_at`, par déclencheur). Un temps annoncé trop court est relevé au temps vu du serveur moins 3 s, marge laissée au réseau.
+  4. Les abstentions et la pénalité du Pari sont posées par `/api/studio/seal`, réservé à la TV.
+  5. `/api/solo` crée, note et termine les parties solo. Le temps y reste celui de l’écran.
+  6. Migration `20261222180000_quiz_server_scoring.sql`, **à jouer après le déploiement**.
+- **Exception à I20.** Le lancement normal n’écrit toujours aucune nouvelle colonne : c’est la base qui remplit `round_started_at`.
+- **Limites.** Les bonnes réponses restent lisibles avec la clé publique, car les écrans chargent le pack complet : un joueur qui inspecte le réseau peut encore les voir. En solo, un temps truqué rapporte au plus 25 points par manche. Les mini-jeux (Groove, Emballage, Dernier Buzz) restent arbitrés par la TV à partir de messages non signés. Les appareils reçoivent un nouvel identifiant : une partie solo déjà jouée n’est plus reconnue par l’appareil, seulement par le prénom.
+- **Alternatives écartées.** Pas de comptes joueurs, ni de chronomètre entièrement côté serveur, qui pénaliserait les téléphones lents.
 
 ### 2026-12-22 — D137 — Accès aux écritures d’hôte
 

@@ -1,3 +1,4 @@
+import { openPlayer } from './studio'
 import { test, expect, chromium, firefox, webkit, type BrowserType } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import fs from 'node:fs'
@@ -103,9 +104,7 @@ test('Manette quiz (D91) : réponses grandes et bien placées sur Blink, WebKit 
           .single()
         expect(pErr, `Insertion participant ${name}`).toBeNull()
 
-        await page.addInitScript((sid: string) => {
-          window.localStorage.setItem('quiz_client_session_id', sid)
-        }, clientSessionId)
+        await openPlayer(context, baseURL, clientSessionId)
 
         await page.goto(`${baseURL}/game/${game!.id}`)
 
@@ -212,13 +211,12 @@ test('Manette quiz (D91) : réponses grandes et bien placées sur Blink, WebKit 
           `Clic enregistré sur ${name}`
         ).toBeVisible({ timeout: 10_000 })
 
-        const { data: saved } = await db
+        await expect.poll(async () => (await db
           .from('quiz_answers')
           .select('choice_id')
           .eq('participant_id', participant!.id)
           .eq('question_id', firstQuestion.id)
-          .maybeSingle()
-        expect(saved?.choice_id, `Réponse enregistrée en base sur ${name}`).toBeTruthy()
+          .maybeSingle()).data?.choice_id, `Réponse enregistrée en base sur ${name}`).toBeTruthy()
         expect(pageErrors, `Aucune erreur JS sur ${name}`).toEqual([])
 
         await context.close()
@@ -261,16 +259,16 @@ test('Écran Solo (D94) : réponses grandes et remontées avec image sur Blink, 
           viewport: { width: SOLO_VIEWPORTS[0].width, height: SOLO_VIEWPORTS[0].height },
           locale: 'fr-FR',
         })
-        await context.addInitScript((sid: string) => {
+        await openPlayer(context, baseURL, clientSessionId)
+        await context.addInitScript(() => {
           try {
             if (window.top !== window) return
-            window.localStorage.setItem('quiz_client_session_id', sid)
             window.localStorage.setItem('quiz_solo_unlocked', '1')
             window.sessionStorage.setItem('quiz_host_unlocked', '1')
           } catch {
             // frame tierce
           }
-        }, clientSessionId)
+        })
 
         const page = await context.newPage()
         const pageErrors: string[] = []

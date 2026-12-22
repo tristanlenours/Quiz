@@ -109,24 +109,6 @@ export type Game = Database['public']['Tables']['quiz_games']['Row']
 export type GameResult = Database['public']['Views']['quiz_game_results']['Row']
 
 /**
- * Génère ou récupère un identifiant de session client persistant dans localStorage
- * pour permettre aux joueurs de rejoindre une partie sans dépendre d'Anonymous Auth (Décision D05).
- */
-export function getClientSessionId(): string {
-  if (typeof window === 'undefined') return 'ssr-session'
-  const key = 'quiz_client_session_id'
-  let sessionId = window.localStorage.getItem(key)
-  if (!sessionId) {
-    sessionId =
-      typeof crypto !== 'undefined' && crypto.randomUUID
-        ? crypto.randomUUID()
-        : `sess_${Math.random().toString(36).slice(2)}_${Date.now()}`
-    window.localStorage.setItem(key, sessionId)
-  }
-  return sessionId
-}
-
-/**
  * Précharge les illustrations de toutes les questions d'un pack pour qu'elles
  * s'affichent instantanément à l'apparition de chaque question (Décision D17).
  */

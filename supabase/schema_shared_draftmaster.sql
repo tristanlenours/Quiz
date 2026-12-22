@@ -144,8 +144,7 @@ begin
 end $$;
 
 -- 9. Politiques RLS (Row Level Security)
--- Jouer ensuite `migrations/20261222120000_quiz_anon_rights.sql` (D137) : elle retire à la clé
--- publique l'écriture des packs et des parties live, et ouvre le strict nécessaire au solo.
+-- Jouer ensuite les migrations du 2026-12-22 (D137, D138) : la clé publique ne garde que la lecture.
 alter table public.quiz_sets enable row level security;
 alter table public.quiz_questions enable row level security;
 alter table public.quiz_choices enable row level security;

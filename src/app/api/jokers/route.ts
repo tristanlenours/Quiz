@@ -1,3 +1,4 @@
+import { playerSession } from '../playerSession'
 import { NextRequest } from 'next/server'
 import { createTrainingSession, hasStudioAccess, ownsJokerGame, replayGame } from '../liveSession'
 import { readMix } from '@/blind/mix'
@@ -12,7 +13,7 @@ const refused = () => Response.json({ ok: false }, { status: 409 })
 export async function POST(request: NextRequest) {
   if (!request.headers.get('content-type')?.startsWith('application/json'))
     return refused()
-  const { gameId, questionId, playerId, sessionId, action, setId } =
+  const { gameId, questionId, playerId, action, setId } =
     (await request.json().catch(() => null)) ?? {}
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -60,8 +61,10 @@ export async function POST(request: NextRequest) {
   )
     return refused()
   const ids = players.map((p) => p.id)
-  if (players.some(p => p.id === playerId && p.client_session_id.startsWith('bot:')) &&
-      !ownsJokerGame(request, gameId)) return refused()
+  // Joueur : cookie signé de l'appareil (D138). Bot : navigateur qui a lancé la partie.
+  const session = playerSession(request)
+  const mine = players.some((p) => p.id === playerId &&
+    (p.client_session_id.startsWith('bot:') ? ownsJokerGame(request, gameId) : p.client_session_id === session))
   const update = (text_answer: string) =>
     db
       .from('quiz_answers')
@@ -77,11 +80,7 @@ export async function POST(request: NextRequest) {
     const shields = await update('defend+shield').eq('text_answer', '+shield')
     return shields.error ? refused() : Response.json({ ok: true })
   }
-  if (
-    action !== 'finish' &&
-    !players.some((p) => p.id === playerId && p.client_session_id === sessionId)
-  )
-    return refused()
+  if (action !== 'finish' && !mine) return refused()
   const { data } = await db
     .from('quiz_answers')
     .select('id,participant_id,question_id,created_at,score,text_answer')

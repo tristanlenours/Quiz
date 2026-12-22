@@ -1,3 +1,5 @@
+import { postJson } from './playerClient'
+import { STUDIO_LOCKED } from './studioDb'
 import { useEffect, useState } from 'react'
 import { effects, inventory, Round, DEFENCE_MS } from './jokers'
 import { Question, supabase } from './types/types'
@@ -72,25 +74,12 @@ export function useJokers(
   return { history, offline }
 }
 
-// INSERT sans écrasement. Une réponse arrivée après la clôture ne peut
-// remplacer ni une abstention ni un joker déjà validé.
-// Un parieur qui s'abstient subit la même pénalité de -500 qu'une erreur.
-export async function sealAnswers(
-  ids: string[],
-  questionId: string,
-  bettorIds: string[] = [],
-) {
-  if (!ids.length) return
-  const bettors = new Set(bettorIds)
-  const { error } = await supabase.from('quiz_answers').upsert(
-    ids.map((participant_id) => ({
-      participant_id,
-      question_id: questionId,
-      score: bettors.has(participant_id) ? -500 : 0,
-    })),
-    { onConflict: 'participant_id,question_id', ignoreDuplicates: true },
-  )
-  if (error) throw error
+// Abstentions posées par le serveur, sans écraser une réponse reçue (D138) : ni une réponse
+// tardive ni un appareil tiers ne peuvent modifier la manche close.
+export async function sealAnswers(gameId: string, questionId: string) {
+  const { ok, status } = await postJson('/api/studio/seal', { gameId, questionId })
+  if (status === 401) window.dispatchEvent(new Event(STUDIO_LOCKED))
+  if (!ok) throw new Error('Clôture impossible')
 }
 
 export async function closeJokers(

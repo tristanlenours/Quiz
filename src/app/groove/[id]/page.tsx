@@ -1,5 +1,6 @@
 'use client'
 
+import { loadPlayerSession } from '@/playerClient'
 import { useParams } from 'next/navigation'
 import Lobby from '@/app/game/[id]/lobby'
 import { getParticipantIdentity, preloadAvatarImages } from '@/avatars'
@@ -22,7 +23,7 @@ import {
 import { StaffLady } from '@/components/DowningStreetScene'
 import { ChristmasTree, Garland, Snowfall } from '@/components/GrooveDecor'
 import { WRAP_SEQUENCE_MARKER } from '@/wrap'
-import { getClientSessionId, Participant, supabase } from '@/types/types'
+import { Participant, supabase } from '@/types/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 type SensorStatus = 'idle' | 'checking' | 'ready' | 'denied' | 'unsupported'
@@ -347,7 +348,7 @@ export default function PlayerGroovePage() {
 
   // Récupérer le participant existant et l'état de la partie en base
   const syncFromDatabase = useCallback(async () => {
-    const sessionId = getClientSessionId()
+    const sessionId = await loadPlayerSession().catch(() => null)
     const { data: pList } = await supabase
       .from('quiz_participants')
       .select()

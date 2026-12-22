@@ -10,7 +10,8 @@ import {
 import { shuffleChoicesForGame } from '@/choiceOrder'
 import { getParticipantIdentity } from '@/avatars'
 import { QUESTION_ANSWER_TIME, getChoiceRevealMs } from '@/constants'
-import { livePoints, recordLiveAnswer } from '@/liveAnswers'
+import { livePoints } from '@/liveAnswers'
+import { postJson } from '@/playerClient'
 import { clearRound, readRound, saveRound } from '@/roundResume'
 import {
   Choice,
@@ -243,16 +244,29 @@ export default function Quiz({
 
     setChosenChoice(choice)
 
-    const score = livePoints(choice.is_correct, Date.now() - questionStartTime, answerDurationMs,
+    // Points affichés sans attendre ; ceux du serveur font foi (D138)
+    const elapsed = Date.now() - questionStartTime
+    const score = livePoints(choice.is_correct, elapsed, answerDurationMs,
       first, action, waveBoost, Boolean(mushroom && mushroomTriedId))
     if (!first) setEarnedScore(score)
-    const { error } = await recordLiveAnswer(playerId, question.id, choice, score, first, Boolean(jokerQuestions))
-    if (error && !(first && error.code === '23505')) {
+    const send = () => postJson('/api/answer', {
+      gameId, questionId: question.id, choiceId: choice.id, elapsed, triedId: mushroomTriedId,
+    })
+    let result = await send()
+    // Renvoi sans risque : le serveur ne garde que la première réponse
+    if (result.status === 0 || result.status >= 500) result = await send()
+    if (result.ok && result.data?.retry) {
       setChosenChoice(null)
-      alert(error.message)
+      setMushroomTriedId(choice.id)
       return
     }
-    if (first) setEarnedScore(error ? (action === 'bet' ? -500 : 0) : score)
+    if (!result.ok) {
+      setChosenChoice(null)
+      // 409 : la manche s'est fermée pendant l'envoi, la correction arrive
+      if (result.status !== 409) alert('Réponse non enregistrée. Vérifie ta connexion et réessaie.')
+      return
+    }
+    setEarnedScore(result.data.taken && action === 'bet' ? -500 : result.data.score)
     fetchLiveStandings()
   }
 
@@ -548,7 +562,7 @@ export default function Quiz({
           )}
           {next && (history?.[question.order] && !offline ? (
             canUseAnyJoker ? (
-              <JokerHand first={first} total={questionCount} gameId={gameId} sessionId={participant.client_session_id} players={players} history={history} theme={nextTheme(next)} id={playerId} questionId={question.id} />
+              <JokerHand first={first} total={questionCount} gameId={gameId} players={players} history={history} theme={nextTheme(next)} id={playerId} questionId={question.id} />
             ) : (
               <div className="text-xs font-bold text-slate-300 bg-slate-800/80 px-4 py-2 rounded-xl border border-white/10">
                 Prochaine manche : {nextTheme(next)} · Plus de jokers en réserve

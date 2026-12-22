@@ -256,11 +256,9 @@ export function JokerHand({
   id,
   questionId,
   gameId,
-  sessionId,
   total,
 }: Props & {
   gameId: string
-  sessionId: string
   id: string
   questionId: string
 }) {
@@ -293,7 +291,6 @@ export function JokerHand({
       body: JSON.stringify({
         gameId,
         playerId: id,
-        sessionId,
         questionId,
         action: value,
       }),

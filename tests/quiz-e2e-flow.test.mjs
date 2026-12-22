@@ -1452,24 +1452,32 @@ test('Blind test oral · droits, rebond, score unique, remise à zéro et podium
   assert.deepEqual(state.players.map(p => p.score), [1000, 0])
 })
 
-test('Sécurité (D137) · aucune écriture d’hôte avec la clé publique, aucun mot de passe par défaut', () => {
+test('Sécurité (D137, D138) · le navigateur n’écrit jamais avec la clé publique', () => {
   const files = fs.readdirSync('src', { recursive: true })
     .map((f) => path.join('src', String(f)))
-    .filter((f) => /\.tsx?$/.test(f))
-  // Le solo garde ses gestes sur ses propres parties (politiques RLS)
-  const solo = path.join('src', 'app', 'solo') + path.sep
+    .filter((f) => /\.tsx?$/.test(f) && !f.startsWith(path.join('src', 'app', 'api')))
   for (const file of files) {
-    const code = fs.readFileSync(file, 'utf8')
-    for (const [write, table] of code.matchAll(
-      /supabase\s*\.from\(['"](quiz_\w+)['"]\)\s*\.(?:insert|update|upsert|delete)\(/g,
-    )) {
-      if (['quiz_participants', 'quiz_answers'].includes(table)) continue
-      assert.ok(table === 'quiz_games' && file.startsWith(solo), file + ' : passer par studioDb() : ' + write)
-    }
+    const writes = fs.readFileSync(file, 'utf8')
+      .match(/supabase\s*\.from\(['"]quiz_\w+['"]\)\s*\.(?:insert|update|upsert|delete)\(/g)
+    assert.equal(writes, null, file + ' : passer par le serveur ou studioDb()')
   }
   for (const route of ['host-auth', 'solo-auth'])
     assert.doesNotMatch(fs.readFileSync(`src/app/api/${route}/route.ts`, 'utf8'), /DEFAULT_HOST_PASSWORD/)
-  const sql = fs.readFileSync('supabase/migrations/20261222120000_quiz_anon_rights.sql', 'utf8')
-  const tables = [...sql.matchAll(/public\.(\w+)/g)].map((m) => m[1])
-  assert.ok(tables.length > 0 && tables.every((t) => t.startsWith('quiz_')), 'tables DraftMaster intouchées')
+  for (const name of ['20261222120000_quiz_anon_rights', '20261222180000_quiz_server_scoring']) {
+    const sql = fs.readFileSync(`supabase/migrations/${name}.sql`, 'utf8')
+    const tables = [...sql.matchAll(/public\.(\w+)/g)].map((m) => m[1])
+    assert.ok(tables.length > 0 && tables.every((t) => t.startsWith('quiz_')), 'tables DraftMaster intouchées')
+  }
+})
+
+test('Temps de réponse (D138) · le serveur relève un temps impossible, jamais un temps honnête', () => {
+  // Formule de src/liveAnswers.ts, dont les imports sans extension ne se chargent pas ici
+  const source = fs.readFileSync('src/liveAnswers.ts', 'utf8')
+  const tolerance = Number(source.match(/CLOCK_TOLERANCE_MS = (\d+)/)[1])
+  const body = source.match(/export function boundedElapsed[^{]+\{([\s\S]*?)\n\}/)[1]
+  const bounded = new Function('claimed', 'since', 'CLOCK_TOLERANCE_MS', body)
+  assert.equal(bounded(4000, 5200, tolerance), 4000, 'affichage un peu en retard : temps du téléphone')
+  assert.equal(bounded(0, 20_000, tolerance), 20_000 - tolerance, 'instantané annoncé après 20 s : relevé')
+  assert.equal(bounded(-5000, null, tolerance), 0, 'temps négatif ramené à 0')
+  assert.equal(bounded(7000, null, tolerance), 7000, 'solo : temps de l’écran')
 })

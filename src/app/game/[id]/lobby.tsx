@@ -1,3 +1,4 @@
+import { loadPlayerSession, postJson, usePlayerSession } from '@/playerClient'
 import {
   encodeNicknameWithAvatar,
   getAvatarById,
@@ -11,7 +12,7 @@ import {
   readSavedPlayerName,
   savePlayerName,
 } from '@/playerName'
-import { getClientSessionId, Participant, supabase } from '@/types/types'
+import { Participant, supabase } from '@/types/types'
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 
 export default function Lobby({
@@ -29,7 +30,8 @@ export default function Lobby({
   const [isEditing, setIsEditing] = useState(false)
 
   const fetchLobbyParticipants = useCallback(async () => {
-    const clientSessionId = getClientSessionId()
+    const clientSessionId = await loadPlayerSession().catch(() => null)
+    if (!clientSessionId) return
     const { data, error } = await supabase
       .from('quiz_participants')
       .select()
@@ -262,7 +264,7 @@ function Register({
 
   const cleanNickname = cleanPlayerName(nickname)
 
-  const mySessionId = getClientSessionId()
+  const mySessionId = usePlayerSession()
 
   // Map avatarId -> owner displayName (excluding current player)
   const takenAvatars = new Map<string, string>()
@@ -339,70 +341,18 @@ function Register({
       return
     }
 
-    // Re-check latest participants in DB to prevent race condition on same avatar
+    // Inscription par le serveur : personnage déjà pris vérifié, identité prouvée par cookie (D138)
     setSending(true)
-    const { data: latestParticipants } = await supabase
-      .from('quiz_participants')
-      .select()
-      .eq('game_id', gameId)
-
-    const conflictOwner = (latestParticipants ?? []).find((p) => {
-      if (p.client_session_id === mySessionId) return false
-      const info = getParticipantIdentity(p)
-      return info.avatarId === selectedAvatarId
-    })
-
-    if (conflictOwner) {
-      const ownerInfo = getParticipantIdentity(conflictOwner)
+    await loadPlayerSession().catch(() => null)
+    const { ok, data } = await postJson('/api/player', { gameId, nickname: cleanNickname, avatarId: selectedAvatarId })
+    if (!ok || !data?.participant) {
       setSending(false)
-      setErrorMsg(
-        `Oups ! ${selectedAvatar?.name} vient tout juste d'être pris par ${ownerInfo.displayName}. Choisis un autre personnage !`
-      )
+      setErrorMsg(data?.error || 'Connexion impossible, réessaie.')
       return
     }
 
-    const encodedNickname = encodeNicknameWithAvatar(cleanNickname, selectedAvatarId)
-
-    // Try upserting with `avatar_id` column first; fallback cleanly if SQL migration hasn't been run yet
-    let result = await supabase
-      .from('quiz_participants')
-      .upsert(
-        {
-          nickname: encodedNickname,
-          avatar_id: selectedAvatarId,
-          game_id: gameId,
-          client_session_id: mySessionId,
-        },
-        { onConflict: 'game_id,client_session_id' }
-      )
-      .select()
-      .single()
-
-    if (result.error && result.error.message.includes('avatar_id')) {
-      result = await supabase
-        .from('quiz_participants')
-        .upsert(
-          {
-            nickname: encodedNickname,
-            game_id: gameId,
-            client_session_id: mySessionId,
-          },
-          { onConflict: 'game_id,client_session_id' }
-        )
-        .select()
-        .single()
-    }
-
-    if (result.error) {
-      setSending(false)
-      setErrorMsg(result.error.message)
-      return
-    }
-
-    if (result.data) {
-      savePlayerName(cleanNickname)
-      onRegisterCompleted(result.data)
-    }
+    savePlayerName(cleanNickname)
+    onRegisterCompleted(data.participant)
   }
 
   return (

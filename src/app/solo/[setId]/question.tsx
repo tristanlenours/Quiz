@@ -38,7 +38,7 @@ export default function SoloQuestion({
   totalScore: number
   audioRef: MutableRefObject<HTMLAudioElement | null>
   isLast: boolean
-  onAnswer: (choice: Choice | null, score: number) => void
+  onAnswer: (choice: Choice | null, score: number, elapsedMs: number) => void
   onNext: () => void
   themeId?: string | null
 }) {
@@ -63,7 +63,7 @@ export default function SoloQuestion({
   const extractDurationSec = getExtractDurationSec(themeId, durationSec)
   // Quiz Lives (D84) : la réponse est verrouillée, la manche et le live vont au bout du chrono
   const waitsForFullRound = playsFullRound(themeId)
-  const lockedRef = useRef<{ choice: Choice; score: number } | null>(null)
+  const lockedRef = useRef<{ choice: Choice; score: number; elapsed: number } | null>(null)
   const [locked, setLocked] = useState<Choice | null>(null)
   const videoEmbedUrl = isBlindTest
     ? null
@@ -80,19 +80,20 @@ export default function SoloQuestion({
   }, [audioRef])
 
   const reveal = useCallback(
-    (choice: Choice | null, presetScore?: number) => {
+    (choice: Choice | null, preset?: { score: number; elapsed: number } | null) => {
       if (stageRef.current !== 'answering') return
+      const elapsed = preset?.elapsed ?? Date.now() - startedAtRef.current
       stageRef.current = 'revealed'
       const score =
-        presetScore ??
+        preset?.score ??
         (choice
-          ? computeAnswerScore(choice.is_correct, Date.now() - startedAtRef.current, durationMs)
+          ? computeAnswerScore(choice.is_correct, elapsed, durationMs)
           : 0)
       setChosen(choice)
       setEarned(score)
       setStage('revealed')
       stopAudio()
-      onAnswerRef.current(choice, score)
+      onAnswerRef.current(choice, score, elapsed)
     },
     [durationMs, stopAudio]
   )
@@ -100,8 +101,9 @@ export default function SoloQuestion({
   const choose = (choice: Choice) => {
     if (!waitsForFullRound) return reveal(choice)
     if (lockedRef.current || stageRef.current !== 'answering') return
-    const score = computeAnswerScore(choice.is_correct, Date.now() - startedAtRef.current, durationMs)
-    lockedRef.current = { choice, score }
+    const elapsed = Date.now() - startedAtRef.current
+    const score = computeAnswerScore(choice.is_correct, elapsed, durationMs)
+    lockedRef.current = { choice, score, elapsed }
     setLocked(choice)
   }
 
@@ -123,7 +125,7 @@ export default function SoloQuestion({
   useEffect(() => {
     if (stage !== 'answering') return
     const timeUp = setTimeout(
-      () => reveal(lockedRef.current?.choice ?? null, lockedRef.current?.score),
+      () => reveal(lockedRef.current?.choice ?? null, lockedRef.current),
       durationMs
     )
     return () => clearTimeout(timeUp)

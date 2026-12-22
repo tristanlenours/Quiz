@@ -112,6 +112,8 @@ export type Database = {
           // Colonnes D63 : optionnelles tant que la migration n'est pas jouée
           play_mode?: 'live' | 'solo'
           is_training?: boolean
+          // Départ de la manche en cours, posé par la base (D138)
+          round_started_at?: string | null
         }
         Insert: {
           created_at?: string
