@@ -1,3 +1,4 @@
+import { STUDIO_LOCKED } from '@/studioDb'
 import { FunPodiumAndAnalysis } from '@/components/FunPodiumAndAnalysis'
 import { useCeremony } from '@/components/Celebrations'
 import { compareStandings } from '@/jokers'
@@ -80,23 +81,17 @@ export default function Results({
       if (!response?.ok) alert('Rejeu impossible. Utilisez le navigateur qui a lancé la partie.')
       return
     }
-    const participantIds = gameResults
-      .map((r) => r.participant_id)
-      .filter(Boolean) as string[]
-    if (participantIds.length > 0) {
-      await supabase
-        .from('quiz_answers')
-        .delete()
-        .in('participant_id', participantIds)
+    // Suppression des réponses réservée au serveur (D136)
+    const response = await fetch('/api/replay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ gameId }),
+    }).catch(() => null)
+    if (response?.status === 401) {
+      window.dispatchEvent(new Event(STUDIO_LOCKED))
+    } else if (!response?.ok) {
+      alert('Rejeu impossible. Vérifiez la connexion puis réessayez.')
     }
-    await supabase
-      .from('quiz_games')
-      .update({
-        phase: 'quiz',
-        current_question_sequence: 0,
-        is_answer_revealed: false,
-      })
-      .eq('id', gameId)
   }
 
   return (

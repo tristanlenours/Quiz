@@ -88,7 +88,12 @@ export default function HostGamePage() {
         setParticipants((prev) => {
           if (
             prev.length === pData.length &&
-            prev.every((p, i) => p.id === pData[i]?.id)
+            prev.every(
+              (p, i) =>
+                p.id === pData[i]?.id &&
+                p.nickname === pData[i]?.nickname &&
+                p.avatar_id === pData[i]?.avatar_id
+            )
           ) {
             return prev
           }

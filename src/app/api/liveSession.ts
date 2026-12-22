@@ -15,7 +15,6 @@ function matches(value: string | undefined, expected: Buffer) {
 }
 
 export function grantStudioAccess(response: NextResponse, request: Request) {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return
   const expires = Date.now() + 86400000
   response.cookies.set(studioCookie, expires + '.' + sign('blind-studio:' + expires).toString('hex'), {
     httpOnly: true, sameSite: 'strict', path: '/api',
@@ -24,6 +23,7 @@ export function grantStudioAccess(response: NextResponse, request: Request) {
 }
 
 export function hasStudioAccess(request: NextRequest) {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return false
   const [expires, token] = (request.cookies.get(studioCookie)?.value ?? '').split('.')
   return Number(expires) > Date.now() && matches(token, sign('blind-studio:' + expires))
 }
@@ -51,4 +51,21 @@ export async function createTrainingSession(
     })
   }
   return response
+}
+
+// Rejeu depuis le podium : les réponses d'abord, puis la remise à zéro. En cas d'échec
+// la partie reste au podium et l'hôte peut réessayer.
+export async function replayGame(db: SupabaseClient<Database>, gameId: string) {
+  const { data, error } = await db.from('quiz_participants').select('id').eq('game_id', gameId)
+  if (error) return false
+  if (data.length) {
+    const removed = await db.from('quiz_answers').delete().in('participant_id', data.map((p) => p.id))
+    if (removed.error) return false
+  }
+  const reset = await db
+    .from('quiz_games')
+    .update({ current_question_sequence: 0, phase: 'quiz', is_answer_revealed: false })
+    .eq('id', gameId)
+    .eq('phase', 'result')
+  return !reset.error
 }

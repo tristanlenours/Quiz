@@ -5,11 +5,11 @@ import BlindStudio from '@/blind/Studio'
 import { DEFAULT_QUESTION_DURATION_SEC } from '@/constants'
 import { GROOVE_SEQUENCE_MARKER } from '@/groove'
 import { WRAP_SEQUENCE_MARKER } from '@/wrap'
-import { purgePackScores, purgeStaleTrainingGames } from '@/leaderboard'
+import { purgePackScores } from '@/leaderboard'
+import { STUDIO_LOCKED, studioDb } from '@/studioDb'
 import {
   isSupabaseClientConfigured,
   QuizSet,
-  setRuntimeSupabaseConfig,
   supabase,
 } from '@/types/types'
 import { useEffect, useState } from 'react'
@@ -64,12 +64,6 @@ const EMPTY_QUESTION = (): DraftQuestion => ({
 })
 
 export default function HostDashboardPage() {
-  // Authentification Studio Hôte (Décision D09)
-  const [authChecked, setAuthChecked] = useState(false)
-  const [isUnlocked, setIsUnlocked] = useState(false)
-  const [passwordInput, setPasswordInput] = useState('')
-  const [authError, setAuthError] = useState<string | null>(null)
-
   // Liste des packs et diagnostic DB
   const [quizSets, setQuizSets] = useState<QuizSet[]>([])
   const [dbMissingTableError, setDbMissingTableError] = useState<string | null>(
@@ -97,33 +91,6 @@ export default function HostDashboardPage() {
   const [showImportModal, setShowImportModal] = useState(false)
   const [importJsonText, setImportJsonText] = useState('')
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const res = await fetch('/api/host-auth', { cache: 'no-store' })
-        const data = await res.json()
-        if (data.supabaseUrl && data.supabaseAnonKey) {
-          setRuntimeSupabaseConfig(data.supabaseUrl, data.supabaseAnonKey)
-        }
-        if (
-          typeof window !== 'undefined' &&
-          window.sessionStorage.getItem('quiz_host_unlocked') === '1'
-        ) {
-          setIsUnlocked(true)
-          return
-        }
-        if (!data.passwordRequired) {
-          setIsUnlocked(true)
-        }
-      } catch {
-        setIsUnlocked(true)
-      } finally {
-        setAuthChecked(true)
-      }
-    }
-    checkAuth()
-  }, [])
-
   const fetchQuizSets = async () => {
     setLoading(true)
     setDbMissingTableError(null)
@@ -145,28 +112,11 @@ export default function HostDashboardPage() {
     setQuizSets(sorted)
   }
 
+  // Écran affiché une fois le Studio déverrouillé (StudioGate, D137)
   useEffect(() => {
-    if (isUnlocked) {
-      fetchQuizSets()
-      purgeStaleTrainingGames().catch(() => {})
-    }
-  }, [isUnlocked])
-
-  const handleUnlock = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setAuthError(null)
-    const res = await fetch('/api/host-auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: passwordInput }),
-    })
-    if (res.ok) {
-      window.sessionStorage.setItem('quiz_host_unlocked', '1')
-      setIsUnlocked(true)
-    } else {
-      setAuthError('Mot de passe Hôte invalide.')
-    }
-  }
+    fetchQuizSets()
+    fetch('/api/studio/cleanup', { method: 'POST' }).catch(() => {})
+  }, [])
 
   const startJokers = async (setId: string) => {
     const response = await fetch('/api/jokers', {
@@ -174,6 +124,10 @@ export default function HostDashboardPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'create', setId }),
     }).catch(() => null)
+    if (response?.status === 401) {
+      window.dispatchEvent(new Event(STUDIO_LOCKED))
+      return
+    }
     if (!response?.ok) {
       alert('Impossible de créer la partie Jokers. Vérifiez la connexion et la configuration serveur.')
       return
@@ -184,7 +138,7 @@ export default function HostDashboardPage() {
 
   const startGame = async (quizSetId: string, isTraining = false) => {
     const pinCode = Math.floor(100000 + Math.random() * 900000).toString()
-    const { data, error } = await supabase
+    const { data, error } = await studioDb()
       .from('quiz_games')
       .insert({
         quiz_set_id: quizSetId,
@@ -220,7 +174,7 @@ export default function HostDashboardPage() {
     const pinCode = Math.floor(100000 + Math.random() * 900000).toString()
     // Toujours en training : sans la colonne `is_training` (D64), on refuse plutôt que de
     // créer une partie « live » que le tableau des scores du pack pourrait compter.
-    const { data, error } = await supabase
+    const { data, error } = await studioDb()
       .from('quiz_games')
       .insert({
         quiz_set_id: loveActuallySet.id,
@@ -250,7 +204,7 @@ export default function HostDashboardPage() {
       return
     }
     const pinCode = Math.floor(100000 + Math.random() * 900000).toString()
-    const { data, error } = await supabase
+    const { data, error } = await studioDb()
       .from('quiz_games')
       .insert({
         quiz_set_id: loveActuallySet.id,
@@ -285,7 +239,7 @@ export default function HostDashboardPage() {
 
   const deleteQuizSet = async (quizSetId: string) => {
     if (!confirm('Supprimer définitivement ce pack de jeu ?')) return
-    const { error } = await supabase
+    const { error } = await studioDb()
       .from('quiz_sets')
       .delete()
       .eq('id', quizSetId)
@@ -414,9 +368,9 @@ export default function HostDashboardPage() {
       Boolean(avatarTheme && message?.includes('avatar_theme'))
 
     if (!targetSetId) {
-      let created = await supabase.from('quiz_sets').insert(withTheme).select().single()
+      let created = await studioDb().from('quiz_sets').insert(withTheme).select().single()
       if (isMissingThemeColumn(created.error?.message)) {
-        created = await supabase
+        created = await studioDb()
           .from('quiz_sets')
           .insert({ name, description, mode })
           .select()
@@ -425,16 +379,16 @@ export default function HostDashboardPage() {
       if (created.error) throw new Error(created.error.message)
       targetSetId = created.data.id
     } else {
-      let updated = await supabase.from('quiz_sets').update(withTheme).eq('id', targetSetId)
+      let updated = await studioDb().from('quiz_sets').update(withTheme).eq('id', targetSetId)
       if (isMissingThemeColumn(updated.error?.message)) {
-        updated = await supabase
+        updated = await studioDb()
           .from('quiz_sets')
           .update({ name, description, mode })
           .eq('id', targetSetId)
       }
       if (updated.error) throw new Error(updated.error.message)
 
-      await supabase
+      await studioDb()
         .from('quiz_questions')
         .delete()
         .eq('quiz_set_id', targetSetId)
@@ -444,7 +398,7 @@ export default function HostDashboardPage() {
 
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i]
-      const { data: insertedQ, error: qErr } = await supabase
+      const { data: insertedQ, error: qErr } = await studioDb()
         .from('quiz_questions')
         .insert({
           quiz_set_id: targetSetId,
@@ -472,7 +426,7 @@ export default function HostDashboardPage() {
         is_correct: Boolean(c.is_correct),
       }))
 
-      const { error: cErr } = await supabase
+      const { error: cErr } = await studioDb()
         .from('quiz_choices')
         .insert(choicesPayload)
       if (cErr) throw new Error(cErr.message)
@@ -482,7 +436,7 @@ export default function HostDashboardPage() {
   // Écriture directe sur la ligne, sans recréer les questions (D38). Les manches jouées
   // changent : les scores du pack sont effacés (D70).
   const toggleQuestionDisabled = async (questionId: string, isDisabled: boolean) => {
-    const { data, error } = await supabase
+    const { data, error } = await studioDb()
       .from('quiz_questions')
       .update({ is_disabled: isDisabled })
       .eq('id', questionId)
@@ -677,41 +631,6 @@ export default function HostDashboardPage() {
     }
   }
 
-  if (!authChecked) {
-    return <div className="p-8 text-slate-400">Chargement du Studio...</div>
-  }
-
-  if (!isUnlocked) {
-    return (
-      <div className="max-w-md mx-auto mt-16 bg-slate-900 border border-white/15 rounded-2xl p-8 shadow-2xl">
-        <h2 className="text-2xl font-black mb-2">🔒 Accès Studio Hôte</h2>
-        <p className="text-slate-400 text-sm mb-6">
-          Entrez le mot de passe Hôte (`SITE_PASSWORD` partagé avec DraftMaster)
-          pour gérer vos packs et lancer une partie.
-        </p>
-        <form onSubmit={handleUnlock} className="space-y-4">
-          <input
-            type="password"
-            value={passwordInput}
-            onChange={(e) => setPasswordInput(e.target.value)}
-            placeholder="Mot de passe..."
-            className="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white"
-            autoFocus
-          />
-          {authError && (
-            <div className="text-red-400 text-sm">{authError}</div>
-          )}
-          <button
-            type="submit"
-            className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white"
-          >
-            Déverrouiller le Studio
-          </button>
-        </form>
-      </div>
-    )
-  }
-
   const activeQ = draftQuestions[activeQuestionIdx]
 
   return (
@@ -802,11 +721,7 @@ export default function HostDashboardPage() {
             </div>
           </div>
 
-          <BlindStudio onUnlock={() => {
-            window.sessionStorage.removeItem('quiz_host_unlocked')
-            setPasswordInput('')
-            setIsUnlocked(false)
-          }} />
+          <BlindStudio onUnlock={() => window.dispatchEvent(new Event(STUDIO_LOCKED))} />
 
           {quizSets.length === 0 && !dbMissingTableError && (
             <div className="p-12 text-center bg-slate-900/60 border border-white/10 rounded-3xl space-y-4">

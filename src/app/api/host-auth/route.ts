@@ -1,60 +1,38 @@
-import { NextResponse } from 'next/server'
-import { grantStudioAccess } from '../liveSession'
+import { NextRequest, NextResponse } from 'next/server'
+import { grantStudioAccess, hasStudioAccess } from '../liveSession'
+import { configuredPassword, samePassword } from '../password'
 
 export const dynamic = 'force-dynamic'
 
-const DEFAULT_HOST_PASSWORD = 'Quiz007!'
+const setting = (...names: string[]) =>
+  (configuredPassword(...names) ?? '').replace(/^["']|["']$/g, '')
 
-export async function GET() {
-  const env = process.env as Record<string, string | undefined>
-  const sitePassword = env['SITE_PASSWORD']?.trim() || DEFAULT_HOST_PASSWORD
-
-  const supabaseUrl = (
-    env['SUPABASE_URL'] ||
-    env['NEXT_PUBLIC_SUPABASE_URL'] ||
-    ''
-  )
-    .trim()
-    .replace(/^["']|["']$/g, '')
-
-  const supabaseAnonKey = (
-    env['SUPABASE_ANON_KEY'] ||
-    env['NEXT_PUBLIC_SUPABASE_ANON_KEY'] ||
-    ''
-  )
-    .trim()
-    .replace(/^["']|["']$/g, '')
-
-  return NextResponse.json({
+export async function GET(request: NextRequest) {
+  const supabaseUrl = setting('SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL')
+  const supabaseAnonKey = setting('SUPABASE_ANON_KEY', 'NEXT_PUBLIC_SUPABASE_ANON_KEY')
+  const unlocked = hasStudioAccess(request)
+  const response = NextResponse.json({
     ok: true,
-    passwordRequired: Boolean(sitePassword),
+    unlocked,
     supabaseConfigured: Boolean(supabaseUrl && supabaseAnonKey),
     supabaseUrl,
     supabaseAnonKey,
   })
+  // Chaque ouverture d'un écran d'hôte repart pour 24 h : pas d'expiration en pleine soirée
+  if (unlocked) grantStudioAccess(response, request)
+  return response
 }
 
 export async function POST(request: Request) {
-  const env = process.env as Record<string, string | undefined>
-  const sitePassword = env['SITE_PASSWORD']?.trim() || DEFAULT_HOST_PASSWORD
-
-  try {
-    const body = await request.json()
-    const candidate =
-      typeof body?.password === 'string' ? body.password.trim() : ''
-    if (candidate === sitePassword) {
-      const response = NextResponse.json({ ok: true })
-      grantStudioAccess(response, request)
-      return response
-    }
-    return NextResponse.json(
-      { ok: false, error: 'Mot de passe incorrect' },
-      { status: 401 }
-    )
-  } catch {
-    return NextResponse.json(
-      { ok: false, error: 'Requête invalide' },
-      { status: 400 }
-    )
+  const expected = configuredPassword('SITE_PASSWORD')
+  if (!expected || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return NextResponse.json({ ok: false, error: 'Configuration serveur incomplète' }, { status: 503 })
   }
+  const body = await request.json().catch(() => null)
+  if (!samePassword(body?.password, expected)) {
+    return NextResponse.json({ ok: false, error: 'Mot de passe incorrect' }, { status: 401 })
+  }
+  const response = NextResponse.json({ ok: true })
+  grantStudioAccess(response, request)
+  return response
 }

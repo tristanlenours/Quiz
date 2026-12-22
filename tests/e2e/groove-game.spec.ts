@@ -1,3 +1,4 @@
+import { openStudio } from './studio'
 import { test, expect, devices } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import fs from 'node:fs'
@@ -27,6 +28,7 @@ const db = createClient(
 
 test('Downing Street Groove E2E : 1 TV + 2 manettes mobiles (salon, redirection PIN, course, podium)', async ({
   browser,
+  baseURL,
 }) => {
   const { data: warmup, error: wErr } = await db
     .from('quiz_sets')
@@ -58,6 +60,7 @@ test('Downing Street Groove E2E : 1 TV + 2 manettes mobiles (salon, redirection 
   const p2Context = await browser.newContext({ ...pixel, locale: 'fr-FR' })
 
   try {
+    await openStudio(tvContext, baseURL)
     const tvPage = await tvContext.newPage()
     const p1Page = await p1Context.newPage()
     const p2Page = await p2Context.newPage()

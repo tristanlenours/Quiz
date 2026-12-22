@@ -307,7 +307,6 @@ function Register({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           gameId,
-          sessionId: mySessionId,
           imageDataUrl: dataUrl,
         }),
       })

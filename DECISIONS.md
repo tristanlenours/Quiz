@@ -83,6 +83,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I75** | 2026-12-21 | Simplifier et rendre plus lisible la manette en mode Jokers : optimiser sa surface d'affichage, imposer de jouer le bonus « le plus rapide » tout de suite (sans pouvoir le garder), et signaler clairement sur le téléphone de la cible tout sale coup reçu ainsi que le succès (ou le rebond) du Bouclier. | Demande auteur | Actif |
 | **I76** | 2026-12-21 | Corriger l’alerte de sécurité Next.js, vérifier les parcours avant publication et remettre la version corrigée en production. | Demande auteur | Actif |
 | **I77** | 2026-12-21 | Le 50/50 laisse deux choix sans autre avantage. Conserver le ticket de réponse unique en Quiz et l’indice en Winner takes all. Le premier à trouver gagne le bonus spécial sauf à la dernière manche. | Arbitrage auteur | Actif |
+| **I78** | 2026-12-22 | Corriger les bugs de jeu relevés par l’audit du dépôt : rejeu classique, salon TV, révélation, chronique Jokers et rechargement de la manette. | Demande auteur | Actif |
+| **I79** | 2026-12-22 | Fermer les failles de sécurité relevées par l’audit du dépôt. | Demande auteur | Actif |
 
 ---
 
@@ -101,7 +103,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D09** | 2026-10-24 | Studio d'édition & Import/Export (`Q04 -> A`) | **Studio d'édition web dans `/host/dashboard`** protégé par le mot de passe Hôte (`SITE_PASSWORD`), accompagné d'une fonction **Import / Export JSON** pour sauvegarder ou générer des packs via IA. | Adopté |
 | **D10** | 2026-10-24 | Fiabilisation CSS, Synchro Hybride & Ergonomie Multi-Onglets | Supprimer le double import `globals.css` dans `/host/dashboard/layout.tsx` (qui cassait le chunk CSS Tailwind sur `/game/[id]`), ajouter un polling léger (1,5s) en complément de Supabase Realtime, et afficher des liens croisés Hôte ⇄ Manette pour faciliter le test sur un seul PC. | Adopté |
 | **D11** | 2026-10-24 | Timer anti-veille d'onglet & Bouton Rejouer *(partie clic Hôte remplacée par D13)* | Remplacer `onComplete` de `requestAnimationFrame` par `setTimeout` sur `/game/[id]` pour éviter le gel des onglets en arrière-plan, et ajouter un bouton « Rejouer ce Pack » sur le podium. *(Le clic de réponse sur l'Hôte a été écarté par D13).* | Partiellement remplacé par **D13** |
-| **D12** | 2026-10-24 | Mot de passe Studio Hôte dédié & Livraison GitHub/Railway | Définir le mot de passe du Studio Hôte (`SITE_PASSWORD`) sur `Quiz007!` (distinct de DraftMaster) et publier le dépôt sur GitHub (`tristanlenours/Quiz`) prêt à être déployé en 1 clic sur Railway. | Adopté |
+| **D12** | 2026-10-24 | Mot de passe Studio Hôte dédié & Livraison GitHub/Railway | Définir le mot de passe du Studio Hôte (`SITE_PASSWORD`) sur une valeur dédiée (retirée du dépôt par D137) (distinct de DraftMaster) et publier le dépôt sur GitHub (`tristanlenours/Quiz`) prêt à être déployé en 1 clic sur Railway. | Adopté |
 | **D13** | 2026-10-24 | Séparation stricte Écran Hôte (TV) vs Manette Joueur | Revenir à des propositions purement visuelles (non cliquables) sur l'Écran Hôte (`/host/game/[id]`). Seules les Manettes Joueurs (`/game/[id]`) peuvent soumettre des réponses. | Adopté |
 | **D14** | 2026-10-24 | Mise à niveau sécurité Next.js (`>= 14.2.35`) pour Railway Railpack | Mettre à jour `next`, `@next/mdx` et `eslint-config-next` de `14.2.15` vers `^14.2.35` afin de corriger les CVE (`CVE-2025-55184`, `CVE-2025-67779`) bloquées par le scanner de sécurité de Railway (`railpack-v0.43.0`). | Adopté |
 | **D15** | 2026-10-24 | Import d'un quiz Kahoot existant | Convertir le kahoot « Do you really love Love actually ? » en pack JSON versionné (`packs/love-actually.json`) au format Import/Export du Studio (D09), images copiées dans Supabase Storage (bucket public `quiz-media`, dossier `packs/love-actually/`). | Contenu remanié par **D30** |
@@ -220,6 +222,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D133** | 2026-12-21 | Bonus vitesse immédiat & lisibilité manette Jokers (I75) | Bonus du plus rapide non stockable (remis à 0 chaque manche), alertes détaillées sur téléphone (sale coup reçu, bouclier réussi, rebond adverse) et cartes manette élargies (`max-w-lg sm:max-w-xl` + `viewportFit: cover`). | Adopté |
 | **D134** | 2026-12-21 | Sécurité du socle (I76) | Next.js 16 maintenu, React 19, contrôles sur le serveur de production local avant publication. | Adopté |
 | **D135** | 2026-12-21 | Attribution du bonus spécial (I77) | Première bonne réponse horodatée en base, hors dernière manche. Distinct du 50/50. | Adopté |
+| **D136** | 2026-12-22 | Fiabilité du socle live (I78) | Rejeu classique par le serveur, révélation réessayée, chrono de la manette conservé au rechargement, vitesse de la chronique calculée selon le joker joué. | Adopté |
+| **D137** | 2026-12-22 | Accès aux écritures d’hôte (I79) | Packs et parties live modifiés uniquement par le serveur après mot de passe. Aucun mot de passe par défaut. Droits de la clé publique réduits par migration, à jouer après déploiement. | Adopté |
 
 ---
 
@@ -236,6 +240,31 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-22 — D137 — Accès aux écritures d’hôte
+
+- **Contexte.** I79. La clé publique, lisible par tout visiteur, pouvait modifier ou supprimer tous les packs et toutes les parties. Le mot de passe du Studio par défaut était écrit dans le dépôt public.
+- **Décision.**
+  1. Les écrans d’hôte écrivent avec `studioDb()` : même syntaxe que Supabase, relayée par `/api/studio/rest/v1/*`, qui vérifie le cookie du Studio puis utilise la clé de service. Liste blanche : `quiz_sets`, `quiz_questions`, `quiz_choices`, `quiz_games`.
+  2. `StudioGate` protège tout `/host`. Un écran TV ouvert sur un autre appareil demande donc le mot de passe. Session de 24 h, prolongée à chaque ouverture. Si elle expire, le mot de passe est redemandé par-dessus la partie, sans la perdre.
+  3. Sans `SITE_PASSWORD` ou sans clé de service, le Studio refuse l’accès.
+  4. La création d’une partie Jokers exige aussi le Studio.
+  5. Selfies : JPEG réels, partie live non terminée, 60 envois par partie. À l’ouverture du Studio, ceux de plus de 24 h qu’aucun joueur enregistré n’utilise sont effacés.
+  6. Migration `20261222120000_quiz_anon_rights.sql` : la clé publique lit tout, mais n’écrit que les joueurs, les réponses et les parties solo. **À jouer après le déploiement**, car l’ancienne version écrit encore directement.
+- **Limites.** Joueurs, réponses, scores et `client_session_id` restent modifiables ou lisibles avec la clé publique : un joueur averti peut tricher ou se faire passer pour un autre. Y remédier demande de calculer les scores côté serveur. L’ancien mot de passe reste dans l’historique Git : il doit être changé, pas seulement retiré. Sans `SOLO_PASSWORD`, les joueurs solo reçoivent le mot de passe du Studio, qui ouvre désormais de vrais droits.
+- **Alternatives écartées.** Pas de comptes Supabase pour l’hôte, ni de route dédiée à chaque écriture.
+
+### 2026-12-22 — D136 — Fiabilité du socle live
+
+- **Contexte.** I78. L’audit a reproduit deux bugs : « Rejouer ce Pack » en classique ne supprimait rien (la clé anon n’a pas ce droit et aucune erreur ne s’affichait), et le salon TV gardait l’ancien prénom ou avatar. Trois autres ont été trouvés à la lecture du code.
+- **Décision.**
+  1. Rejeu classique par `/api/replay`, protégé par le cookie du Studio. La suppression est commune avec le rejeu Jokers (`replayGame`). Cookie expiré : message invitant à rouvrir le Studio. Le rejeu efface toujours les scores de la session, comme prévu depuis D63.
+  2. Le salon TV compare aussi prénom et avatar.
+  3. La TV réessaie d’enregistrer la révélation toutes les 1,5 s, uniquement sur la manche concernée.
+  4. La manette garde le début du chrono et le premier essai du Champi (`src/roundResume.ts`), effacés à la révélation.
+  5. `baseScore` reçoit le joker joué sur la manche. Un second essai au Champi ne compte plus dans la vitesse.
+- **Limite.** Une manette rechargée avant l’apparition des choix, puis rouverte pendant la réponse, démarre encore son chrono à la réouverture. L’heure reste celle du téléphone.
+- **Alternatives écartées.** Ne pas ouvrir la suppression des réponses à la clé anon, ni créer une nouvelle session au rejeu (les téléphones devraient se réinscrire).
 
 ### 2026-12-21 — D135 — Premier à trouver
 

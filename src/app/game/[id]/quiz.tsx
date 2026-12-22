@@ -11,6 +11,7 @@ import { shuffleChoicesForGame } from '@/choiceOrder'
 import { getParticipantIdentity } from '@/avatars'
 import { QUESTION_ANSWER_TIME, getChoiceRevealMs } from '@/constants'
 import { livePoints, recordLiveAnswer } from '@/liveAnswers'
+import { clearRound, readRound, saveRound } from '@/roundResume'
 import {
   Choice,
   GameResult,
@@ -80,6 +81,7 @@ export default function Quiz({
   const [delay, setDelay] = useState(0)
   const [hourglassLeft, setHourglassLeft] = useState<number | null>(null)
   const [mushroomTriedId, setMushroomTriedId] = useState<string | null>(null)
+  const revealChoicesRef = useRef<() => void>(() => {})
   useEffect(() => {
     setMushroomTriedId(null)
     setHourglassLeft(null)
@@ -183,15 +185,24 @@ export default function Quiz({
         }
       })
 
-    const revealChoices = () => {
-      setHasShownChoices((prev) => {
-        if (!prev) {
-          setQuestionStartTime(Date.now())
-          return true
-        }
-        return prev
-      })
+    // Manette rechargée en pleine manche : reprendre son chrono et son Champi (D136)
+    const saved = readRound(gameId, playerId, question.id, answerDurationMs)
+    let shown = Boolean(saved)
+    if (saved) {
+      setQuestionStartTime(saved.startedAt)
+      setMushroomTriedId(saved.triedId)
+      setHasShownChoices(true)
     }
+
+    const revealChoices = () => {
+      if (shown) return
+      shown = true
+      const startedAt = Date.now()
+      setQuestionStartTime(startedAt)
+      setHasShownChoices(true)
+      saveRound(gameId, playerId, { questionId: question.id, startedAt, triedId: null })
+    }
+    revealChoicesRef.current = revealChoices
 
     // Le décompte est STRICTEMENT synchronisé avec celui de l'Écran Hôte (Décisions D27, D83)
     const timer = setTimeout(revealChoices, choiceRevealMs)
@@ -213,7 +224,11 @@ export default function Quiz({
       clearTimeout(timer)
       supabase.removeChannel(syncChannel)
     }
-  }, [gameId, question.id, question.choices, playerId, choiceRevealMs])
+  }, [gameId, question.id, question.choices, playerId, choiceRevealMs, answerDurationMs])
+
+  useEffect(() => {
+    if (isAnswerRevealed) clearRound(gameId, playerId)
+  }, [isAnswerRevealed, gameId, playerId])
 
   const answer = async (choice: Choice) => {
     if (waiting || locked || chosenChoice || isAnswerRevealed) return
@@ -222,6 +237,7 @@ export default function Quiz({
     // Champi Seconde chance : 1re erreur pardonnée, droit à un 2e essai à 500 pts
     if (mushroom && !mushroomTriedId && !choice.is_correct) {
       setMushroomTriedId(choice.id)
+      saveRound(gameId, playerId, { questionId: question.id, startedAt: questionStartTime, triedId: choice.id })
       return
     }
 
@@ -427,15 +443,7 @@ export default function Quiz({
                 2,
                 0,
               ]}
-              onComplete={() => {
-                setHasShownChoices((prev) => {
-                  if (!prev) {
-                    setQuestionStartTime(Date.now())
-                    return true
-                  }
-                  return prev
-                })
-              }}
+              onComplete={() => revealChoicesRef.current()}
             >
               {({ remainingTime }) => (
                 <span className="text-3xl font-black">{remainingTime}</span>

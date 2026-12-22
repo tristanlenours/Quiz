@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { createTrainingSession, ownsJokerGame } from '../liveSession'
+import { createTrainingSession, hasStudioAccess, ownsJokerGame, replayGame } from '../liveSession'
 import { readMix } from '@/blind/mix'
 import { createClient } from '@supabase/supabase-js'
 import { Database } from '@/types/supabase'
@@ -19,6 +19,7 @@ export async function POST(request: NextRequest) {
   if (!key || !url) return Response.json({ ok: false }, { status: 503 })
   const db = createClient<Database>(url, key)
   if (action === 'create' && typeof setId === 'string') {
+    if (!hasStudioAccess(request)) return Response.json({ ok: false }, { status: 401 })
     const { data: set } = await db.from('quiz_sets').select('avatar_theme').eq('id', setId).single()
     if (!set || set.avatar_theme === 'blind_mix') return refused()
     return createTrainingSession(request, db, setId, true).catch(refused)
@@ -36,29 +37,7 @@ export async function POST(request: NextRequest) {
   const { first } = readMix(game.quiz_sets)
   if (first && action === 'replay') return refused()
   if (action === 'replay' && game.phase === 'result') {
-    const { data } = await db
-      .from('quiz_participants')
-      .select('id')
-      .eq('game_id', game.id)
-    if (!data?.length) return refused()
-    const { error } = await db
-      .from('quiz_answers')
-      .delete()
-      .in(
-        'participant_id',
-        data.map((p) => p.id),
-      )
-    if (error) return refused()
-    const reset = await db
-      .from('quiz_games')
-      .update({
-        current_question_sequence: 0,
-        phase: 'quiz',
-        is_answer_revealed: false,
-      })
-      .eq('id', game.id)
-      .eq('phase', 'result')
-    return reset.error ? refused() : Response.json({ ok: true })
+    return (await replayGame(db, game.id)) ? Response.json({ ok: true }) : refused()
   }
   if (game.phase !== 'quiz' || !game.is_answer_revealed) return refused()
   const [{ data: players }, { data: questions }] = await Promise.all([

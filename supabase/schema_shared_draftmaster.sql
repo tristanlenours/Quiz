@@ -144,6 +144,8 @@ begin
 end $$;
 
 -- 9. Politiques RLS (Row Level Security)
+-- Jouer ensuite `migrations/20261222120000_quiz_anon_rights.sql` (D137) : elle retire à la clé
+-- publique l'écriture des packs et des parties live, et ouvre le strict nécessaire au solo.
 alter table public.quiz_sets enable row level security;
 alter table public.quiz_questions enable row level security;
 alter table public.quiz_choices enable row level security;
@@ -154,22 +156,18 @@ alter table public.quiz_answers enable row level security;
 drop policy if exists "Lecture publique quiz_sets" on public.quiz_sets;
 create policy "Lecture publique quiz_sets" on public.quiz_sets for select using (true);
 drop policy if exists "Ecriture quiz_sets" on public.quiz_sets;
-create policy "Ecriture quiz_sets" on public.quiz_sets for all using (true) with check (true);
 
 drop policy if exists "Lecture publique quiz_questions" on public.quiz_questions;
 create policy "Lecture publique quiz_questions" on public.quiz_questions for select using (true);
 drop policy if exists "Ecriture quiz_questions" on public.quiz_questions;
-create policy "Ecriture quiz_questions" on public.quiz_questions for all using (true) with check (true);
 
 drop policy if exists "Lecture publique quiz_choices" on public.quiz_choices;
 create policy "Lecture publique quiz_choices" on public.quiz_choices for select using (true);
 drop policy if exists "Ecriture quiz_choices" on public.quiz_choices;
-create policy "Ecriture quiz_choices" on public.quiz_choices for all using (true) with check (true);
 
 drop policy if exists "Lecture publique quiz_games" on public.quiz_games;
 create policy "Lecture publique quiz_games" on public.quiz_games for select using (true);
 drop policy if exists "Ecriture quiz_games" on public.quiz_games;
-create policy "Ecriture quiz_games" on public.quiz_games for all using (true) with check (true);
 
 drop policy if exists "Lecture publique quiz_participants" on public.quiz_participants;
 create policy "Lecture publique quiz_participants" on public.quiz_participants for select using (true);

@@ -1164,7 +1164,18 @@ test('16. Jokers live (D115–D119) — pari rééquilibré, boomerang, bonus vi
   assert.equal(betScore(0, 100), -500)
   assert.equal(betScore(1023, 2000), 2046)
   assert.equal(betScore(1023, 2001), 1535)
-  for (const ms of [500, 3000]) assert.equal(baseScore(betScore(1023, ms)), 1023)
+  for (const ms of [500, 3000]) assert.equal(baseScore(betScore(1023, ms), 'bet'), 1023)
+  // D136 : l'Onde de choc (+500) n'est pas un Pari ×1,5, et une manche sans joker reste intacte
+  assert.equal(baseScore(1524, 'wave'), 1024)
+  assert.equal(baseScore(1024), 1024)
+  assert.equal(baseScore(-500, 'bet'), -500)
+  // D136 : reprise de la manche après rechargement de la manette
+  const { parseRound } = await import('../src/roundResume.ts')
+  const saved = JSON.stringify({ questionId: 'q1', startedAt: 1000, triedId: 'c2' })
+  assert.deepEqual(parseRound(saved, 'q1', 20_000, 9000), { questionId: 'q1', startedAt: 1000, triedId: 'c2' })
+  assert.equal(parseRound(saved, 'q2', 20_000, 9000), null)
+  assert.equal(parseRound(saved, 'q1', 20_000, 60_000), null)
+  for (const raw of [null, 'x', '{}']) assert.equal(parseRound(raw, 'q1', 20_000, 9000), null)
   const play = (participant_id, score, text_answer = null, id = participant_id) => ({ id, participant_id, score, text_answer })
   const win = [play('a',1000), play('b',0)]
   const duel = [play('a',1000,'attack:b'), play('b',1000,'shield'), play('c',0,'attack:b')]
@@ -1439,4 +1450,26 @@ test('Blind test oral · droits, rebond, score unique, remise à zéro et podium
   act('r', 'next')
   assert.equal(state.phase, 'result')
   assert.deepEqual(state.players.map(p => p.score), [1000, 0])
+})
+
+test('Sécurité (D137) · aucune écriture d’hôte avec la clé publique, aucun mot de passe par défaut', () => {
+  const files = fs.readdirSync('src', { recursive: true })
+    .map((f) => path.join('src', String(f)))
+    .filter((f) => /\.tsx?$/.test(f))
+  // Le solo garde ses gestes sur ses propres parties (politiques RLS)
+  const solo = path.join('src', 'app', 'solo') + path.sep
+  for (const file of files) {
+    const code = fs.readFileSync(file, 'utf8')
+    for (const [write, table] of code.matchAll(
+      /supabase\s*\.from\(['"](quiz_\w+)['"]\)\s*\.(?:insert|update|upsert|delete)\(/g,
+    )) {
+      if (['quiz_participants', 'quiz_answers'].includes(table)) continue
+      assert.ok(table === 'quiz_games' && file.startsWith(solo), file + ' : passer par studioDb() : ' + write)
+    }
+  }
+  for (const route of ['host-auth', 'solo-auth'])
+    assert.doesNotMatch(fs.readFileSync(`src/app/api/${route}/route.ts`, 'utf8'), /DEFAULT_HOST_PASSWORD/)
+  const sql = fs.readFileSync('supabase/migrations/20261222120000_quiz_anon_rights.sql', 'utf8')
+  const tables = [...sql.matchAll(/public\.(\w+)/g)].map((m) => m[1])
+  assert.ok(tables.length > 0 && tables.every((t) => t.startsWith('quiz_')), 'tables DraftMaster intouchées')
 })

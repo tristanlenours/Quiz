@@ -1,3 +1,4 @@
+import { openStudio } from './studio'
 import { test, expect, Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { loadEnvConfig } from '@next/env'
@@ -13,10 +14,9 @@ test('Jokers live · attaque, riposte, pari et 50/50 sur le Warm-Up', async ({
   browser,
   page,
   context,
+  baseURL,
 }) => {
-  await context.addInitScript(() =>
-    sessionStorage.setItem('quiz_host_unlocked', '1'),
-  )
+  await openStudio(context, baseURL)
   await page.goto('/host/dashboard')
   const card = page
     .locator('div')

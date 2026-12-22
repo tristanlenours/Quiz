@@ -1,3 +1,4 @@
+import { openStudio } from './studio'
 import { shuffleChoicesForGame } from '../../src/choiceOrder'
 import {
   test,
@@ -344,15 +345,7 @@ export async function runFullGame(
       locale: 'fr-FR',
     })
     contexts.push(hostContext)
-    await hostContext.addInitScript((appOrigin: string) => {
-      // Uniquement le document principal (pas l'iframe YouTube, cross-origin)
-      try {
-        if (window.top !== window || location.origin !== appOrigin) return
-        window.sessionStorage.setItem('quiz_host_unlocked', '1')
-      } catch {
-        // frame sandboxée : rien à faire
-      }
-    }, new URL(baseURL!).origin)
+    await openStudio(hostContext, baseURL)
     const dashboard = await hostContext.newPage()
     trackErrors(dashboard, errors, 'dashboard')
 

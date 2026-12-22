@@ -1,3 +1,4 @@
+import { studioDb } from '@/studioDb'
 import { getParticipantIdentity } from '@/avatars'
 import { BotControls } from '@/components/QuizBots'
 import {
@@ -87,7 +88,7 @@ export default function Lobby({
     if (audioRef.current) {
       audioRef.current.pause()
     }
-    const { error } = await supabase
+    const { error } = await studioDb()
       .from('quiz_games')
       .update({ phase: 'quiz' })
       .eq('id', gameId)

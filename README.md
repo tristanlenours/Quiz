@@ -21,6 +21,8 @@ Ce dépôt est piloté par les intentions :
 Dans le **SQL Editor** de ton projet Supabase DraftMaster, copie-colle et exécute :
 - **[`supabase/schema_shared_draftmaster.sql`](./supabase/schema_shared_draftmaster.sql)**
 
+Puis exécute les fichiers `supabase/migrations/` datés d’octobre 2026 et après, dans l’ordre (le dernier limite les droits de la clé publique, D137).
+
 Toutes les tables sont préfixées par `quiz_` (`quiz_sets`, `quiz_questions`, `quiz_choices`, `quiz_games`, `quiz_participants`, `quiz_answers`, `quiz_game_results`) : **aucune table de DraftMaster n'est modifiée**.
 
 ### 2. Lancer le serveur de développement
@@ -30,4 +32,4 @@ npm run dev
 ```
 - **Accès Joueur (Code PIN)** : `http://localhost:3000`
 - **Studio Hôte (Création de packs, Recherche iTunes Blind Test, Lancement sur TV)** : `http://localhost:3000/host/dashboard`
-*(Déverrouillage avec le même `SITE_PASSWORD` que DraftMaster).*
+*(Déverrouillage avec `SITE_PASSWORD`, à définir dans `.env.local` et sur Railway, sans valeur par défaut. `SUPABASE_SERVICE_ROLE_KEY` est requise côté serveur pour toute écriture du Studio et de la TV, D137.)*

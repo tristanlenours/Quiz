@@ -7,7 +7,7 @@ import {
   getParticipantIdentity,
 } from '@/avatars'
 import { generateGeminiChronicle } from '@/gemini'
-import { baseScore } from '@/jokers'
+import { baseScore, effects, MUSHROOM_SCORE } from '@/jokers'
 import { timeShareFromScore } from '@/scoring'
 import { readMix } from '@/blind/mix'
 
@@ -1262,7 +1262,7 @@ export async function POST(request: Request) {
         participantIdsList.length > 0
           ? supabase
               .from('quiz_answers')
-              .select('participant_id, question_id, score, choice_id')
+              .select('id, created_at, participant_id, question_id, score, choice_id, text_answer')
               .in('participant_id', participantIdsList)
           : Promise.resolve({ data: [] as any[] }),
       ])
@@ -1271,6 +1271,12 @@ export async function POST(request: Request) {
         (q: any) => !q.is_disabled
       )
       const gameAnswers: any[] = (ansRes.data ?? []).filter(a => a.choice_id)
+      // Le joker joué sur une manche est rangé dans la réponse de la manche précédente, abstention comprise
+      const actionFor = (questionId: string, participantId: string) => {
+        const previous = questions[questions.findIndex((q) => q.id === questionId) - 1]
+        if (!previous) return undefined
+        return effects((ansRes.data ?? []).filter((a) => a.question_id === previous.id), participantId).action
+      }
 
       const totalQuestions = Math.max(questions.length, 1)
       const firstHalfCount = Math.ceil(questions.length / 2)
@@ -1305,7 +1311,10 @@ export async function POST(request: Request) {
           (a: any) => a.participant_id === r.participant_id
         )
         const correctAnswers = myAnswers.filter((a: any) => (a.score ?? 0) > 0)
-          .map(a => ({...a, score: baseScore(a.score)}))
+          .map(a => ({...a, score: baseScore(a.score, actionFor(a.question_id, a.participant_id))}))
+        // Un second essai au Champi vaut 500 points fixes : il ne dit rien de la vitesse (D136)
+        const timedAnswers = correctAnswers.filter((a: any) => a.score !== MUSHROOM_SCORE)
+        const speedAnswers = timedAnswers.length > 0 ? timedAnswers : correctAnswers
         const bestSingleScore = correctAnswers.reduce(
           (max: number, a: any) => Math.max(max, a.score ?? 0),
           0
@@ -1313,18 +1322,18 @@ export async function POST(request: Request) {
         const avgSpeedScore =
           correctAnswers.length > 0
             ? Math.round(
-                correctAnswers.reduce((s: number, a: any) => s + (a.score ?? 0), 0) /
-                  correctAnswers.length
+                speedAnswers.reduce((s: number, a: any) => s + (a.score ?? 0), 0) /
+                  speedAnswers.length
               )
             : 0
         const avgTimeUsedPct =
-          !first && correctAnswers.length > 0
+          !first && timedAnswers.length > 0
             ? Math.round(
-                (correctAnswers.reduce(
+                (timedAnswers.reduce(
                   (s: number, a: any) => s + timeShareFromScore(a.score ?? 0),
                   0
                 ) /
-                  correctAnswers.length) *
+                  timedAnswers.length) *
                   100
               )
             : null

@@ -1,3 +1,4 @@
+import { studioDb } from './studioDb'
 import { getParticipantIdentity } from '@/avatars'
 import { supabase } from '@/types/types'
 
@@ -120,28 +121,6 @@ export async function fetchPackScores(quizSetId: string): Promise<ScoreEntry[]> 
  * parties jouées sur les mêmes questions. Participants et réponses suivent par cascade.
  */
 export async function purgePackScores(quizSetId: string): Promise<void> {
-  const { error } = await supabase.from('quiz_games').delete().eq('quiz_set_id', quizSetId)
+  const { error } = await studioDb().from('quiz_games').delete().eq('quiz_set_id', quizSetId)
   if (error) throw new Error(error.message)
-}
-
-/** Supprime les parties training de plus de 24 h (D64). Silencieux si la migration n'est pas jouée. */
-export async function purgeStaleTrainingGames(): Promise<void> {
-  const cutoff = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
-  await supabase
-    .from('quiz_games')
-    .delete()
-    .eq('is_training', true)
-    .lt('created_at', cutoff)
-  // D125. Seuls les tirages temporaires désormais sans session peuvent disparaître.
-  const { data } = await supabase.from('quiz_sets')
-    .select('id, quiz_games(id)')
-    .eq('avatar_theme', 'blind_mix')
-    .eq('mode', 'blind_test')
-    .lt('created_at', cutoff)
-    .is('quiz_games', null)
-  if (data?.length) {
-    await supabase.from('quiz_sets').delete()
-      .eq('avatar_theme', 'blind_mix')
-      .in('id', data.map(set => set.id))
-  }
 }

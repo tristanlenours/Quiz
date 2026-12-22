@@ -1,5 +1,6 @@
 'use client'
 
+import { studioDb } from '@/studioDb'
 import { useParams } from 'next/navigation'
 import { getParticipantIdentity, preloadAvatarImages } from '@/avatars'
 import {
@@ -361,7 +362,7 @@ export default function HostGroovePage() {
       racers: racersRef.current,
     })
 
-    await supabase
+    await studioDb()
       .from('quiz_games')
       .update({ phase: 'result' })
       .eq('id', gameId)
@@ -562,7 +563,7 @@ export default function HostGroovePage() {
     setPhase('countdown')
     setCountdownSec(startCountdown)
 
-    await supabase.from('quiz_games').update({ phase: 'quiz' }).eq('id', gameId)
+    await studioDb().from('quiz_games').update({ phase: 'quiz' }).eq('id', gameId)
 
     broadcastState({
       phase: 'countdown',
@@ -584,7 +585,7 @@ export default function HostGroovePage() {
     setRecentFlagText(null)
     doorStateRef.current = 'dancing'
     setDoorState('dancing')
-    await supabase
+    await studioDb()
       .from('quiz_games')
       .update({ phase: 'lobby' })
       .eq('id', gameId)

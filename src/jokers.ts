@@ -38,9 +38,12 @@ export function betScore(base: number, elapsed: number) {
   return base === 0 ? -500 : Math.round(base * (elapsed <= 2000 ? 2 : 1.5))
 }
 
-export function baseScore(score: number) {
-  if (score >= 2000) return Math.round(score / 2)
-  if (score >= 1500) return Math.round(score / 1.5)
+// Points avant joker. L'action est nécessaire : 1 500 à 1 525 points viennent
+// d'un Pari ×1,5 ou d'une Onde de choc (+500) (D136).
+export function baseScore(score: number, action?: string) {
+  if (score <= 0) return score
+  if (action === 'bet') return Math.round(score / (score >= 2000 ? 2 : 1.5))
+  if (action === 'wave') return score - WAVE_BONUS
   return score
 }
 

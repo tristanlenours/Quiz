@@ -1,5 +1,6 @@
 'use client'
 
+import { studioDb } from '@/studioDb'
 import { useParams } from 'next/navigation'
 import { getParticipantIdentity, preloadAvatarImages } from '@/avatars'
 import { Garland, Snowfall } from '@/components/GrooveDecor'
@@ -373,7 +374,7 @@ export default function HostWrapPage() {
     setPhase('result')
     playSfx('win')
     broadcastState({ phase: 'result', players: playersRef.current })
-    await supabase
+    await studioDb()
       .from('quiz_games')
       .update({ phase: 'result' })
       .eq('id', gameId)
@@ -754,7 +755,7 @@ export default function HostWrapPage() {
     setPhase('countdown')
     setCountdownSec(WRAP_COUNTDOWN_SEC)
 
-    await supabase.from('quiz_games').update({ phase: 'quiz' }).eq('id', gameId)
+    await studioDb().from('quiz_games').update({ phase: 'quiz' }).eq('id', gameId)
 
     broadcastState({
       phase: 'countdown',
@@ -776,7 +777,7 @@ export default function HostWrapPage() {
     setKarenAlert('calm')
     roundBannerRef.current = null
     setRoundBannerText(null)
-    await supabase
+    await studioDb()
       .from('quiz_games')
       .update({ phase: 'lobby' })
       .eq('id', gameId)

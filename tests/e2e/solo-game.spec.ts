@@ -27,7 +27,7 @@ const db = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || ''
 )
 const SOLO_PASSWORD =
-  process.env.SOLO_PASSWORD?.trim() || process.env.SITE_PASSWORD?.trim() || 'Quiz007!'
+  process.env.SOLO_PASSWORD?.trim() || process.env.SITE_PASSWORD!.trim()
 const READING_MS = 5000
 const TEMP_PACK_PREFIX = 'E2E solo'
 const RESULT_LINE = /^(Exact ! \+\d+ pts|Dommage !|Temps écoulé !)$/

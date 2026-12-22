@@ -1,3 +1,4 @@
+import { studioDb } from '@/studioDb'
 import { JokerTV } from '@/components/JokerBar'
 import { QuizBots } from '@/components/QuizBots'
 import { Movement } from '@/components/Celebrations'
@@ -69,6 +70,13 @@ export default function Quiz({
   const hasRevealedRef = useRef(isAnswerRevealedProp)
   const hasShownChoicesRef = useRef(isAnswerRevealedProp)
   const isTransitioningRef = useRef(false)
+  const isMountedRef = useRef(true)
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
   const currentQuestionIdRef = useRef(question.id)
   const participantsRef = useRef(participants)
   participantsRef.current = participants
@@ -155,17 +163,24 @@ export default function Quiz({
     }
 
     const targetQuestionId = currentQuestionIdRef.current
-    await supabase
-      .from('quiz_games')
-      .update({
-        is_answer_revealed: true,
-      })
-      .eq('id', gameId)
+    // Réessayer jusqu'à l'enregistrement : sinon les manettes restent bloquées (D136).
+    // Le filtre sur la manche empêche un essai tardif de révéler la suivante.
+    while (isMountedRef.current && currentQuestionIdRef.current === targetQuestionId) {
+      const { error } = await studioDb()
+        .from('quiz_games')
+        .update({
+          is_answer_revealed: true,
+        })
+        .eq('id', gameId)
+        .eq('current_question_sequence', question.order)
+      if (!error) break
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+    }
 
     if (currentQuestionIdRef.current === targetQuestionId) {
       fetchStandings()
     }
-  }, [gameId, fetchStandings, jokerQuestions, question.id, first])
+  }, [gameId, fetchStandings, jokerQuestions, question.id, question.order, first])
 
   const getNextQuestion = async () => {
     if (isTransitioningRef.current) return
@@ -198,7 +213,7 @@ export default function Quiz({
           is_answer_revealed: false,
         }
 
-    const { error } = await supabase
+    const { error } = await studioDb()
       .from('quiz_games')
       .update(updateData)
       .eq('id', gameId)
