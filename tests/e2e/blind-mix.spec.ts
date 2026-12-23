@@ -65,6 +65,7 @@ for (const scoring of ['first', 'quiz']) {
       if (first) {
         expect(scores!.map(s => s.score).sort()).toEqual([0, 1000])
         await expect(page.getByText(/remporte la manche/)).toBeVisible()
+        for (const p of phones) await p.getByRole('button', { name: 'Le garder' }).click()
         for (const p of phones) await expect(p.getByRole('button', { name: /50\/50 · 1/ })).toBeVisible()
         await expect.poll(async () => (await Promise.all(phones.map(p => p.getByText(/Indice pour la suite/).count()))).sort()).toEqual([0, 1])
         await phones[0].getByRole('button', { name: /50\/50 · 1/ }).click()

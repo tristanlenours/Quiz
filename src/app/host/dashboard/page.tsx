@@ -7,6 +7,7 @@ import BlindStudio from '@/blind/Studio'
 import { DEFAULT_QUESTION_DURATION_SEC } from '@/constants'
 import { GROOVE_SEQUENCE_MARKER } from '@/groove'
 import { WRAP_SEQUENCE_MARKER } from '@/wrap'
+import PlateauStudio from '@/plateau/Studio'
 import { purgePackScores } from '@/leaderboard'
 import { STUDIO_LOCKED, studioDb } from '@/studioDb'
 import {
@@ -730,6 +731,8 @@ export default function HostDashboardPage() {
             <QuizStudio kind="culture_mix" />
             <QuizStudio kind="logic_mix" />
           </div>
+
+          {quizSets.length > 0 && <PlateauStudio sets={quizSets} />}
 
           {quizSets.length === 0 && !dbMissingTableError && (
             <div className="p-12 text-center bg-slate-900/60 border border-white/10 rounded-3xl space-y-4">

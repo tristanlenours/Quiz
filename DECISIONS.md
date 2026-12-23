@@ -73,6 +73,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I62** | 2026-12-20 | Documenter les Jokers en quiz et blind test et illustrer le mode dans un esprit de course arcade. | Demande auteur | Actif |
 | **I63** | 2026-12-20 | Mettre la tête du classement sous pression, permettre le renvoi par bouclier et distribuer une ou deux attaques collectives à la moitié basse en fin de partie. | Demande auteur | Actif |
 | **I64** | 2026-12-20 | Rééquilibrer le mode Jokers (esprit Mario Kart sans dénaturer le quiz) : recalibrer le Pari (`×1,5`/`×2`, −500 si faux ou abstention), renforcer l'Onde de choc (+500 Boost Étoile), sauter l'intermanche joker si plus aucun objet n'est en stock, attribuer aléatoirement au plus rapide de la manche précédente (sauf la dernière) l'un de 3 bonus (**Sablier 8 s**, **Peau de banane**, **Champi 2e chance**) avec annonces fun sur la TV, proposer un **avatar selfie** dans tous les salons live et créer une **page dédiée `/jokers`** résumant les règles. | Demande & arbitrage auteur | Actif |
+| **I65** | 2026-12-21 | Ajouter aux quiz classiques et Jokers un jeu de plateau TV d’environ une heure. Choisir les thèmes et mini-jeux de quatre manches, en individuel ou en équipes, sans élimination. Buzzer, reconnaître des tubes ou des films et séries accessibles, compléter des paroles, observer et jouer sur sa culture générale. Pouvoir personnaliser une manche pour une occasion. | Brief auteur | Actif |
+| **I66** | 2026-12-21 | Première version jouable dans le Studio avec quatre manches personnalisables. Tout automatiser sur les téléphones, sans arbitre. Un téléphone par équipe ou par joueur individuel. | Arbitrage auteur | Actif |
 | **I67** | 2026-12-21 | Lancer un blind test rejouable puisé dans un grand catalogue, avec difficulté, thème facultatif, nombre de questions et compatibilité Jokers. Deviner l’artiste en facile, le titre en normal et difficile. | Demande et arbitrage auteur | Actif |
 | **I68** | 2026-12-21 | Proposer « Winner takes all » où la première bonne réponse remporte le point, ou « Quiz » avec 20 ou 30 secondes et un léger bonus de vitesse. | Demande auteur | Actif |
 | **I69** | 2026-12-21 | En Winner takes all, conserver 1 000 points par bonne réponse pour l’équilibre, adapter le bonus 50/50 et donner un indice sur la manche suivante. | Arbitrage auteur | Actif |
@@ -80,12 +82,15 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I71** | 2026-12-21 | Pouvoir inviter deux joueurs simulés DeepSeek V4.1, un casual et un compétitif, pour tester les parties live avec les Jokers en production. | Demande auteur | Actif |
 | **I72** | 2026-12-21 | Célébrations du podium choisies sur les téléphones selon la place pendant le dernier récapitulatif, dont le champagne du premier sur le deuxième. Animation standard par défaut et réactions en direct. | Demande auteur | Actif |
 | **I73** | 2026-12-21 | Rendre les remontées et dégringolades visibles et amusantes entre les manches. | Demande auteur | Actif |
+| **I74** | 2026-12-21 | Constituer une banque de 100 questions avec réponses, pourcentages publiés et sources, en privilégiant les questions ouvertes posées à des Français. | Demande auteur | Livré |
 | **I75** | 2026-12-21 | Simplifier et rendre plus lisible la manette en mode Jokers : optimiser sa surface d'affichage, imposer de jouer le bonus « le plus rapide » tout de suite (sans pouvoir le garder), et signaler clairement sur le téléphone de la cible tout sale coup reçu ainsi que le succès (ou le rebond) du Bouclier. | Demande auteur | Actif |
 | **I76** | 2026-12-21 | Corriger l’alerte de sécurité Next.js, vérifier les parcours avant publication et remettre la version corrigée en production. | Demande auteur | Actif |
 | **I77** | 2026-12-21 | Le 50/50 laisse deux choix sans autre avantage. Conserver le ticket de réponse unique en Quiz et l’indice en Winner takes all. Le premier à trouver gagne le bonus spécial sauf à la dernière manche. | Arbitrage auteur | Actif |
 | **I78** | 2026-12-22 | Corriger les bugs de jeu relevés par l’audit du dépôt : rejeu classique, salon TV, révélation, chronique Jokers et rechargement de la manette. | Demande auteur | Actif |
 | **I79** | 2026-12-22 | Fermer les failles de sécurité relevées par l’audit du dépôt. | Demande auteur | Actif |
 | **I80** | 2026-12-22 | Calculer les scores côté serveur pour empêcher la triche et l’usurpation. | Demande auteur | Actif |
+| **I81** | 2026-12-23 | Jouer le bouclier à l’instinct, sans savoir si on est ciblé, quitte à le gaspiller. | Demande auteur | Actif |
+| **I82** | 2026-12-23 | Décider dès l’arrivée au récapitulatif si on joue son bouclier ou si on le garde. | Précision auteur | Actif |
 | **I83** | 2026-12-23 | Ajouter à côté du blind test un générateur de culture générale à deux niveaux, avec histoire, géographie, maths, sciences, sport et autres thèmes, dans l’esprit de Trivial Pursuit. | Demande auteur | Actif |
 | **I84** | 2026-12-23 | Ajouter un second générateur inspiré de l’émission 100 % Logique. | Demande auteur | Actif |
 
@@ -209,11 +214,15 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D112** | 2026-12-20 | Univers `annees_2000` & pack « Années 2000 — Made in France » (12 manches faciles & nostalgiques) | Nouvel univers complet `annees_2000` (`src/avatars.ts`, `src/themes.ts`, `src/soloAnalysis.ts`, `src/app/api/game-analysis/route.ts`) : 15 figures cultes des années 2000 (`a00_*`, photos Wikipedia/Wikimedia Commons recadrées 400×400 dans `quiz-media/avatars/annees-2000/`), playlist Salon (*Can't Get You Out of My Head* — Kylie Minogue, *Lady* — Modjo) + podium (*Love Generation* — Bob Sinclar), chronique `ANNEES_2000_VOICE` + prompt Gemini et commentaire solo sans spoil. Pack `packs/annees-2000.json` créé en base (12 manches, `mode: mixed`, bonnes réponses réparties 3×A, 3×B, 3×C, 3×D sans doublon consécutif) : 5 Blind Tests iTunes (*Alizée*, *O-Zone*, *Shakira*, *Tragédie*, *Diam's*), 2 extraits YouTube intégrables (*Amélie Poulain*, *Mission Cléopâtre*) et 5 questions cultes (*Coupe du monde 2006*, *Loft Story*, *Qui veut gagner des millions ?*, *Star Academy*, *MSN Messenger*). | Adopté |
 | **D113** | 2026-12-20 | Univers `marques` & pack « 📺 Marques & Culture Pub (12 manches) » | Nouvel univers complet `marques` (`src/avatars.ts`, `src/themes.ts`, `src/soloAnalysis.ts`, `src/app/api/game-analysis/route.ts`) : 15 fondateurs et icônes du design / business (`mq_*`, photos Wikimedia Commons 400×400 dans `quiz-media/avatars/marques/`, aucune réponse du quiz parmi eux), playlist Salon (*Take Five*, *Feeling Good*) + podium (*Happy*), chronique `MARQUES_VOICE` + prompt Gemini et commentaire solo sans spoil. Pack `packs/marques.json` créé en base (12 manches, 3×A/3×B/3×C/3×D) : 4 logos **strictement sans texte** rendus en PNG 800×600 fond blanc dans `quiz-media/packs/marques/` (*Shell*, *Carrefour*, *Mastercard*, *Mitsubishi*), 4 vieilles pubs *Culture Pub* intégrables sur YouTube (*Peugeot 206 Inde*, *Orangina Rouge*, *Perrier La Lionne 1990*, *Renault Clio 1993 « Pas assez cher, mon fils ! »*) et 4 Blind Tests iTunes (*Apple iPod / Jerk It Out*, *Free / La Grange*, *Levi's / Boombastic*, *Dim / The Fox*). | Adopté |
 | **D114** | 2026-12-20 | Univers `disney` & pack « 🏰 Le Grand Quiz Disney (12 manches) » | Nouvel univers complet `disney` (`src/avatars.ts`, `src/themes.ts`, `src/soloAnalysis.ts`, `src/app/api/game-analysis/route.ts`) : 15 artistes, voix et créateurs liés à Disney (`ds_*`, photos Wikimedia Commons 400×400 dans `quiz-media/avatars/disney/`, zéro spoil), playlist Salon (*You've Got a Friend in Me*, *L'histoire de la vie*) + podium (*Dans un autre monde*), chronique `DISNEY_VOICE` + prompt Gemini et commentaire solo sans spoil. Pack `packs/disney.json` créé en base (12 manches, 3×A/3×B/3×C/3×D, calibré pour qu'une enfant domine les adultes) : 6 Blind Tests VF iTunes (*Olaf*, *Madrigal*, *Heihei*, *Timon et Pumbaa*, *Sébastien*, *Abu*), 4 extraits vidéo officiels Disney FR (*Stitch 626*, *Pascal*, *Dégoût*, *Dante*) et 2 questions audio + pochette (*Zootopie — un paresseux*, *La Belle et la Bête — Zip*). | Adopté |
-| **D115** | 2026-12-20 | Jokers en live (I61) | Lancement dédié en training, indices éditoriaux et jokers sur le récapitulatif avant la manche suivante. | Adopté |
+| **D115** | 2026-12-20 | Jokers en live (I61) | Lancement dédié en training, indices éditoriaux et jokers sur le récapitulatif avant la manche suivante. | Partiellement remplacée par **D139** |
 | **D116** | 2026-12-20 | Règles et visuels Jokers | Quatre objets originaux au récapitulatif et guide de jeu. Validation des actions côté serveur. | Adopté |
-| **D117** | 2026-12-20 | Pression sur le leader et butin de fin de partie | Couronne dans le sélecteur. Onde de choc tirée dans la moitié basse, renvoi sans cumul. | Adopté |
-| **D118** | 2026-12-20 | Arbitrage auteur sur le butin (I63) | Une distribution dans le dernier tiers, 3 s sans cumul, bouclier indépendant utilisable une fois par tous. | Adopté |
-| **D119** | 2026-12-20 | Rééquilibrage Jokers, 3 bonus du plus rapide (Sablier, Banane, Champi), avatar selfie & page `/jokers` (I64) | Pari ramené à `×1,5 / ×2` (`−500` si faux ou abstention), Onde de choc + Boost Étoile `+500 pts`, intermanche joker sauté si 0 objet en stock ; le plus rapide des bonnes réponses (sauf dernière manche) gagne aléatoirement (déterministe via UUID de réponse) **Sablier 8 s** (`hourglass:<id>`), **Peau de banane** (`banana:<id>`) ou **Champi 2e chance** (`mushroom`, 500 pts), tous annoncés en direct sur TV et renvoyables par Bouclier (pour Sablier/Banane) ; **avatar selfie** (`POST /api/selfie-avatar`, `selfie_<hex>` dans `quiz-media/avatars/selfies/`) ouvert dans tous les salons live ; page dédiée `/jokers` liée depuis Studio et Salon TV. | Adopté |
+| **D117** | 2026-12-20 | Pression sur le leader et butin de fin de partie | Couronne dans le sélecteur. Onde de choc tirée dans la moitié basse, renvoi sans cumul. | Partiellement remplacée par **D140** |
+| **D118** | 2026-12-20 | Arbitrage auteur sur le butin (I63) | Une distribution dans le dernier tiers, 3 s sans cumul, bouclier indépendant utilisable une fois par tous. | Partiellement remplacée par **D140** |
+| **D119** | 2026-12-20 | Rééquilibrage Jokers, 3 bonus du plus rapide (Sablier, Banane, Champi), avatar selfie & page `/jokers` (I64) | Pari ramené à `×1,5 / ×2` (`−500` si faux ou abstention), Onde de choc + Boost Étoile `+500 pts`, intermanche joker sauté si 0 objet en stock ; le plus rapide des bonnes réponses (sauf dernière manche) gagne aléatoirement (déterministe via UUID de réponse) **Sablier 8 s** (`hourglass:<id>`), **Peau de banane** (`banana:<id>`) ou **Champi 2e chance** (`mushroom`, 500 pts), tous annoncés en direct sur TV et renvoyables par Bouclier (pour Sablier/Banane) ; **avatar selfie** (`POST /api/selfie-avatar`, `selfie_<hex>` dans `quiz-media/avatars/selfies/`) ouvert dans tous les salons live ; page dédiée `/jokers` liée depuis Studio et Salon TV. | Partiellement remplacée par **D139** |
+| **D120** | 2026-12-21 | Format TV distinct (I65) | Quatre manches personnalisables de dix questions par défaut, un score cumulé jusqu’au podium. | Adopté |
+| **D121** | 2026-12-21 | Dernier Buzz, session et manettes (I66) | Session training −3, TV responsable des transitions et scores, une inscription par téléphone. | Adopté |
+| **D122** | 2026-12-21 | Arbitrage automatique et rythme | QCM simultané ou buzzer exclusif par manche, rebond automatique, finale doublée. | Adopté |
+| **D123** | 2026-12-21 | Programme du Studio | Catalogue d’épreuves, choix du thème et personnalisation locale sans réécriture des packs. | Adopté |
 | **D124** | 2026-12-21 | Blind test à la carte (I67) | Catalogue iTunes France, tirage par artiste et historique local. Quatre titres du même artiste en difficile. | Adopté |
 | **D125** | 2026-12-21 | Session générée | Pack temporaire hors classement et hors éditeur, live avec ou sans Jokers. | Adopté |
 | **D126** | 2026-12-21 | Deux barèmes pour le blind test (I68) | Quiz classique ou première bonne réponse enregistrée. | Barème remplacé par D127 |
@@ -222,12 +231,15 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D129** | 2026-12-21 | Bots de répétition (I71) | Deux participants facultatifs dans les salons Jokers, modèle serveur DeepSeek V4.1 Flash et actions selon le stock réel. | Adopté |
 | **D130** | 2026-12-21 | Podium interactif (I72) | Dernier récapitulatif, figures par place et réactions éphémères sur la TV. | Adopté |
 | **D131** | 2026-12-21 | Intermanches (I73) | Comparer les classements avant et après la manche, animer les écarts sur la TV. | Adopté |
-| **D133** | 2026-12-21 | Bonus vitesse immédiat & lisibilité manette Jokers (I75) | Bonus du plus rapide non stockable (remis à 0 chaque manche), alertes détaillées sur téléphone (sale coup reçu, bouclier réussi, rebond adverse) et cartes manette élargies (`max-w-lg sm:max-w-xl` + `viewportFit: cover`). | Adopté |
+| **D132** | 2026-12-21 | Banque de sondages (I74) | Fiches d’animation dans `RAW/` avec panel, mode de réponse, pourcentages d’origine et lien vers l’enquête. | Adopté |
+| **D133** | 2026-12-21 | Bonus vitesse immédiat & lisibilité manette Jokers (I75) | Bonus du plus rapide non stockable (remis à 0 chaque manche), alertes détaillées sur téléphone (sale coup reçu, bouclier réussi, rebond adverse) et cartes manette élargies (`max-w-lg sm:max-w-xl` + `viewportFit: cover`). | Partiellement remplacée par **D139** |
 | **D134** | 2026-12-21 | Sécurité du socle (I76) | Next.js 16 maintenu, React 19, contrôles sur le serveur de production local avant publication. | Adopté |
 | **D135** | 2026-12-21 | Attribution du bonus spécial (I77) | Première bonne réponse horodatée en base, hors dernière manche. Distinct du 50/50. | Adopté |
 | **D136** | 2026-12-22 | Fiabilité du socle live (I78) | Rejeu classique par le serveur, révélation réessayée, chrono de la manette conservé au rechargement, vitesse de la chronique calculée selon le joker joué. | Adopté |
 | **D137** | 2026-12-22 | Accès aux écritures d’hôte (I79) | Packs et parties live modifiés uniquement par le serveur après mot de passe. Aucun mot de passe par défaut. Droits de la clé publique réduits par migration, à jouer après déploiement. | Adopté |
 | **D138** | 2026-12-22 | Scores et identité côté serveur (I80) | Le téléphone envoie son choix et son temps, le serveur calcule les points. Identité par cookie signé. La clé publique ne fait plus que lire. | Adopté |
+| **D139** | 2026-12-23 | Bouclier à l’aveugle (I81) | Aucun signal de ciblage pendant les choix. Bouclier indépendant consommé même à vide. Résultat à la manche suivante. | Partiellement remplacée par **D140** |
+| **D140** | 2026-12-23 | Bouclier en premier (I82) | Choix définitif avant le joker principal. Clôture sans délai de riposte. | Adopté |
 | **D141** | 2026-12-23 | Culture générale (I83) | Six thèmes au choix, tirage équilibré en facile ou difficile dans une banque vérifiée. | Adopté |
 | **D142** | 2026-12-23 | Défi logique (I84) | Énigmes originales en cinq paliers, explications à la révélation, sans élimination. | Adopté |
 | **D143** | 2026-12-23 | Tirages du Studio | QCM live temporaires avec historique local et Jokers facultatifs, sur le modèle de D125. | Adopté |
@@ -265,6 +277,20 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 - **Contexte.** Les deux tirages doivent cohabiter avec le blind test et les packs permanents.
 - **Décision.** Tirage serveur authentifié, quatre choix, 2 à 30 manches dans la limite de la banque, 20 ou 30 secondes, score classique, Jokers facultatifs. Mémoriser les réglages et identifiants récents sur le navigateur hôte. Réserver `culture_mix` et `logic_mix` au live training, avec retour au générateur depuis le podium et nettoyage des tirages orphelins après 24 h. Réutiliser les portraits du blind test et garder ces salons silencieux. Pour ces QCM, `reveal_artist` porte uniquement le thème ou palier public et `reveal_title` l’explication éventuelle.
 - **Alternatives écartées.** Nouvelle table, création de packs permanents, mode oral et première bonne réponse réservés au blind test.
+
+### 2026-12-23 — D140 — Décider du bouclier dès le récapitulatif
+
+- **Contexte.** I82 précise I81. Résoudre la défense avant la question suivante sans attendre une éventuelle attaque.
+- **Décision.** À plusieurs, tant que le bouclier est disponible, choisir d’abord de le jouer ou de le garder. Le serveur inscrit `+shield` ou `+keep` dans `text_answer` et interdit de changer d’avis, même après rechargement. Le joker principal reste indépendant et le bonus immédiat disponible. Seule l’action principale ou le passage compte pour les joueurs prêts. Même ordre pour les bots.
+- **Clôture.** L’hôte avance sans délai. Sans décision, le bouclier est conservé. Un bouclier déjà engagé reste joué même si le joueur n’a pas choisi son autre joker. Le résultat apparaît au début de la manche suivante. Remplace la riposte tardive de D117–D118 et le délai et l’ordre de D139.
+- **Alternatives écartées.** Demander une confirmation à la clôture ralentirait la partie. Attendre toutes les manettes bloquerait le groupe en cas de déconnexion.
+
+### 2026-12-23 — D139 — Bouclier à l’aveugle
+
+- **Contexte.** I81. L’alerte sur la manette, les annonces TV et le délai réservé aux cibles permettaient de garder son bouclier à coup sûr.
+- **Décision.** Pendant l’intermanche, seuls les gains et le nombre de joueurs prêts sont publics. Chacun voit ses propres choix. Le bouclier se joue une fois, avant ou après le choix principal ou après avoir passé. Les bots prennent aussi leur décision sans consulter les attaques. Le serveur consomme le bouclier même si personne ne vise le joueur.
+- **Clôture.** À plusieurs, conserver les cinq secondes dès qu’un bouclier reste disponible, quelle que soit la cible et même sans attaque. À la manche suivante, la manette révèle les attaques, les renvois ou le bouclier joué dans le vide. Remplace la condition du délai de D115 et les annonces anticipées de D119 et D133. Barème et effets inchangés.
+- **Alternatives écartées.** Masquer seulement l’alerte du téléphone laisserait des indices sur la TV. Rembourser le bouclier à vide supprimerait le risque voulu.
 
 ### 2026-12-22 — D138 — Scores et identité côté serveur
 
@@ -326,6 +352,12 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
   3. **Surface d'affichage manette (`src/app/layout.tsx`, `src/app/game/[id]/quiz.tsx`, `src/components/JokerBar.tsx`, `src/components/Celebrations.tsx`)** : export `viewport` explicite (`width: 'device-width'`, `initialScale: 1`, `viewportFit: 'cover'`) et passage des cartes d'intermanche de `max-w-sm` à `w-full max-w-lg sm:max-w-xl`.
   4. **Maintien de l'intermanche sur le dernier joker (`src/app/game/[id]/quiz.tsx`, `src/app/host/game/[id]/quiz.tsx`)** : garder l'intermanche ouvert si une action a déjà été posée sur la manche courante, afin qu'un dernier joker ou bonus immédiat puisse encore être contré au Bouclier.
 - **Alternatives écartées.** Garder une réserve illimitée de bonus vitesse (complique les écrans et l'arbitrage de fin de partie) ; n'afficher qu'une seule ligne ternaire de statut sur la manette (masquait le Bouclier lorsqu'un autre joker était joué).
+
+### 2026-12-21 — D132 — Banque de sondages
+
+- **Contexte.** I74 demande un stock de questions pour jouer à deviner les réponses les plus citées.
+- **Décision.** Rassembler 100 fiches dans [la banque de sondages](RAW/famille-en-or-100-sondages.md). Identifier les questions ouvertes, signaler le panel et les choix multiples et conserver les résultats publiés, y compris les arrondis. Ce fichier sert à animer une partie.
+- **Alternatives écartées.** Estimer des pourcentages, transformer les fiches en QCM du Studio ou définir le barème d’un futur mode dans l’application.
 
 ### 2026-12-21 — D131 — Remontées et dégringolades
 
@@ -1388,3 +1420,27 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 - **Avatar selfie dans tous les salons live (`src/app/api/selfie-avatar/route.ts`, `src/avatars.ts`, `src/app/game/[id]/lobby.tsx`).** Option « 📸 Prendre un selfie » (`<input type="file" accept="image/*" capture="user">`), recadrage carré `320×320` JPEG côté client, upload serveur validé dans `quiz-media/avatars/selfies/selfie_<hex>.jpg` (sans migration SQL, résolu par `isSelfieAvatarId` / `getAvatarById` avec `characterName: null`).
 - **Page dédiée `/jokers` (`src/app/jokers/page.tsx`).** Résume l'ensemble des règles, liée depuis le Studio Hôte (`/host/dashboard`) et la modale `JokerRules` du Salon TV. `JOKERS.md` mis à jour.
 - **Alternatives écartées.** Bloquer plus longtemps sur la Fusée (trop punitif sans être drôle) ; stocker les selfies en base64 dans `quiz_participants` (alourdirait les payloads Realtime) ; restreindre le selfie au seul mode Jokers (arbitrage auteur : ouvert à tous les salons live).
+
+### 2026-12-21 — D120 — Format plateau TV
+
+- **Contexte.** I65 vise une soirée complète avec plusieurs épreuves, en complément des parties par pack.
+- **Décision.** Distinguer une manche du plateau (un mini-jeu) de ses questions. Quatre manches de dix questions par défaut. L’heure est une cible de rythme qui inclut les explications, échanges et classements. Chacun joue jusqu’à la fin.
+- **Alternatives écartées.** Modifier le parcours du quiz classique ou des Jokers, imposer une coupure à soixante minutes ou reprendre les conditions commerciales de l’exemple dans l’application personnelle.
+
+### 2026-12-21 — D121 — Dernier Buzz, session et manettes
+
+- **Contexte.** I66 impose un seul score par téléphone et une partie sans arbitre.
+- **Décision.** Le Studio ouvre le plateau dans le même onglet. Comme les autres mini-jeux, session live training à séquence négative fixe (−3), salon par PIN ou QR et participants Supabase. La TV conserve programme et progression dans son onglet, traite les entrées Realtime dans leur ordre de réception et diffuse un état public sans solution anticipée. Un prénom ou nom d’équipe par téléphone.
+- **Alternatives écartées.** Pas de nouvelle table, de cumul par nombre de coéquipiers, de classement inter-packs ni de modification du solo à distance.
+
+### 2026-12-21 — D122 — Buzzer automatique et rythme
+
+- **Contexte.** Éviter qu’un joueur monopolise une question et garder une chance de revenir.
+- **Décision.** Quatre choix mélangés. Tous répondent une fois en simultané, ou le premier buzzer obtient sept secondes en exclusivité dans le temps restant. Erreur ou silence au buzzer rend la main aux autres. Une seule tentative par question. Bonne réponse simultanée 100 points, au buzzer 150 points, finale double, égalités partagées. L’enchaînement est automatique avec commandes de rythme sur TV.
+- **Alternatives écartées.** Réponses à l’oral, arbitrage manuel, pénalités sur les questions suivantes et changement du barème classique.
+
+### 2026-12-21 — D123 — Programme du Studio
+
+- **Contexte.** Quatre manches à composer selon le public et l’occasion.
+- **Décision.** Choix des épreuves, du mode de réponse et de la longueur. Extraits des packs actifs, indices illustrés originaux pour le cinéma et les séries, grille à mémoriser puis cachée, paroles traditionnelles, culture générale et questions personnalisables pour la soirée.
+- **Alternatives écartées.** Éviter de dupliquer les extraits et de réécrire les packs pour chaque soirée. Les images sont des indices sans titre, les paroles des fragments courts à compléter.

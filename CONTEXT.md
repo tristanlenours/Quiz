@@ -51,8 +51,8 @@ Deux joueurs facultatifs, Casual et Compétitif, dans un salon Jokers. La TV ex�
 **Célébrations et changements de rang (D130, D131)**
 La TV anime les variations du classement à la révélation. Au dernier récapitulatif, les téléphones proposent des figures selon le rang. Au podium, les téléphones deviennent des télécommandes de réactions. Ces événements restent éphémères, sans effet sur la progression de la session.
 
-**Jokers (D115, D116)**
-Variante du live en training. Sur le récapitulatif, la TV annonce le prochain thème et la manette permet de miser, attaquer, riposter ou éliminer deux choix. Voir [les règles](./JOKERS.md).
+**Jokers (D115, D116, D139, D140)**
+Variante du live en training. Sur le récapitulatif, la TV annonce le prochain thème et chaque joueur décide d’abord à l’aveugle de jouer ou de garder son bouclier, puis choisit son joker ou passe. Les attaques et les renvois se découvrent à la manche suivante. Voir [les règles](./JOKERS.md).
 
 **Tableau des scores (`/scores/[setId]`)** :
 Classement d'un pack, parties live et solo confondues, chaque ligne indiquant le mode (🏠 Solo / 🎉 Live) et la date.
@@ -82,6 +82,8 @@ Second mini-jeu de soirée sur le thème *Love Actually* (scène de Rufus chez S
 ---
 
 ## 3. Architecture & Cohabitation Supabase / Railway
+
+**Dernier Buzz (D120 à D123)** est un plateau TV distinct des packs classés. Une manche du plateau regroupe plusieurs questions d’une épreuve. Chaque joueur individuel ou équipe joue sur un téléphone, au buzzer ou en simultané. Les quatre manches s’enchaînent automatiquement, sans élimination.
 
 ```text
 [TV / PC : Écran Hôte]          [Smartphones : Manettes Joueurs]

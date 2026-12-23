@@ -59,7 +59,7 @@ export default function Quiz({
     nickname: getParticipantIdentity(p).displayName,
   })) : []
   const next = jokerQuestions?.[question.order + 1]
-  const {history, offline} = useJokers(jokerQuestions, question.order, isAnswerRevealed, players.map(p => p.id).sort())
+  const {history, offline} = useJokers(jokerQuestions, question.order, isAnswerRevealed, players.map(p => p.id).sort(), playerId)
   const {
     action,
     blocked,
@@ -358,10 +358,9 @@ export default function Quiz({
                     role="status"
                     className="rounded-xl bg-cyan-950/90 border border-cyan-400/80 px-3 py-1.5 text-xs sm:text-sm font-black text-cyan-100 shadow"
                   >
-                    🛡️ Bouclier réussi !{' '}
                     {incomingHits.length > 0
-                      ? `Coup de ${formatNames(incomingHits.map((h) => h.source.participant_id))} renvoyé`
-                      : 'Attaque renvoyée'}
+                      ? `🛡️ Bouclier réussi ! Renvoi à ${formatNames(incomingHits.map((h) => h.source.participant_id))}`
+                      : '🛡️ Bouclier joué dans le vide ! Personne ne t’a visé.'}
                   </div>
                 )}
                 {blocked && (!hasShownChoices || locked) && (

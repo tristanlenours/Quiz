@@ -19,8 +19,10 @@ export default function Lobby({
   gameId,
   onRegisterCompleted,
   themeId,
+  team = false,
 }: {
   gameId: string
+  team?: boolean
   onRegisterCompleted: (participant: Participant) => void
   themeId?: string | null
 }) {
@@ -92,6 +94,7 @@ export default function Lobby({
       <div className="bg-slate-900/95 border border-white/15 p-5 md:p-7 rounded-3xl max-w-2xl w-full shadow-2xl my-auto">
         {(!participant || isEditing) && (
           <Register
+            team={team}
             theme={theme}
             gameId={gameId}
             existingParticipant={participant}
@@ -227,6 +230,7 @@ export default function Lobby({
 }
 
 function Register({
+  team,
   theme,
   onRegisterCompleted,
   onCancelEdit,
@@ -234,6 +238,7 @@ function Register({
   existingParticipant,
   allParticipants,
 }: {
+  team: boolean
   theme: UniverseTheme
   onRegisterCompleted: (player: Participant) => void
   onCancelEdit?: () => void
@@ -491,7 +496,7 @@ function Register({
           htmlFor="player-nickname"
           className="block text-xs font-bold text-slate-300 mb-1.5 text-center"
         >
-          Ton prénom ou pseudo <span className="text-rose-300">*</span>
+          {team ? 'Nom de l’équipe' : 'Ton prénom ou pseudo'} <span className="text-rose-300">*</span>
         </label>
         <input
           id="player-nickname"
@@ -504,7 +509,7 @@ function Register({
             setNickname(val.currentTarget.value)
             setErrorMsg(null)
           }}
-          placeholder="Ex: Titou"
+          placeholder={team ? 'Ex: Les As' : 'Ex: Titou'}
           maxLength={PLAYER_NAME_MAX_LENGTH}
         />
       </div>
@@ -533,7 +538,7 @@ function Register({
           {sending
             ? 'Entrée en scène...'
             : !cleanNickname
-              ? '✍️ Écris ton prénom ou pseudo'
+              ? team ? '✍️ Écris le nom de ton équipe' : '✍️ Écris ton prénom ou pseudo'
               : isSelfieSelected
                 ? `📸 Rejoindre en tant que ${cleanNickname} (Selfie)`
                 : `🎬 Rejoindre en tant que ${cleanNickname} (${selectedAvatar?.name ?? 'Joueur'})`}

@@ -72,21 +72,21 @@ export default function JokersRulesPage() {
             </li>
             <li className="rounded-2xl bg-slate-950/70 border border-white/10 p-4">
               <span className="font-black text-violet-300">
-                3. À vos téléphones !
+                3. Bouclier à l’aveugle
               </span>
               <p className="mt-1 text-slate-300">
-                Chaque joueur choisit un joker à jouer (ou passe pour le
-                garder). Les attaques et bonus s’affichent en direct sur la TV !
+                Tu te sens visé ? Joue ton bouclier ou garde-le pour plus tard.
+                Ton choix est définitif. Les attaques restent secrètes.
               </p>
             </li>
             <li className="rounded-2xl bg-slate-950/70 border border-white/10 p-4">
               <span className="font-black text-cyan-300">
-                4. Riposte au Bouclier (5 s)
+                4. Choisis ton joker
               </span>
               <p className="mt-1 text-slate-300">
-                Quand l’hôte clique sur <b>Clore les jokers</b>, toute cible
-                ayant encore son Bouclier a 5 secondes pour renvoyer toutes les
-                attaques reçues.
+                Joue ensuite un autre joker ou passe. Quand l’hôte clôt les
+                jokers, la manche suivante démarre et tu découvres qui t’a visé.
+                Sans choix, tu gardes ton bouclier.
               </p>
             </li>
           </ol>
@@ -152,10 +152,10 @@ export default function JokersRulesPage() {
                   Bouclier (Renvoi indépendant)
                 </h3>
                 <p className="text-sm text-slate-200 mt-1">
-                  Utilisable <b>une fois</b>, même si tu as déjà joué un autre
-                  joker sur ce tour ! Il <b>renvoie</b> toutes les attaques
+                  Utilisable <b>une fois</b>, avant ton autre joker.
+                  Il <b>renvoie</b> toutes les attaques
                   reçues (Fusée, Sablier, Peau de banane, Onde) à leurs
-                  expéditeurs.
+                  expéditeurs. <b>Si personne ne te vise, ton bouclier est perdu.</b>
                 </p>
               </div>
             </div>

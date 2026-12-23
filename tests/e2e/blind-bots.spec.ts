@@ -38,7 +38,7 @@ test('Bots en live Jokers · salon, réponses, actions et manche suivante', asyn
     expect(round!.every(r => r.choice_id && r.text_answer)).toBe(true)
     await button(/Clore les jokers/).click()
     // Une attaque Sablier peut empêcher un bot lent de répondre. Attendre la
-    // clôture (5 s de riposte, 5 s d’écoute, 30 s de réponse) et vérifier le motif.
+    // clôture (5 s d’écoute, 30 s de réponse) et vérifier le motif.
     await expect.poll(async () => (await answers()).data?.length, { timeout: 50000 }).toBe(4)
     const { data: history } = await answers()
     const past = history!.filter(r => r.question_id === round![0].question_id)

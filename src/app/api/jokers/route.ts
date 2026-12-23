@@ -5,7 +5,7 @@ import { createTrainingSession, hasStudioAccess, ownsJokerGame, replayGame } fro
 import { readMix } from '@/blind/mix'
 import { createClient } from '@supabase/supabase-js'
 import { Database } from '@/types/supabase'
-import { effects, inventory, race, isJokerGame } from '@/jokers'
+import { inventory, move, needsShieldChoice, race, isJokerGame } from '@/jokers'
 
 const refused = () => Response.json({ ok: false }, { status: 409 })
 
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     return createTrainingSession(request, db, setId, true).catch(refused)
   }
   if (typeof action !== 'string' || typeof gameId !== 'string') return refused()
-  if (['freeze', 'finish', 'replay'].includes(action)) {
+  if (['finish', 'replay'].includes(action)) {
     if (!ownsJokerGame(request, gameId)) return refused()
   }
   const { data: game } = await db
@@ -73,15 +73,18 @@ export async function POST(request: NextRequest) {
       .eq('question_id', questionId)
       .in('participant_id', ids)
 
-  if (action === 'freeze') {
-    const { error } = await update('defend').or(
-      'text_answer.is.null,text_answer.eq.pass',
-    )
-    if (error) return refused()
-    const shields = await update('defend+shield').eq('text_answer', '+shield')
-    return shields.error ? refused() : Response.json({ ok: true })
+  if (action === 'finish') {
+    // Fermer d’abord les choix non faits, puis les défenses seules. Une
+    // action principale concurrente déjà inscrite ne sera jamais écrasée.
+    const pending = await update('pass').is('text_answer', null)
+    if (pending.error) return refused()
+    const results = await Promise.all([
+      update('pass').eq('text_answer', '+keep'),
+      update('pass+shield').eq('text_answer', '+shield'),
+    ])
+    return results.some((r) => r.error) ? refused() : Response.json({ ok: true })
   }
-  if (action !== 'finish' && !mine) return refused()
+  if (!mine) return refused()
   const { data } = await db
     .from('quiz_answers')
     .select('id,participant_id,question_id,created_at,score,text_answer')
@@ -90,40 +93,19 @@ export async function POST(request: NextRequest) {
   const rounds = questions
     .slice(0, i + 1)
     .map((q) => data.filter((a) => a.question_id === q.id))
-  if (action === 'finish') {
-    // Clôture conditionnelle des cibles. Ne pas écraser un bouclier
-    // validé en même temps que la fin du compte à rebours.
-    const toClose = rounds[i].filter((p) => {
-      const fx = effects(rounds[i], p.participant_id)
-      return p.text_answer && fx.attackers.length && !fx.shielded && !fx.closed
-    })
-    const results = await Promise.all(
-      toClose.map((p) =>
-        update(p.text_answer + '+closed')
-          .eq('id', p.id)
-          .eq('text_answer', p.text_answer!),
-      ),
-    )
-    return results.some((r) => r.error)
-      ? refused()
-      : Response.json({ ok: true })
-  }
   const stock = inventory(rounds, playerId, first)
-  const previous = rounds[i].find(
-    (p) => p.participant_id === playerId,
-  )?.text_answer
-  const fx = effects(rounds[i], playerId)
-  const valid =
-    action === 'pass' ||
+  const me = rounds[i].find((p) => p.participant_id === playerId)
+  if (!me || move(me)) return refused()
+  const previous = me.text_answer
+  const choosingShield = needsShieldChoice(ids.length, stock.shield, me)
+  const valid = choosingShield
+    ? action === 'shield' || action === 'keep'
+    : action === 'pass' ||
     (action === 'bet' && stock.bet) ||
     (action === 'half' && stock.half > 0) ||
     (action === 'mushroom' && stock.mushroom > 0) ||
     (action === 'wave' &&
       race(rounds, questions.length).available === playerId) ||
-    (action === 'shield' &&
-      stock.shield &&
-      !fx.closed &&
-      fx.attackers.length > 0) ||
     (stock.attack &&
       ids.some((id) => id !== playerId && action === 'attack:' + id)) ||
     (stock.hourglass > 0 &&
@@ -131,12 +113,7 @@ export async function POST(request: NextRequest) {
     (stock.banana > 0 &&
       ids.some((id) => id !== playerId && action === 'banana:' + id))
   if (!valid) return refused()
-  if (action !== 'shield' && previous && previous !== '+shield')
-    return refused()
-  const next =
-    action === 'shield'
-      ? (previous ?? '') + '+shield'
-      : action + (previous ?? '')
+  const next = choosingShield ? '+' + action : action + (previous ?? '')
   const query = update(next).eq('participant_id', playerId)
   const result = await (
     previous ? query.eq('text_answer', previous) : query.is('text_answer', null)

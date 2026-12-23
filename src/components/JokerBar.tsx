@@ -1,11 +1,12 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import {
-  attackKindLabel,
   effects,
   fastestBonus,
   inventory,
+  move,
+  needsShieldChoice,
   race,
   Round,
   speedBonusLabel,
@@ -86,8 +87,8 @@ export function JokerRules({ first = false }: { first?: boolean }) {
           <div className="rounded-2xl bg-cyan-950 p-4">
             <Item kind="shield" /> <b>Bouclier</b>
             <br />
-            Renvoyez toutes les attaques (Fusée, Sablier, Banane, Onde) une
-            fois, même après un autre joker. 5 secondes de riposte à la clôture.
+            Avant les autres jokers, jouez-le à l’aveugle ou gardez-le.
+            Il renvoie toutes les attaques. Personne ne vous vise ? Il est perdu !
           </div>
         </div>
         <div className="mt-3 rounded-2xl bg-emerald-950/80 border border-emerald-400/30 p-4 text-base">
@@ -132,56 +133,13 @@ export function JokerTV({
   players,
   history,
   theme,
-  countdown,
   total,
-}: Props & { countdown: number }) {
+}: Props) {
   const round = history[history.length - 1]
   const { drop, leader } = race(history, total)
   const name = (id?: string) => players.find((p) => p.id === id)?.nickname
-  const wave = players.find((p) => effects(round, p.id).action === 'wave')
   const winner = players.find((p) => inventory(history, p.id, first).earned)
   const fastest = fastestBonus(round)
-
-  const announcements: string[] = []
-  for (const p of players) {
-    const fx = effects(round, p.id)
-    if (fx.action?.startsWith('attack:')) {
-      const target = players.find((t) => t.id === fx.action!.slice(7))
-      if (target) {
-        const targetFx = effects(round, target.id)
-        announcements.push(
-          targetFx.shielded
-            ? `${target.nickname} 🛡️ ↩ ${p.nickname}`
-            : `${p.nickname} 🎯 → ${target.nickname}`,
-        )
-      }
-    } else if (fx.action?.startsWith('hourglass:')) {
-      const target = players.find((t) => t.id === fx.action!.slice(10))
-      if (target) {
-        const targetFx = effects(round, target.id)
-        announcements.push(
-          targetFx.shielded
-            ? `${target.nickname} 🛡️ ↩ ⏱️ ${p.nickname}`
-            : `${p.nickname} ⏱️ envoie un Sablier à ${target.nickname} !`,
-        )
-      }
-    } else if (fx.action?.startsWith('banana:')) {
-      const target = players.find((t) => t.id === fx.action!.slice(7))
-      if (target) {
-        const targetFx = effects(round, target.id)
-        announcements.push(
-          targetFx.shielded
-            ? `${target.nickname} 🛡️ ↩ 🍌 ${p.nickname}`
-            : `${p.nickname} 🍌 glisse une Peau de banane à ${target.nickname} !`,
-        )
-      }
-    } else if (fx.action === 'mushroom') {
-      announcements.push(`${p.nickname} 🍄 croque un Champi !`)
-    }
-    if (wave && p.id !== wave.id && fx.shielded) {
-      announcements.push(`${p.nickname} 🛡️ ↩ ${wave.nickname}`)
-    }
-  }
 
   return (
     <div className="shrink-0 bg-indigo-950 text-white px-6 py-3 flex items-center justify-between gap-5">
@@ -192,7 +150,7 @@ export function JokerTV({
         <div className="text-2xl font-black">{theme}</div>
       </div>
       <div className="flex items-center -space-x-1">
-        {wave || drop ? (
+        {drop ? (
           <Image unoptimized src="/onde.webp" alt="" width={64} height={64} />
         ) : (
           <>
@@ -204,17 +162,10 @@ export function JokerTV({
         )}
       </div>
       <div className="flex-1 text-center font-bold space-y-0.5">
-        {wave ? (
+        {drop && (
           <div className="text-lime-300">
-            ⚡ {wave.nickname} déclenche l’Onde de choc · 3 s pour tous + Boost
-            Étoile (+500)
+            🎁 {name(drop)} décroche l’Onde de choc !
           </div>
-        ) : (
-          drop && (
-            <div className="text-lime-300">
-              🎁 {name(drop)} décroche l’Onde de choc !
-            </div>
-          )
         )}
         {fastest && (
           <div className="text-emerald-300">
@@ -228,21 +179,11 @@ export function JokerTV({
           </div>
         )}
         <div className="text-white">
-          {announcements.length
-            ? announcements.join('　•　')
-            : wave
-              ? ''
-              : '👑 ' + name(leader) + ' en tête · À vos jokers !'}
+          👑 {name(leader)} en tête · À vos jokers !
         </div>
       </div>
       <div className="text-lg font-black text-cyan-200">
-        {countdown > 0
-          ? '🛡️ Riposte · ' + countdown + ' s'
-          : round.filter((p) => p.text_answer && p.text_answer !== '+shield')
-              .length +
-            ' / ' +
-            players.length +
-            ' prêts'}
+        {round.filter(move).length} / {players.length} prêts
       </div>
     </div>
   )
@@ -268,20 +209,12 @@ export function JokerHand({
   const round = history[history.length - 1]
   const stock = inventory(history, id, first)
   const { leader, available, drop } = race(history, total)
-  const { action, incomingHits, reflectedHits, shielded, closed } = effects(
-    round,
-    id,
-  )
-  const playerName = (pid: string) =>
-    players.find((p) => p.id === pid)?.nickname || 'Un adversaire'
-  const canShield = stock.shield && incomingHits.length > 0 && !closed
+  const { action, shielded } = effects(round, id)
+  const me = round.find(p => p.participant_id === id)
+  const choosingShield = needsShieldChoice(players.length, stock.shield, me)
   const hasTargetedAttack =
     players.length > 1 &&
     (stock.attack || stock.hourglass > 0 || stock.banana > 0)
-  const counterButton = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    if (canShield) counterButton.current?.scrollIntoView({ block: 'nearest' })
-  }, [canShield])
   const play = async (value: string) => {
     if (saving) return
     setSaving(true)
@@ -331,6 +264,26 @@ export function JokerHand({
         Prochaine manche
       </div>
       <h3 className="text-xl font-black">{theme}</h3>
+      {choosingShield && (
+        <fieldset disabled={saving} className="rounded-xl border border-cyan-400/50 bg-cyan-950/80 p-3">
+          <legend className="sr-only">Choix du bouclier</legend>
+          <div className="flex items-center justify-center gap-2 font-black text-cyan-100">
+            <Item kind="shield" /> Tu te sens visé ?
+          </div>
+          <p className="my-2 text-sm text-cyan-50">
+            Ton unique bouclier renvoie toutes les attaques. Si personne ne te vise, il est perdu.
+          </p>
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            <button className={card + ' bg-cyan-300 text-slate-950'} onClick={() => play('shield')}>
+              Jouer mon bouclier
+            </button>
+            <button className={card + ' bg-slate-800 border border-cyan-300/60'} onClick={() => play('keep')}>
+              Le garder
+            </button>
+          </div>
+          <p className="mt-2 text-xs text-cyan-200">Choix définitif · Tu pourras ensuite jouer un autre joker.</p>
+        </fieldset>
+      )}
       {stock.earnedSpeedBonus && (
         <div className="rounded-xl bg-emerald-900/70 border border-emerald-400/50 px-3 py-2 text-emerald-100 font-bold text-sm">
           <div>
@@ -351,7 +304,7 @@ export function JokerHand({
       )}
       {leader === id && players.length > 1 && (
         <div className="text-sm text-amber-200">
-          👑 Tu es en tête, surveille les attaques !
+          👑 Tu es en tête !
         </div>
       )}
       {drop === id && (
@@ -359,82 +312,13 @@ export function JokerHand({
           🎁 Tu as gagné l’Onde de choc !
         </div>
       )}
-      {incomingHits.length > 0 &&
-        (shielded ? (
-          <div
-            role="status"
-            className="rounded-xl bg-cyan-950/90 border-2 border-cyan-400/80 p-3 text-sm text-cyan-50 space-y-1 shadow-lg"
-          >
-            <div className="font-black text-cyan-200">
-              🛡️ Bouclier réussi · Attaque renvoyée !
-            </div>
-            <ul className="text-xs text-cyan-100 space-y-0.5">
-              {incomingHits.map((hit) => (
-                <li key={`${hit.source.id}-${hit.kind}`}>
-                  {playerName(hit.source.participant_id)} récupère son propre coup :{' '}
-                  <b>{attackKindLabel(hit.kind)}</b>
-                </li>
-              ))}
-            </ul>
-            <div className="text-xs font-semibold text-emerald-300">
-              Tu es protégé pour la prochaine manche !
-            </div>
-          </div>
-        ) : (
-          <div
-            role="status"
-            className="rounded-xl bg-rose-950/95 border-2 border-rose-400/80 p-3 text-sm text-rose-50 space-y-1.5 shadow-lg"
-          >
-            <div className="font-black text-rose-200">
-              🚨 Sale coup reçu !
-            </div>
-            <ul className="text-xs sm:text-sm text-white space-y-0.5">
-              {incomingHits.map((hit) => (
-                <li key={`${hit.source.id}-${hit.kind}`}>
-                  <b>{playerName(hit.source.participant_id)}</b> t’envoie :{' '}
-                  <span className="font-bold text-amber-200">
-                    {attackKindLabel(hit.kind)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {canShield ? (
-              <button
-                className={card + ' block w-full mt-2 bg-cyan-600 hover:bg-cyan-500 text-white border border-cyan-300/60'}
-                disabled={saving}
-                ref={counterButton}
-                onClick={() => play('shield')}
-              >
-                <Item kind="shield" /> Renvoyer avec mon bouclier
-              </button>
-            ) : (
-              <div className="text-xs text-rose-200">
-                {closed
-                  ? 'Riposte clôturée · cet effet s’appliquera à la prochaine manche.'
-                  : 'Bouclier déjà utilisé · cet effet s’appliquera à la prochaine manche.'}
-              </div>
-            )}
-          </div>
-        ))}
-      {reflectedHits.length > 0 && (
-        <div
-          role="status"
-          className="rounded-xl bg-amber-950/90 border-2 border-amber-400/80 p-3 text-sm text-amber-50 space-y-1 shadow-lg"
-        >
-          <div className="font-black text-amber-300">
-            🪃 Bouclier adverse ! Ton coup est renvoyé !
-          </div>
-          <ul className="text-xs sm:text-sm text-amber-100 space-y-0.5">
-            {reflectedHits.map((hit) => (
-              <li key={`${hit.target.id}-${hit.kind}`}>
-                <b>{playerName(hit.target.participant_id)}</b> s’est protégé : tu subis{' '}
-                <b>{attackKindLabel(hit.kind)}</b> à la prochaine manche.
-              </li>
-            ))}
-          </ul>
-        </div>
+      {!choosingShield && players.length > 1 && (
+        <p role="status" className="text-sm font-bold text-cyan-200">
+          {shielded ? '🛡️ Bouclier joué · Verdict à la prochaine manche !'
+            : stock.shield ? '🛡️ Bouclier gardé' : 'Bouclier déjà utilisé'}
+        </p>
       )}
-      {action ? (
+      {choosingShield ? null : action ? (
         <div className="font-bold text-cyan-200">{label}</div>
       ) : (
         <fieldset disabled={saving} className="space-y-2 text-sm">
@@ -549,17 +433,6 @@ export function JokerHand({
             Passer
           </button>
         </fieldset>
-      )}
-      {!canShield && !shielded && (
-        <p className="text-xs text-cyan-200">
-          {stock.shield ? (
-            <>
-              <Item kind="shield" /> Riposte disponible même après avoir joué.
-            </>
-          ) : (
-            'Bouclier déjà utilisé'
-          )}
-        </p>
       )}
       {message && (
         <div role="status" className="text-sm">

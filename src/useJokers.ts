@@ -2,7 +2,7 @@ import { isQuizMix } from '@/quizMix/settings'
 import { postJson } from './playerClient'
 import { STUDIO_LOCKED } from './studioDb'
 import { useEffect, useState } from 'react'
-import { effects, inventory, Round, DEFENCE_MS } from './jokers'
+import { Round } from './jokers'
 import { Question, supabase } from './types/types'
 import hints from './jokerHints.json'
 
@@ -33,6 +33,18 @@ async function readHistory(ids: string[], questions: Question[]) {
   return questions.map((q) => data.filter((a) => a.question_id === q.id))
 }
 
+// D139 : la manette reçoit les scores de tous, mais seulement son propre
+// choix tant que l’intermanche est ouvert. Les tours passés restent complets.
+async function readRecap(ids: string[], questionId: string): Promise<Round> {
+  const { data, error } = await supabase
+    .from('quiz_answers')
+    .select('id,participant_id,created_at,score')
+    .in('participant_id', ids)
+    .eq('question_id', questionId)
+  if (error) throw error
+  return data.map((p) => ({ ...p, text_answer: null }))
+}
+
 // Au récapitulatif seulement. Les réponses d'une partie sont limitées aux
 // participants de cette session, y compris si le même pack est joué ailleurs.
 export function useJokers(
@@ -40,6 +52,7 @@ export function useJokers(
   index: number,
   revealed: boolean,
   ids: string[],
+  playerId?: string,
 ) {
   const [history, setHistory] = useState<Round[]>()
   const [offline, setOffline] = useState(false)
@@ -47,15 +60,28 @@ export function useJokers(
   useEffect(() => {
     if (!questions || !key || (!revealed && !index)) return
     let past: Round[] | undefined
+    let recap: Round | undefined
     let cancelled = false
     let timer: ReturnType<typeof setTimeout>
     const refresh = async () => {
       try {
-        const current = await readHistory(
-          key.split(','),
-          questions.slice(past ? index : 0, index + Number(revealed)),
-        )
-        const rounds = past ? [...past, ...current] : current
+        const ids = key.split(',')
+        const current = questions[index]
+        let rounds: Round[]
+        if (revealed && playerId) {
+          const [previous, scores, [mine]] = await Promise.all([
+            past ?? (index ? readHistory(ids, questions.slice(0, index)) : []),
+            recap ?? readRecap(ids, current.id),
+            readHistory([playerId], [current]),
+          ])
+          if (scores.length === ids.length) recap = scores
+          rounds = [...previous, scores.map(p => p.participant_id === playerId ? mine[0] ?? p : p)]
+        } else {
+          const latest = await readHistory(
+            ids, questions.slice(past ? index : 0, index + Number(revealed)),
+          )
+          rounds = past ? [...past, ...latest] : latest
+        }
         past = rounds.slice(0, index)
         if (cancelled) return
         setHistory(rounds)
@@ -72,7 +98,7 @@ export function useJokers(
       cancelled = true
       clearTimeout(timer)
     }
-  }, [questions, index, revealed, key])
+  }, [questions, index, revealed, key, playerId])
   return { history, offline }
 }
 
@@ -84,37 +110,7 @@ export async function sealAnswers(gameId: string, questionId: string) {
   if (!ok) throw new Error('Clôture impossible')
 }
 
-export async function closeJokers(
-  gameId: string,
-  ids: string[],
-  questions: Question[],
-  index: number,
-  countdown: (n: number) => void,
-) {
-  if (!ids.length) return
-  const lock = async (action: string) => {
-    const response = await fetch('/api/jokers', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ gameId, questionId: questions[index].id, action }),
-    })
-    if (!response.ok) throw new Error('Clôture impossible')
-  }
-  await lock('freeze')
-  const history = await readHistory(ids, questions.slice(0, index + 1))
-  const round = history[index]
-  if (
-    round.some(
-      ({ participant_id: id }) =>
-        effects(round, id).attackers.length &&
-        !effects(round, id).closed &&
-        inventory(history, id).shield,
-    )
-  ) {
-    for (let n = DEFENCE_MS / 1000; n > 0; n--) {
-      countdown(n)
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-    }
-  }
-  await lock('finish')
+export async function closeJokers(gameId: string, questionId: string) {
+  const { ok } = await postJson('/api/jokers', { gameId, questionId, action: 'finish' })
+  if (!ok) throw new Error('Clôture impossible')
 }

@@ -3,6 +3,7 @@
 import { GROOVE_SEQUENCE_MARKER } from '@/groove'
 import { ORAL_SEQUENCE } from '@/blind/oral'
 import { WRAP_SEQUENCE_MARKER } from '@/wrap'
+import { PLATEAU_SEQUENCE } from '@/plateau/game'
 import { supabase } from '@/types/types'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -46,6 +47,11 @@ export default function Home() {
 
     if (data.current_question_sequence === ORAL_SEQUENCE) {
       router.push(`/oral/${data.id}`)
+      return
+    }
+
+    if (data.current_question_sequence === PLATEAU_SEQUENCE) {
+      router.push(`/plateau/${data.id}`)
       return
     }
 

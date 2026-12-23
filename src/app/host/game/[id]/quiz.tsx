@@ -47,7 +47,7 @@ export default function Quiz({
   themeId?: string | null
 }) {
   const [isAnswerRevealed, setIsAnswerRevealed] = useState(isAnswerRevealedProp)
-  const [countdown, setCountdown] = useState(0)
+  const [closing, setClosing] = useState(false)
   const next = jokerQuestions?.[question.order + 1]
   const { history, offline } = useJokers(isAnswerRevealed && next ? jokerQuestions : undefined, question.order, isAnswerRevealed, participants.map(p => p.id))
   const prevRoundHistory = useJokers(jokerQuestions && question.order > 0 ? jokerQuestions : undefined, question.order, false, participants.map(p => p.id))
@@ -186,15 +186,15 @@ export default function Quiz({
     }
 
     if (jokerQuestions && next && anyJokerLeft) {
-      setCountdown(-1)
+      setClosing(true)
       try {
-        await closeJokers(gameId, participants.map(p => p.id), jokerQuestions, question.order, setCountdown)
+        await closeJokers(gameId, question.id)
       } catch {
         isTransitioningRef.current = false
         alert('Impossible de clôturer les jokers. Réessayez.')
         return
       } finally {
-        setCountdown(0)
+        setClosing(false)
       }
     }
     const nextSeq = question.order + 1
@@ -435,12 +435,12 @@ export default function Quiz({
         {isAnswerRevealed && (
           <button
             className="px-6 py-3 bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg transition cursor-pointer active:scale-95"
-            disabled={countdown !== 0 || Boolean(next && (!history || offline))}
+            disabled={closing || Boolean(next && (!history || offline))}
             onClick={getNextQuestion}
           >
             {questionCount === question.order + 1
               ? '🏆 Voir le Podium Final'
-              : countdown ? 'Clôture en cours…' : next && anyJokerLeft ? 'Clore les jokers →' : 'Manche suivante →'}
+              : closing ? 'Clôture en cours…' : next && anyJokerLeft ? 'Clore les jokers →' : 'Manche suivante →'}
           </button>
         )}
       </div>
@@ -820,7 +820,7 @@ export default function Quiz({
       )}
 
       {isAnswerRevealed && next && (!history || offline || anyJokerLeft) ? (
-        history && !offline ? <JokerTV first={first} total={questionCount} players={participants.map(p => ({id: p.id, nickname: getParticipantIdentity(p).displayName}))} history={history} theme={nextTheme(next, themeId)} countdown={countdown} />
+        history && !offline ? <JokerTV first={first} total={questionCount} players={participants.map(p => ({id: p.id, nickname: getParticipantIdentity(p).displayName}))} history={history} theme={nextTheme(next, themeId)} />
         : <div className="text-center text-white py-3">Synchronisation des jokers…</div>
       ) : <div className="flex justify-between text-white py-3 px-6 items-center bg-slate-950 border-t border-white/10">
         <div className="text-xl font-bold">

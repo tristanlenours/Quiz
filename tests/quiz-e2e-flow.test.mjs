@@ -70,6 +70,45 @@ test('1. Catalogue des 15 Avatars Love Actually : fichier source et images Supab
   }
 })
 
+test('Bouclier à l’aveugle (D139–140) · défense, cumul et renvoi sans ricochet', async () => {
+  const { effects, inventory, move, needsShieldChoice, fastestBonus } = await import('../src/jokers.ts')
+  const play = (id, text_answer = null) => ({
+    id, participant_id: id, text_answer, score: id === 'a' ? 1000 : 0, created_at: '2026-12-23T12:00:00Z',
+  })
+  assert.equal(needsShieldChoice(1, true, play('a')), false)
+  assert.equal(needsShieldChoice(2, false, play('a')), false)
+  assert.equal(needsShieldChoice(2, true, play('a')), true)
+  for (const decision of ['+keep', '+shield']) {
+    const me = play('a', decision)
+    const round = [me, play('b')]
+    assert.equal(needsShieldChoice(2, true, me), false)
+    assert.equal(move(me), '')
+    assert.equal(inventory([round], 'a')[fastestBonus(round).bonus], 1)
+    assert.equal(inventory([round], 'a').shield, decision === '+keep')
+    assert.equal(effects(round, 'a').incomingHits.length, 0)
+    for (const [action, effect] of [
+      ['attack:a', 'blocked'], ['wave', 'blocked'], ['hourglass:a', 'hourglass'], ['banana:a', 'banana'],
+    ]) {
+      const duel = [play('a', 'bet' + decision), play('b', action + '+shield')]
+      assert.equal(effects(duel, 'a').action, 'bet')
+      assert.equal(effects(duel, 'a')[effect], decision === '+keep')
+      assert.equal(effects(duel, 'b')[effect], decision === '+shield')
+      assert.equal(effects(duel, 'a').reflected, false)
+    }
+  }
+  const attacks = [play('b', 'attack:a'), play('c', 'wave'), play('d', 'banana:a')]
+  const hit = effects([play('a', 'half+keep'), ...attacks], 'a')
+  assert.equal(hit.blockMs, 3000)
+  assert.equal(hit.banana, true)
+  const defended = [play('a', 'half+shield'), ...attacks]
+  const safe = effects(defended, 'a')
+  assert.equal(safe.incomingHits.length, 3)
+  assert.equal(safe.blocked || safe.banana, false)
+  assert.equal(effects(defended, 'b').reflected, true)
+  assert.equal(effects(defended, 'c').reflected, true)
+  assert.equal(effects(defended, 'd').reboundBanana, true)
+})
+
 test('1 bis. Catalogue des 15 sorciers Harry Potter : photos des films, surnoms « à peu près », sans nom d’acteur ni spoil (D34, D35, D103)', async () => {
   const avatarsSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/avatars.ts'),

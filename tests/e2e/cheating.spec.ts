@@ -75,6 +75,56 @@ test('le score vient du serveur, une seule réponse par manche', async ({ playwr
   }
 })
 
+test('Bouclier à l’aveugle · décision unique, ordre des choix et clôture', async ({ playwright, context, baseURL }) => {
+  await openStudio(context, baseURL)
+  const { data: set } = await db.from('quiz_sets')
+    .select('id,quiz_questions(id,order,is_disabled)').eq('name', pack.name).single().throwOnError()
+  const questions = set!.quiz_questions.filter(q => !q.is_disabled).sort((a, b) => a.order - b.order)
+  const created = await context.request.post('/api/jokers', { data: { action: 'create', setId: set!.id } })
+  expect(created.ok()).toBe(true)
+  const { id } = await created.json()
+  const devices: Awaited<ReturnType<typeof device>>[] = []
+  try {
+    for (const avatar of ['david', 'natalie', 'sam']) devices.push(await device(playwright, baseURL, id, avatar))
+    const [a, b, c] = devices
+    const recap = async (index: number) => {
+      await db.from('quiz_answers').insert(devices.map(p => ({
+        participant_id: p.id, question_id: questions[index].id, score: 0,
+      }))).throwOnError()
+      await go(id, { phase: 'quiz', current_question_sequence: index, is_answer_revealed: true })
+      return async (p: typeof a | null, action: string) => (await (p?.api ?? context.request).post('/api/jokers', {
+        data: { gameId: id, playerId: p?.id, questionId: questions[index].id, action },
+      })).status()
+    }
+    const play = await recap(0)
+    expect(await play(a, 'bet')).toBe(409)
+    expect(await play(a, 'keep')).toBe(200)
+    expect(await play(a, 'shield')).toBe(409)
+    expect(await play(a, 'attack:' + b.id)).toBe(200)
+    expect(await play(a, 'shield')).toBe(409)
+    expect(await play(b, 'shield')).toBe(200)
+    expect(await play(b, 'keep')).toBe(409)
+    expect(await play(b, 'shield')).toBe(409)
+    // Deux clics contradictoires simultanés ne valident qu’un seul choix.
+    expect((await Promise.all([play(c, 'keep'), play(c, 'shield')])).sort()).toEqual([200, 409])
+    expect(await play(c, 'attack:' + b.id)).toBe(200)
+    expect(await play(null, 'finish')).toBe(200)
+    expect(await play(b, 'half')).toBe(409)
+    const { data } = await db.from('quiz_answers').select('text_answer')
+      .eq('participant_id', b.id).eq('question_id', questions[0].id).single().throwOnError()
+    expect(data!.text_answer).toBe('pass+shield')
+    const next = await recap(1)
+    expect(await next(b, 'shield')).toBe(409)
+    expect(await next(b, 'half')).toBe(200)
+    expect(await next(a, 'shield')).toBe(200)
+    expect(await next(a, 'bet')).toBe(200)
+    expect(await play(a, 'keep')).toBe(409)
+  } finally {
+    await remove(id)
+    await Promise.all(devices.map(p => p.api.dispose()))
+  }
+})
+
 test('un personnage pris ou une session forgée est refusé', async ({ playwright, baseURL }) => {
   const { id } = await game()
   const a = await device(playwright, baseURL, id)

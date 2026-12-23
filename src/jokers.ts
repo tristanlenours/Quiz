@@ -22,7 +22,6 @@ export function compareStandings(a: Standing, b: Standing) {
 }
 
 export const BLOCK_MS = 3000
-export const DEFENCE_MS = 5000
 export const HOURGLASS_MS = 8000
 export const WAVE_BONUS = 500
 export const MUSHROOM_SCORE = 500
@@ -58,7 +57,12 @@ export type Play = {
 }
 export type Round = Play[]
 
-function move(p?: Play) {
+// Le choix du bouclier précède l’action principale, qui seule rend le joueur prêt.
+export function needsShieldChoice(playerCount: number, shield: boolean, play?: Play) {
+  return playerCount > 1 && shield && !play?.text_answer
+}
+
+export function move(p?: Play) {
   return p?.text_answer?.split('+')[0]
 }
 function protectedByShield(p?: Play) {
@@ -194,7 +198,6 @@ export function effects(round: Round, id: string) {
     mushroom: action === 'mushroom',
     reflected,
     blocked: blockMs > 0,
-    closed: me?.text_answer?.endsWith('+closed') ?? false,
   }
 }
 
@@ -236,7 +239,7 @@ export function inventory(history: Round[], id: string, first = false) {
     if (protectedByShield(me)) shield = false
     if (action?.startsWith('attack:')) attack = false
     // Dès qu'une action principale est choisie (ou passée), le bonus immédiat est consommé ou abandonné.
-    // Un '+shield' seul laisse action vide ('') : le joueur peut encore jouer son bonus immédiat.
+    // Un '+shield' ou '+keep' seul laisse action vide ('') : le joueur peut encore jouer son bonus immédiat.
     if (action) {
       hourglass = 0
       banana = 0
