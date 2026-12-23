@@ -327,6 +327,7 @@ function Results({
         hasSecond={gameResults.length > 1} final />}
       {/* Podium Top 3, Débrief IA / Déterministe & Classement complet */}
       <FunPodiumAndAnalysis
+        themeId={themeId}
         gameId={gameId}
         gameResults={gameResults}
         participants={allParticipants}

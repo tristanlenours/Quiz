@@ -105,12 +105,12 @@ export default function Lobby({
           : `bg-gradient-to-br ${theme.pageBg}`
       }`}
     >
-      <audio
+      {LOBBY_PLAYLIST.length > 0 && <audio
         ref={audioRef}
         src={LOBBY_PLAYLIST[trackIndex].url}
         onEnded={() => setTrackIndex((i) => (i + 1) % LOBBY_PLAYLIST.length)}
         preload="auto"
-      />
+      />}
 
       {isFestive && <Snowfall flakes={36} />}
       {isFestive && (
@@ -135,7 +135,7 @@ export default function Lobby({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          {LOBBY_PLAYLIST.length > 0 && <button
             type="button"
             onClick={toggleMusic}
             className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold border transition ${
@@ -147,7 +147,7 @@ export default function Lobby({
             {isMusicPlaying
               ? `🔊 Ambiance BO : ${LOBBY_PLAYLIST[trackIndex].title} (Pause)`
               : `🎵 Activer la musique d’ambiance ${theme.universe}`}
-          </button>
+          </button>}
 
           <button
             type="button"

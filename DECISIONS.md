@@ -86,6 +86,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I78** | 2026-12-22 | Corriger les bugs de jeu relevés par l’audit du dépôt : rejeu classique, salon TV, révélation, chronique Jokers et rechargement de la manette. | Demande auteur | Actif |
 | **I79** | 2026-12-22 | Fermer les failles de sécurité relevées par l’audit du dépôt. | Demande auteur | Actif |
 | **I80** | 2026-12-22 | Calculer les scores côté serveur pour empêcher la triche et l’usurpation. | Demande auteur | Actif |
+| **I83** | 2026-12-23 | Ajouter à côté du blind test un générateur de culture générale à deux niveaux, avec histoire, géographie, maths, sciences, sport et autres thèmes, dans l’esprit de Trivial Pursuit. | Demande auteur | Actif |
+| **I84** | 2026-12-23 | Ajouter un second générateur inspiré de l’émission 100 % Logique. | Demande auteur | Actif |
 
 ---
 
@@ -226,6 +228,9 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D136** | 2026-12-22 | Fiabilité du socle live (I78) | Rejeu classique par le serveur, révélation réessayée, chrono de la manette conservé au rechargement, vitesse de la chronique calculée selon le joker joué. | Adopté |
 | **D137** | 2026-12-22 | Accès aux écritures d’hôte (I79) | Packs et parties live modifiés uniquement par le serveur après mot de passe. Aucun mot de passe par défaut. Droits de la clé publique réduits par migration, à jouer après déploiement. | Adopté |
 | **D138** | 2026-12-22 | Scores et identité côté serveur (I80) | Le téléphone envoie son choix et son temps, le serveur calcule les points. Identité par cookie signé. La clé publique ne fait plus que lire. | Adopté |
+| **D141** | 2026-12-23 | Culture générale (I83) | Six thèmes au choix, tirage équilibré en facile ou difficile dans une banque vérifiée. | Adopté |
+| **D142** | 2026-12-23 | Défi logique (I84) | Énigmes originales en cinq paliers, explications à la révélation, sans élimination. | Adopté |
+| **D143** | 2026-12-23 | Tirages du Studio | QCM live temporaires avec historique local et Jokers facultatifs, sur le modèle de D125. | Adopté |
 
 ---
 
@@ -242,6 +247,24 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-23 — D141 — Culture générale
+
+- **Contexte.** I83 demande deux difficultés et plusieurs domaines de connaissances.
+- **Décision.** Choisir un ou plusieurs thèmes parmi histoire, géographie, maths, sciences, sport et littérature. À chaque tour de tirage, servir chaque thème retenu une fois dans un ordre aléatoire. Séparer les banques facile et difficile. Préférer les questions les moins récemment jouées.
+- **Alternatives écartées.** Plateau à déplacer au dé et génération de faits à la volée par un modèle, qui rendrait le corrigé difficile à contrôler.
+
+### 2026-12-23 — D142 — Défi logique
+
+- **Contexte.** I84 vise le plaisir de comprendre l’astuce, sans connaissances préalables.
+- **Décision.** Répartir les énigmes originales sur cinq paliers éditoriaux croissants, de l’observation au raisonnement en plusieurs étapes. Inclure le premier et le dernier même en partie courte. Afficher l’explication sur la TV et la manette à la révélation pour que chacun puisse suivre.
+- **Alternatives écartées.** Reprise des questions de l’émission, taux de réussite fictifs et élimination en cours de soirée.
+
+### 2026-12-23 — D143 — Sessions des deux générateurs
+
+- **Contexte.** Les deux tirages doivent cohabiter avec le blind test et les packs permanents.
+- **Décision.** Tirage serveur authentifié, quatre choix, 2 à 30 manches dans la limite de la banque, 20 ou 30 secondes, score classique, Jokers facultatifs. Mémoriser les réglages et identifiants récents sur le navigateur hôte. Réserver `culture_mix` et `logic_mix` au live training, avec retour au générateur depuis le podium et nettoyage des tirages orphelins après 24 h. Réutiliser les portraits du blind test et garder ces salons silencieux. Pour ces QCM, `reveal_artist` porte uniquement le thème ou palier public et `reveal_title` l’explication éventuelle.
+- **Alternatives écartées.** Nouvelle table, création de packs permanents, mode oral et première bonne réponse réservés au blind test.
 
 ### 2026-12-22 — D138 — Scores et identité côté serveur
 

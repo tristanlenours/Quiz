@@ -649,6 +649,25 @@ interface StageVoice {
   hardestLabel: string
 }
 
+function quizVoice(themeId: 'culture_mix' | 'logic_mix'): StageVoice {
+  const logic = themeId === 'logic_mix'
+  return {
+    themeId, quips: {},
+    emptyHeadline: 'Tout le monde sèche !',
+    emptyChronicle: 'Le chrono a eu le dernier mot. Une revanche ?',
+    closeHeadline: w => w + ' gagne sur le fil !',
+    bigHeadline: w => w + ' prend le large !',
+    winnerTitle: logic ? 'As de la déduction' : 'Tête du classement',
+    defaultQuip: logic ? 'a su déjouer les pièges' : 'a fait parler sa mémoire',
+    tieLine: 'partage le même total de points.',
+    awards: {
+      speed: 'Réflexe éclair', sniper: 'Sans faute en série',
+      finisher: 'Sprint final', brave: ['Jusqu’au bout', 'réponses tentées.'],
+    },
+    hardestLabel: logic ? 'Le casse-tête de la soirée' : 'La colle de la soirée',
+  }
+}
+
 const LIVES_VOICE: StageVoice = {
   themeId: 'lives',
   emptyHeadline: '🎤 Salle vide : personne n’a répondu',
@@ -1145,6 +1164,8 @@ JSON en français : "headline" (titre percutant avec 1 emoji, ≤100 car.) et "c
 }
 
 const STAGE_PERSONAS: Record<string, string> = {
+  culture_mix: "Anime le débrief d’un quiz entre amis. Taquine les joueurs sur leurs statistiques, sans reprendre les questions ni les réponses.",
+  logic_mix: "Commente le défi de logique en maître des énigmes bienveillant. Célèbre les déclics et les remontées, sans donner de solution.",
   blind_mix: "Tu es le DJ d’un blind test entre amis. Raconte leurs exploits avec humour, sans citer de titre ni d’artiste.",
   lives:
     "Tu es un critique rock gouailleur, drôle et bienveillant qui signe le compte rendu d'une soirée Quiz « Lives » entre amis",
@@ -1403,7 +1424,9 @@ export async function POST(request: Request) {
       const isRetro = themeId === 'retro_2026'
       // Univers Lives, Scènes musicales de films (D88) et La Noëlle (D105)
       const stageVoice =
-        themeId === 'blind_mix'
+        themeId === 'culture_mix' || themeId === 'logic_mix'
+          ? quizVoice(themeId)
+          : themeId === 'blind_mix'
           ? { ...LIVES_VOICE, themeId, quips: {} }
           : themeId === 'lives'
           ? LIVES_VOICE

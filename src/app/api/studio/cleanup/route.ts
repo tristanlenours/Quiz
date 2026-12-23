@@ -1,3 +1,4 @@
+import { temporaryThemes } from '@/quizMix/settings'
 import { NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Database } from '@/types/supabase'
@@ -6,7 +7,7 @@ import { hasStudioAccess } from '../../liveSession'
 
 const SELFIES = 'avatars/selfies'
 
-// Ménage à l'ouverture du Studio : training de plus de 24 h (D64), tirages Blind test sans
+// Ménage à l'ouverture du Studio : training de plus de 24 h (D64), tirages sans
 // session (D125), selfies de plus de 24 h qu'aucun joueur enregistré n'utilise (D137).
 export async function POST(request: NextRequest) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -20,14 +21,14 @@ export async function POST(request: NextRequest) {
 
     const { data: sets } = await db.from('quiz_sets')
       .select('id, quiz_games(id)')
-      .eq('avatar_theme', 'blind_mix')
-      .eq('mode', 'blind_test')
+      .in('avatar_theme', temporaryThemes)
+      .or('and(avatar_theme.eq.blind_mix,mode.eq.blind_test),and(avatar_theme.neq.blind_mix,mode.eq.quiz)')
       .lt('created_at', cutoff)
       .is('quiz_games', null)
       .throwOnError()
     if (sets?.length) {
       await db.from('quiz_sets').delete()
-        .eq('avatar_theme', 'blind_mix')
+        .in('avatar_theme', temporaryThemes)
         .in('id', sets.map((set) => set.id))
         .throwOnError()
     }

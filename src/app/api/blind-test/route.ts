@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   })
   if (error) return fail('Impossible de préparer le blind test.', 503)
   try {
-    if (oral) return await createTrainingSession(request, db, setId, false, tracks, true)
+    if (oral) return await createTrainingSession(request, db, setId, false, { tracks }, true)
     const questions = mix.map(({ song, body }, order) => ({
       id: crypto.randomUUID(), quiz_set_id: setId, order, body,
       question_type: 'blind_test' as const, audio_url: song.audio, audio_duration_sec: seconds,
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       choices.map(c => ({ ...c, question_id: questions[i].id }))
     )
     await db.from('quiz_choices').insert(choices).throwOnError()
-    return await createTrainingSession(request, db, setId, jokers, tracks)
+    return await createTrainingSession(request, db, setId, jokers, { tracks })
   } catch {
     await db.from('quiz_sets').delete().eq('id', setId).eq('avatar_theme', 'blind_mix')
     return fail('Création interrompue. Relancez le tirage.', 503)
