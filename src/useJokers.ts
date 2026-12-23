@@ -1,3 +1,4 @@
+import { isQuizMix } from '@/quizMix/settings'
 import { postJson } from './playerClient'
 import { STUDIO_LOCKED } from './studioDb'
 import { useEffect, useState } from 'react'
@@ -5,7 +6,8 @@ import { effects, inventory, Round, DEFENCE_MS } from './jokers'
 import { Question, supabase } from './types/types'
 import hints from './jokerHints.json'
 
-export function nextTheme(q: Question) {
+export function nextTheme(q: Question, themeId?: string | null) {
+  if (isQuizMix(themeId) && q.reveal_artist) return q.reveal_artist
   return (
     (hints as Record<string, string>)[q.body] ||
     (q.question_type === 'blind_test'

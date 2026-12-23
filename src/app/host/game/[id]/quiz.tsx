@@ -1,3 +1,4 @@
+import { isQuizMix } from '@/quizMix/settings'
 import { studioDb } from '@/studioDb'
 import { JokerTV } from '@/components/JokerBar'
 import { QuizBots } from '@/components/QuizBots'
@@ -454,10 +455,12 @@ export default function Quiz({
             ? '🎬 Extrait Vidéo Culte'
             : hasAudioTrack
             ? '🎶 Question Quiz & Bande-Son'
-            : '❓ Question Quiz'}
+            : isQuizMix(themeId) ? question.reveal_artist : '❓ Question Quiz'}
         </div>
         <h2 className="text-2xl md:text-4xl bg-white text-slate-900 font-black mx-auto max-w-4xl p-4 md:p-5 rounded-2xl shadow-xl block">
-          {question.body}
+          {isAnswerRevealed && themeId === 'logic_mix' && question.reveal_title
+            ? <span className="block text-xl md:text-2xl text-indigo-900" data-testid="logic-explanation">{question.reveal_title}</span>
+            : question.body}
         </h2>
       </div>
 
@@ -817,7 +820,7 @@ export default function Quiz({
       )}
 
       {isAnswerRevealed && next && (!history || offline || anyJokerLeft) ? (
-        history && !offline ? <JokerTV first={first} total={questionCount} players={participants.map(p => ({id: p.id, nickname: getParticipantIdentity(p).displayName}))} history={history} theme={nextTheme(next)} countdown={countdown} />
+        history && !offline ? <JokerTV first={first} total={questionCount} players={participants.map(p => ({id: p.id, nickname: getParticipantIdentity(p).displayName}))} history={history} theme={nextTheme(next, themeId)} countdown={countdown} />
         : <div className="text-center text-white py-3">Synchronisation des jokers…</div>
       ) : <div className="flex justify-between text-white py-3 px-6 items-center bg-slate-950 border-t border-white/10">
         <div className="text-xl font-bold">

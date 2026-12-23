@@ -1,3 +1,4 @@
+import { isQuizMix } from '@/quizMix/settings'
 import { JokerHand } from '@/components/JokerBar'
 import { CelebrationControls } from '@/components/Celebrations'
 import { nextTheme, useJokers } from '@/useJokers'
@@ -326,7 +327,7 @@ export default function Quiz({
 
       <div className="text-center pt-3 px-4 flex-shrink-0">
         <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/10 text-rose-300 text-[11px] font-bold uppercase tracking-wider mb-1.5">
-          {first ? '⚡ Première bonne réponse' : isBlindTest ? '🎵 Blind Test' : '🎬 Manche'} {question.order + 1}/
+          {first ? '⚡ Première bonne réponse' : isBlindTest ? '🎵 Blind Test' : isQuizMix(themeId) ? question.reveal_artist + ' · Manche' : '🎬 Manche'} {question.order + 1}/
           {questionCount}
         </div>
         <h2 className="text-lg md:text-xl bg-white text-slate-900 font-black mx-auto p-3.5 rounded-2xl block shadow">
@@ -552,6 +553,12 @@ export default function Quiz({
             </div>
           </div>
 
+          {themeId === 'logic_mix' && question.reveal_title && (
+            <p data-testid="logic-explanation" className="rounded-xl bg-violet-950 p-3 text-violet-100 font-semibold text-sm w-full max-w-lg sm:max-w-xl">
+              {question.reveal_title}
+            </p>
+          )}
+
           {question.order + 1 === questionCount && myRank && (
             <CelebrationControls gameId={gameId} player={playerId} rank={myRank} hasSecond={leaderboard.length > 1} />
           )}
@@ -562,10 +569,10 @@ export default function Quiz({
           )}
           {next && (history?.[question.order] && !offline ? (
             canUseAnyJoker ? (
-              <JokerHand first={first} total={questionCount} gameId={gameId} players={players} history={history} theme={nextTheme(next)} id={playerId} questionId={question.id} />
+              <JokerHand first={first} total={questionCount} gameId={gameId} players={players} history={history} theme={nextTheme(next, themeId)} id={playerId} questionId={question.id} />
             ) : (
               <div className="text-xs font-bold text-slate-300 bg-slate-800/80 px-4 py-2 rounded-xl border border-white/10">
-                Prochaine manche : {nextTheme(next)} · Plus de jokers en réserve
+                Prochaine manche : {nextTheme(next, themeId)} · Plus de jokers en réserve
               </div>
             )
           ) : <div className="text-white">Synchronisation des jokers…</div>)}

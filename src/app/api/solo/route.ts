@@ -1,3 +1,4 @@
+import { isTemporary } from '@/quizMix/settings'
 import { NextRequest, NextResponse } from 'next/server'
 import { encodeNicknameWithAvatar, getAvatarById } from '@/avatars'
 import { cleanPlayerName } from '@/playerName'
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
     const avatar = typeof body.avatarId === 'string' ? getAvatarById(body.avatarId) : null
     if (typeof body.setId !== 'string' || !name || !avatar) return fail('Choisis un prénom et un personnage.', 400)
     const { data: set } = await db.from('quiz_sets').select('id,avatar_theme').eq('id', body.setId).maybeSingle()
-    if (!set || set.avatar_theme === 'blind_mix') return fail('Ce quiz est introuvable.', 404)
+    if (!set || isTemporary(set.avatar_theme)) return fail('Ce quiz est introuvable.', 404)
     const { data: game, error } = await db.from('quiz_games')
       .insert({ quiz_set_id: set.id, play_mode: 'solo', is_training: body.training === true, phase: 'quiz' })
       .select('id').single()

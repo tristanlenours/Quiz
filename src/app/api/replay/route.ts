@@ -1,3 +1,4 @@
+import { isTemporary } from '@/quizMix/settings'
 import { NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { Database } from '@/types/supabase'
@@ -24,6 +25,6 @@ export async function POST(request: NextRequest) {
     .single()
   if (!game || game.play_mode !== 'live' || game.phase !== 'result' ||
       game.current_question_sequence < 0 || isJokerGame(game) ||
-      game.quiz_sets?.avatar_theme === 'blind_mix') return refused(409)
+      isTemporary(game.quiz_sets?.avatar_theme)) return refused(409)
   return (await replayGame(db, game.id)) ? Response.json({ ok: true }) : refused(500)
 }

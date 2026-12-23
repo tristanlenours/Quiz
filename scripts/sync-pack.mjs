@@ -48,6 +48,8 @@ const check = (res) => {
 }
 
 const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'))
+const temporaryThemes = ['blind_mix', 'culture_mix', 'logic_mix']
+if (temporaryThemes.includes(pack.avatar_theme)) throw Error('Univers réservé aux tirages temporaires')
 for (const [i, q] of pack.questions.entries()) {
   const correct = q.choices.filter((c) => c.is_correct).length
   if (q.choices.length !== 4 || correct !== 1) {
@@ -57,9 +59,10 @@ for (const [i, q] of pack.questions.entries()) {
 
 const sets = check(
   setIdArg
-    ? await db.from('quiz_sets').select('id, name').eq('id', setIdArg)
-    : await db.from('quiz_sets').select('id, name').eq('name', pack.name)
+    ? await db.from('quiz_sets').select('id, name, avatar_theme').eq('id', setIdArg)
+    : await db.from('quiz_sets').select('id, name, avatar_theme').eq('name', pack.name)
 )
+if (sets.some(set => temporaryThemes.includes(set.avatar_theme))) throw Error('Tirage temporaire hors synchronisation')
 if (sets.length === 0 && create && !setIdArg) {
   if (!apply) {
     console.log(`Nouveau pack « ${pack.name} » : ${pack.questions.length} questions à créer`)

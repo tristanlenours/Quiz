@@ -35,7 +35,7 @@ export function ownsJokerGame(request: NextRequest, gameId: string) {
 
 export async function createTrainingSession(
   request: NextRequest, db: SupabaseClient<Database>, setId: string,
-  jokers: boolean, tracks?: number[], oral = false,
+  jokers: boolean, draw: { tracks?: number[], questionIds?: string[] } = {}, oral = false,
 ) {
   const id = jokers ? jokerGameId() : crypto.randomUUID()
   const { error } = await db.from('quiz_games').insert({
@@ -43,7 +43,7 @@ export async function createTrainingSession(
     ...(oral ? { current_question_sequence: ORAL_SEQUENCE } : {}),
   })
   if (error) throw error
-  const response = NextResponse.json({ id, tracks })
+  const response = NextResponse.json({ id, ...draw })
   if (jokers) {
     response.cookies.set('joker-' + id, hostToken(id).toString('hex'), {
       httpOnly: true, sameSite: 'strict', path: '/api/jokers',

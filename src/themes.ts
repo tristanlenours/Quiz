@@ -1,3 +1,4 @@
+import { generators, type Generator } from './quizMix/settings'
 import { DEFAULT_AVATAR_THEME, getThemeAvatars } from '@/avatars'
 import type { AvatarCharacter } from '@/avatars'
 
@@ -23,7 +24,7 @@ export interface UniverseTheme {
   playerRegisterMissing: string
   playerLobbyBadge: string
   lobbyPlaylist: ThemeTrack[]
-  podiumTrack: ThemeTrack
+  podiumTrack: ThemeTrack | null
   quizModeLabel: string
   debriefBadge: string
   deterministicChronicleLabel: string
@@ -417,7 +418,27 @@ const DISNEY_THEME: UniverseTheme = {
   deterministicChronicleLabel: '🏰 Chronique de la soirée Disney',
 }
 
+function generatedTheme(id: Generator): UniverseTheme {
+  const { title } = generators[id]
+  const logic = id === 'logic_mix'
+  return {
+    id, universe: title, avatars: getThemeAvatars(id),
+    pageBg: logic ? 'from-violet-950 via-slate-950 to-indigo-950' : 'from-amber-950 via-slate-950 to-indigo-950',
+    hostLobbyBadge: title + ' · Hors classement',
+    hostLobbyIntro: 'choisissez votre avatar',
+    hostLobbyEmpty: 'Scannez le QR code pour rejoindre la partie.',
+    hostLobbyQuote: logic ? 'Tout est dans l’énoncé. Prenez le temps de le relire !' : 'Qui sera le plus à l’aise sur tous les terrains ?',
+    playerRegisterBadge: title, playerRegisterMissing: 'Choisis ton avatar !',
+    playerLobbyBadge: title + ' · En attendant le départ',
+    lobbyPlaylist: [], podiumTrack: null,
+    quizModeLabel: title, debriefBadge: 'Le débrief & Trophées',
+    deterministicChronicleLabel: 'Chronique de la soirée',
+  }
+}
+
 const THEMES: Record<string, UniverseTheme> = {
+  culture_mix: generatedTheme('culture_mix'),
+  logic_mix: generatedTheme('logic_mix'),
   blind_mix: {
     ...LIVES_THEME,
     id: 'blind_mix',

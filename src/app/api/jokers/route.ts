@@ -1,3 +1,4 @@
+import { isTemporary } from '@/quizMix/settings'
 import { playerSession } from '../playerSession'
 import { NextRequest } from 'next/server'
 import { createTrainingSession, hasStudioAccess, ownsJokerGame, replayGame } from '../liveSession'
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
   if (action === 'create' && typeof setId === 'string') {
     if (!hasStudioAccess(request)) return Response.json({ ok: false }, { status: 401 })
     const { data: set } = await db.from('quiz_sets').select('avatar_theme').eq('id', setId).single()
-    if (!set || set.avatar_theme === 'blind_mix') return refused()
+    if (!set || isTemporary(set.avatar_theme)) return refused()
     return createTrainingSession(request, db, setId, true).catch(refused)
   }
   if (typeof action !== 'string' || typeof gameId !== 'string') return refused()
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
     .single()
   if (!game || !isJokerGame(game)) return refused()
   const { first } = readMix(game.quiz_sets)
-  if (first && action === 'replay') return refused()
+  if (isTemporary(game.quiz_sets?.avatar_theme) && action === 'replay') return refused()
   if (action === 'replay' && game.phase === 'result') {
     return (await replayGame(db, game.id)) ? Response.json({ ok: true }) : refused()
   }

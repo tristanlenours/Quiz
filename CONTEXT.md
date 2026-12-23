@@ -36,6 +36,9 @@ _Éviter_ : room.
 **Blind test à la carte**
 Une session live hors classement avec ou sans Jokers, sur un pack temporaire tiré du catalogue musical. En Quiz, tous peuvent marquer. En Winner takes all, la première bonne réponse remporte la manche.
 
+**Culture générale et Défi logique (D141–D143)**
+Deux générateurs du Studio pour jouer en direct, hors classement, avec ou sans Jokers. Le premier répartit les questions entre les thèmes choisis à difficulté fixe. Le second augmente la difficulté au fil des manches et explique les solutions. Le podium ramène aux réglages du tirage.
+
 **Partie solo & Écran Solo (`/solo/[setId]`)** :
 Partie jouée seule, à distance, depuis un lien protégé par mot de passe. L'Écran Solo est à la fois TV et manette : il diffuse les médias et reçoit les réponses. Seule la première partie solo d'une personne est classée.
 

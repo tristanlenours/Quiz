@@ -1,6 +1,8 @@
 'use client'
 
 import { resolveAvatarTheme } from '@/avatars'
+import QuizStudio from '@/quizMix/Studio'
+import { isTemporary, temporaryThemes } from '@/quizMix/settings'
 import BlindStudio from '@/blind/Studio'
 import { DEFAULT_QUESTION_DURATION_SEC } from '@/constants'
 import { GROOVE_SEQUENCE_MARKER } from '@/groove'
@@ -97,7 +99,7 @@ export default function HostDashboardPage() {
     const { data, error } = await supabase
       .from('quiz_sets')
       .select(`*, questions:quiz_questions(*, choices:quiz_choices(*))`)
-      .neq('avatar_theme', 'blind_mix')
+      .not('avatar_theme', 'in', '(' + temporaryThemes.join(',') + ')')
       .order('created_at', { ascending: false })
 
     setLoading(false)
@@ -609,6 +611,7 @@ export default function HostDashboardPage() {
   const handleImportJson = async () => {
     try {
       const parsed = JSON.parse(importJsonText)
+      if (isTemporary(parsed.avatar_theme)) return alert('Cet univers est réservé aux tirages temporaires.')
       if (!parsed.name || !Array.isArray(parsed.questions)) {
         return alert('Format JSON invalide : champs `name` et `questions` requis.')
       }
@@ -722,6 +725,11 @@ export default function HostDashboardPage() {
           </div>
 
           <BlindStudio onUnlock={() => window.dispatchEvent(new Event(STUDIO_LOCKED))} />
+
+          <div className="grid gap-5 lg:grid-cols-2 items-start">
+            <QuizStudio kind="culture_mix" />
+            <QuizStudio kind="logic_mix" />
+          </div>
 
           {quizSets.length === 0 && !dbMissingTableError && (
             <div className="p-12 text-center bg-slate-900/60 border border-white/10 rounded-3xl space-y-4">

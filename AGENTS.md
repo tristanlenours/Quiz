@@ -31,7 +31,7 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
    À chaque nouvelle décision `Dxx`, se demander si elle crée, change ou rend caduque une règle de travail durable (commande, convention, invariant, piège connu). Si oui, mettre à jour `AGENTS.md` **dans le même tour de travail**, sans attendre une révision d'ensemble ; une règle caduque est corrigée ou retirée, pas laissée en place.
    Dans tous les cas, avancer le marqueur ci-dessous jusqu'à la dernière décision relue. `npm test` échoue tant qu'une décision de `DECISIONS.md` est plus récente que ce marqueur.
 
-   **Dernière revue d'AGENTS.md : D138**
+   **Dernière revue d'AGENTS.md : D143**
 
 ---
 
@@ -91,6 +91,8 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
 ---
 
 ## 5. Packs de questions
+
+- **Culture générale et Défi logique (D141–D143)**. Tirages serveur `culture_mix` et `logic_mix` réservés au live training, hors éditeur, solo et synchronisation. Garder les sources des faits dans `GENERATEURS.md`. Équilibrer les thèmes par niveau et conserver la progression des énigmes. Pour ces QCM seuls, `reveal_artist` annonce le thème ou palier, `reveal_title` explique la solution uniquement à la révélation. Vérifier avec `npx playwright test tests/e2e/quiz-mix.spec.ts`.
 
 - **Blind test oral (D128)**. `/oral/[id]`, séquence −4, training. Un seul arbitre volontaire, hors podium. Garder les mutations conditionnelles et la vérification du rôle côté serveur. Les manettes joueurs ne reçoivent pas le corrigé avant révélation. Le mode oral ne génère ni QCM ni Jokers.
 

@@ -12,6 +12,7 @@ export function FunPodiumAndAnalysis({
   gameId,
   gameResults,
   participants,
+  themeId,
   highlightParticipantId,
   compact = false,
 }: {
@@ -19,6 +20,7 @@ export function FunPodiumAndAnalysis({
   show?: ReturnType<typeof useCeremony>
   gameResults: GameResult[]
   participants?: Participant[]
+  themeId?: string | null
   highlightParticipantId?: string
   compact?: boolean
 }) {
@@ -50,7 +52,7 @@ export function FunPodiumAndAnalysis({
     }
   }, [gameId, gameResults.length])
 
-  const theme = getUniverseTheme(analysis?.themeId)
+  const theme = getUniverseTheme(analysis?.themeId ?? themeId)
 
   const participantById = new Map(
     (participants ?? []).map((p) => [p.id, p])

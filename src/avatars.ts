@@ -622,6 +622,8 @@ export const AVATAR_THEMES: Record<
     label: '🎬 Scènes musicales de films (15 acteurs)',
     avatars: SCENES_FILMS_AVATARS,
   },
+  culture_mix: { id: 'culture_mix', label: 'Culture générale', avatars: SCENES_FILMS_AVATARS },
+  logic_mix: { id: 'logic_mix', label: 'Défi logique', avatars: SCENES_FILMS_AVATARS },
   blind_mix: {
     id: 'blind_mix',
     label: '🎧 Blind test à la carte',
