@@ -1,4 +1,6 @@
 import { openStudio } from './studio'
+import { encodeNicknameWithAvatar } from '../../src/avatars'
+import { getUniverseTheme } from '../../src/themes'
 import { test, expect, Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { loadEnvConfig } from '@next/env'
@@ -45,7 +47,8 @@ test('Dernier Buzz · quatre manches, équipes, rebond et reprise', async ({ bro
   await tv.setViewportSize({width:1368,height:912})
   await openStudio(tv.context(), baseURL)
   await tv.goto('/host/dashboard')
-  await tv.getByRole('button',{name:'Composer le plateau'}).click({timeout:45000})
+  await expect(tv.getByRole('button',{name:'Composer le plateau'})).toBeVisible({timeout:45000})
+  await tv.getByRole('link',{name:'Dernier Buzz'}).click()
   await expect(tv.getByText('Ouvrir le salon · 40 questions')).toBeEnabled()
   await tv.getByLabel('Participants',{exact:true}).selectOption('1')
   await tv.getByLabel('Questions par manche').selectOption('1')
@@ -71,6 +74,8 @@ test('Dernier Buzz · quatre manches, équipes, rebond et reprise', async ({ bro
         await p.getByRole('button',{name:/Entrer dans le salon/}).click()
       } else await p.goto('/plateau/'+id)
       await p.getByPlaceholder('Ex: Les As').fill(team,{timeout:40000})
+      // Personnage par défaut commun à tous : attendre la liste avant de valider
+      if (phones.length===2) await expect(p.getByText('Pris par Orange')).toBeVisible()
       await p.getByRole('button',{name:/Rejoindre en tant que/}).click()
       await expect(p.getByText(/équipe est inscrite/)).toBeVisible()
       await expect(tv.getByText(team,{exact:true})).toBeVisible()
@@ -120,6 +125,49 @@ test('Dernier Buzz · quatre manches, équipes, rebond et reprise', async ({ bro
     await expect(b.getByText('Place n° 2')).toBeVisible()
   } finally {
     await Promise.all(phones.map(p=>p.close()))
+    await db.from('quiz_games').delete().eq('id',id).eq('is_training',true).eq('current_question_sequence',PLATEAU_SEQUENCE)
+  }
+})
+
+test('Dernier Buzz · le salon, la question, la correction et le podium tiennent sur la TV de 4 à 15 joueurs', async ({ browser, baseURL }) => {
+  const id = crypto.randomUUID()
+  const avatars = getUniverseTheme('pop_culture').avatars // La photo fixe la hauteur des lignes
+  const long = (n: number, tag: string) => (tag+' '+'Quel mot long mérite réflexion '.repeat(9)).slice(0,n)
+  const card = {prompt:long(140,'Q'),choices:['a','b','c','d'].map(c=>long(55,c)),correct:0,audio:'https://example.com/x.m4a',credit:'Titre · Artiste'}
+  const grid = {...card,choices:['Pomme','Kiwi','Raisin','Pizza'],memory:Array.from('🍎🥝🍇🍕🍒🍌🍍🍉🥕'),audio:undefined}
+  const program = {teams:false,rounds:[card,grid,card,card].map(c=>({title:long(54,'M'),buzz:false,cards:[c]}))}
+  const { data: set } = await db.from('quiz_sets').select('id').limit(1).single()
+  await db.from('quiz_games').insert({id,quiz_set_id:set!.id,current_question_sequence:PLATEAU_SEQUENCE,
+    is_training:true,play_mode:'live',pin_code:String(Math.floor(100000+Math.random()*900000))}).throwOnError()
+  const context = await browser.newContext({baseURL})
+  try {
+    await openStudio(context,baseURL)
+    const { data: rows } = await db.from('quiz_participants').insert(Array.from({length:15},(_,i)=>({
+      game_id:id,nickname:encodeNicknameWithAvatar('Joueur au nom long '+(i+1),avatars[i].id),avatar_id:avatars[i].id,client_session_id:'layout:'+crypto.randomUUID(),
+    }))).select().throwOnError()
+    for (const n of [15,8,4]) {
+      if (n<15) await db.from('quiz_participants').delete().eq('game_id',id).in('id',rows!.slice(n).map(p=>p.id)).throwOnError()
+      for (const size of [{width:1368,height:912},{width:1920,height:1080},{width:1280,height:720}]) {
+        const players = rows!.slice(0,n).map((p,i)=>({id:p.id,name:'Joueur au nom long '+(i+1),avatar:avatars[i].imageUrl,score:i*100}))
+        const intro = pause(start(program,players,0),0)
+        const at = (round: number, phase: 'play'|'reveal'|'podium') => ({...intro,round,phase,answers:{[players[0].id]:0}})
+        const screens = {intro,play:at(0,'play'),reveal:at(0,'reveal'),memory:at(1,'reveal'),podium:at(3,'podium'),lobby:undefined}
+        for (const [name,match] of Object.entries(screens)) {
+          const tv = await context.newPage()
+          await tv.setViewportSize(size)
+          await tv.addInitScript(([k,v])=>sessionStorage.setItem(k,v),[storageKey(id),JSON.stringify({program,match})] as const)
+          await tv.goto('/host/plateau/'+id)
+          await expect(tv.locator('main.db-tv header')).toBeVisible({timeout:20000})
+          if (name==='lobby') await expect(tv.getByRole('button',{name:`Lancer le plateau (${n})`})).toBeVisible()
+          const over = await tv.evaluate(()=>document.documentElement.scrollHeight-innerHeight)
+          if (process.env.E2E_SHOTS) await tv.screenshot({path:`${process.env.E2E_SHOTS}/${name}-${n}-${size.width}.png`})
+          expect.soft(over,`${name} · ${n} joueurs · ${size.width}×${size.height}`).toBeLessThanOrEqual(1)
+          await tv.close()
+        }
+      }
+    }
+  } finally {
+    await context.close()
     await db.from('quiz_games').delete().eq('id',id).eq('is_training',true).eq('current_question_sequence',PLATEAU_SEQUENCE)
   }
 })

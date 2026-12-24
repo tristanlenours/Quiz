@@ -29,6 +29,13 @@ export default function HostDashboardLayout({
             >
               Mes Packs
             </Link>
+            {/* Lien natif : l’ancre ouvre le panneau, même depuis cette page (D144) */}
+            <a
+              href="/host/dashboard#dernier-buzz"
+              className="hover:text-white font-semibold"
+            >
+              Dernier Buzz
+            </a>
             <Link
               href="/host/dashboard/how-to"
               className="hover:text-white font-semibold"

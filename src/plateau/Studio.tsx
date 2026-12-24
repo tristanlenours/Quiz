@@ -1,5 +1,5 @@
 import { studioDb } from '@/studioDb'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { QuizSet, supabase } from '@/types/types'
 import { catalog, compose } from './catalog'
 import { PLATEAU_SEQUENCE, storageKey, Card } from './game'
@@ -18,6 +18,16 @@ export default function PlateauStudio({ sets }: { sets: QuizSet[] }) {
   })))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  useEffect(() => {
+    const open = () => {
+      if (location.hash !== '#dernier-buzz') return
+      setExpanded(true)
+      document.getElementById('dernier-buzz')?.scrollIntoView()
+    }
+    open()
+    window.addEventListener('hashchange', open)
+    return () => window.removeEventListener('hashchange', open)
+  }, [])
   function change(index: number, patch: Partial<typeof rows[number]>) {
     setRows(old => old.map((row,i) => i === index ? { ...row, ...patch } : row))
   }
@@ -51,7 +61,7 @@ export default function PlateauStudio({ sets }: { sets: QuizSet[] }) {
     }
   }
 
-  return <section className="rounded-3xl border border-cyan-300/30 bg-gradient-to-br from-indigo-900 via-slate-900 to-fuchsia-950 p-5 space-y-5">
+  return <section id="dernier-buzz" className="scroll-mt-4 rounded-3xl border border-cyan-300/30 bg-gradient-to-br from-indigo-900 via-slate-900 to-fuchsia-950 p-5 space-y-5">
     <div className="flex flex-wrap justify-between items-center gap-4">
       <div>
         <p className="text-xs font-black text-cyan-200 tracking-[.22em]">JEU TV &nbsp; / &nbsp; 4 MANCHES</p>
@@ -68,7 +78,7 @@ export default function PlateauStudio({ sets }: { sets: QuizSet[] }) {
           <option value="0">Chacun pour soi</option><option value="1">En équipes · un téléphone par équipe</option>
         </select></label>
         <label>Questions par manche<select aria-label="Questions par manche" className={field} value={size} onChange={e=>setSize(+e.target.value)}>
-          <option value="10">10 · Soirée (prévoir 1 h)</option><option value="5">5 · Partie courte</option><option value="1">1 · Répétition</option>
+          <option value="10">10 · Soirée (25 à 45 min)</option><option value="5">5 · Partie courte (15 à 20 min)</option><option value="1">1 · Répétition (5 min)</option>
         </select></label>
       </div>
       {rows.map((r,i) => <div key={i} className="rounded-xl bg-black/20 border-l-4 p-3" style={{borderColor:colors[i]}}>

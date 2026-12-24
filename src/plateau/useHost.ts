@@ -5,6 +5,14 @@ import { supabase } from '@/types/types'
 import { advance, Match, pause, play, Player, Program, publicView, secondsLeft, start, storageKey, tick, PLATEAU_SEQUENCE } from './game'
 import { useLink, type Message } from './link'
 
+async function readRoster(id: string): Promise<Player[] | null> {
+  const { data } = await supabase.from('quiz_participants').select().eq('game_id',id).order('created_at')
+  return data && data.map(p=>{
+    const identity = getParticipantIdentity(p)
+    return {id:p.id,name:identity.displayName,avatar:identity.avatar?.imageUrl,score:0}
+  })
+}
+
 export function useHost(id: string) {
   const [program,setProgram] = useState<Program>()
   const [pin,setPin] = useState('')
@@ -65,11 +73,8 @@ export function useHost(id: string) {
     if (!inLobby || !pin) return
     let disposed = false
     const refresh = async ()=>{
-      const { data } = await supabase.from('quiz_participants').select().eq('game_id',id).order('created_at')
-      if (data && !disposed) setPlayers(data.map(p=>{
-        const identity = getParticipantIdentity(p)
-        return {id:p.id,name:identity.displayName,avatar:identity.avatar?.imageUrl,score:0}
-      }))
+      const roster = await readRoster(id)
+      if (roster && !disposed) setPlayers(roster)
     }
     void refresh()
     const roster = supabase.channel('plateau-lobby:'+id)
@@ -102,8 +107,10 @@ export function useHost(id: string) {
     const { data } = await studioDb().from('quiz_games').update({phase:'quiz'})
       .eq('id',id).eq('current_question_sequence',PLATEAU_SEQUENCE).eq('phase','lobby').select('id').maybeSingle()
     if (data) {
+      // Relire après la fermeture du salon : un joueur inscrit à la dernière seconde joue aussi (D144)
+      const roster = await readRoster(id)
       setNow(Date.now())
-      commit(start(program,players,Date.now()))
+      commit(start(program,roster?.length ? roster : players,Date.now()))
     } else setError('Impossible de lancer la partie. Rechargez cet onglet.')
     setStarting(false)
   }

@@ -31,7 +31,7 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
    À chaque nouvelle décision `Dxx`, se demander si elle crée, change ou rend caduque une règle de travail durable (commande, convention, invariant, piège connu). Si oui, mettre à jour `AGENTS.md` **dans le même tour de travail**, sans attendre une révision d'ensemble ; une règle caduque est corrigée ou retirée, pas laissée en place.
    Dans tous les cas, avancer le marqueur ci-dessous jusqu'à la dernière décision relue. `npm test` échoue tant qu'une décision de `DECISIONS.md` est plus récente que ce marqueur.
 
-   **Dernière revue d'AGENTS.md : D143**
+   **Dernière revue d'AGENTS.md : D144**
 
 ---
 
@@ -64,7 +64,7 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
 - **Bots de répétition (D129)**. Exclusivement en salon live Jokers signé et hors classement. Clés `OPENROUTER_PREMIUM_API_KEY`, `OPENROUTER_API_KEY` et `DEEPSEEK_API_KEY` côté serveur uniquement. Ne transmettre ni corrigé, média ni données de joueurs à DeepSeek. Utiliser les mêmes effets, barème et route Jokers pour les deux profils. Signaler le repli local à l’hôte.
 - **Podium live (D130–131)**. Figures sur la TV, commandes texte sur les téléphones, transmission éphémère séparée des scores et de `text_answer`. Aucun délai de jeu ajouté. Même ordre `compareStandings` pour les QCM sur TV et téléphones. Respecter `prefers-reduced-motion`.
 
-- **Dernier Buzz (D120–D123)**. Quatre manches composées dans le Studio. Session live training `current_question_sequence = -3` hors scores. L’onglet TV `/host/plateau/[id]` conserve le programme et arbitre seul les actions. Une manette `/plateau/[id]` par joueur ou équipe. Ne diffuser ni média, ni corrigé anticipé, ni choix des adversaires. Rejeter les actions périmées, y compris après un rebond. Le barème du plateau est isolé de `src/scoring.ts`.
+- **Dernier Buzz (D120–D123, D144)**. Quatre manches composées dans le Studio. Session live training `current_question_sequence = -3` hors scores. L’onglet TV `/host/plateau/[id]` conserve le programme et arbitre seul les actions. Une manette `/plateau/[id]` par joueur ou équipe. Ne diffuser ni média, ni corrigé anticipé, ni choix des adversaires. Rejeter les actions périmées, y compris après un rebond. Le barème du plateau est isolé de `src/scoring.ts`. Écrans TV sans défilement de 4 à 15 joueurs (D144). Tout nouveau dossier de composants sous `src/` s’ajoute à `content` dans `tailwind.config.ts`, sinon ses styles manquent sans erreur. Vérifier avec `npx playwright test tests/e2e/plateau.spec.ts`.
 
 - **Écran Hôte (TV) = seul diffuseur de médias** : image, extrait YouTube, son (D19, D26).
 - **Manette Joueur = texte seul, `100dvh`, réponses grandes et hautes** : la question et les 4 réponses, sans image de question, vidéo, son ni pochette, pour un rendu garanti sur tous les téléphones (D31). Seuls les avatars s'y affichent. La manette (`/game/[id]`) utilise `100dvh` (+ `env(safe-area-inset-bottom)`, jamais `100vh`) et place les 4 choix juste sous la question en grille extensible (`minmax(76px, 1fr)`, `max-h-[620px]`), sans spacer vide au-dessus (D91).

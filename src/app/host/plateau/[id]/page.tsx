@@ -10,7 +10,7 @@ import Scene from '@/plateau/Scene'
 import '@/plateau/style.css'
 
 function Board({ players, winners = [], lobby=false }: { players: Player[]; winners?: string[]; lobby?: boolean }) {
-  return <div className={'db-board '+(players.length>8?'db-many':'')}>
+  return <div className={'db-board '+(players.length>(lobby?4:7)?'db-many':'')}>
     {ranking(players).map(p=><div key={p.id} className={winners.includes(p.id)?'db-win':''}>
       {!lobby && <b>{p.rank}</b>}
       {p.avatar && <img alt="" src={p.avatar}/>}
@@ -62,11 +62,11 @@ export default function HostPlateau() {
   },[owner,phase])
 
   if (!program || !pin) return <main className="db-stage db-tv">
-    <h2>{error || 'Ouverture du plateau…'}</h2><Link href="/host/dashboard">Retour au Studio</Link>
+    <h2>{error || 'Ouverture du plateau…'}</h2><Link href="/host/dashboard#dernier-buzz">Retour au Studio</Link>
   </main>
   const unit = program.teams?'équipe':'joueur'
   if (!m) return <main className="db-stage db-tv">
-    <header><Link href="/host/dashboard">← Studio</Link><small>4 manches · {program.rounds[0].cards.length*4} questions · Finale ×2</small></header>
+    <header><Link href="/host/dashboard#dernier-buzz">← Studio</Link><small>4 manches · {program.rounds[0].cards.length*4} questions · Finale ×2</small></header>
     <div className="db-split">
       <section>
         <h1>Dernier <em>Buzz</em></h1>
@@ -104,7 +104,7 @@ export default function HostPlateau() {
       <small>Podium · {m.players.length} {unit}{m.players.length>1?'s':''}</small>
       <h1>Bravo <em>{ranking(m.players).filter(p=>p.rank===1).length>1?'aux premiers':ranking(m.players)[0].name} !</em></h1>
       <Board players={m.players} winners={ranking(m.players).filter(p=>p.rank===1).map(p=>p.id)}/>
-      <Link className="db-action" href="/host/dashboard">Retour au Studio</Link>
+      <Link className="db-action" href="/host/dashboard#dernier-buzz">Retour au Studio</Link>
     </section> : m.phase==='intro' ? <section>
       <small>À gagner · {points} points par question</small>
       <h1>{round.buzz?'Premier au buzzer':'Tous ensemble'}</h1>

@@ -8,6 +8,7 @@ import { getParticipantIdentity } from '@/avatars'
 import { Participant, supabase } from '@/types/types'
 import { Input, PLATEAU_SEQUENCE, ranking, Snapshot } from '@/plateau/game'
 import { useLink } from '@/plateau/link'
+import { useAwake } from '@/plateau/useAwake'
 import { useEffect, useRef, useState } from 'react'
 import '@/plateau/style.css'
 
@@ -20,6 +21,7 @@ export default function Handset() {
   const [pending,setPending] = useState<number>()
   const last = useRef(0)
   const received = useRef(0)
+  useAwake()
   const { online, send } = useLink(id, message => {
     if (message.type !== 'state' || message.state.serial < last.current) return
     last.current = message.state.serial

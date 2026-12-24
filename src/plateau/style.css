@@ -76,6 +76,7 @@
 .db-lineup {font-size:.75em}
 .db-board {max-width:44em}
 .db-board.db-many {grid-template-columns:repeat(2,minmax(0,1fr));font-size:.7em}
+.db-board.db-many div {padding:.28em .7em}
 .db-board div,.db-lineup div {
   padding:.45em .7em;
   display:flex;

@@ -93,6 +93,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I82** | 2026-12-23 | Décider dès l’arrivée au récapitulatif si on joue son bouclier ou si on le garde. | Précision auteur | Actif |
 | **I83** | 2026-12-23 | Ajouter à côté du blind test un générateur de culture générale à deux niveaux, avec histoire, géographie, maths, sciences, sport et autres thèmes, dans l’esprit de Trivial Pursuit. | Demande auteur | Actif |
 | **I84** | 2026-12-23 | Ajouter un second générateur inspiré de l’émission 100 % Logique. | Demande auteur | Actif |
+| **I85** | 2026-12-24 | Fiabiliser les derniers modes, surtout Dernier Buzz (accès, règles, durée), sans effet de bord sur les quiz classiques, pour la soirée de Noël. | Demande auteur | Actif |
 
 ---
 
@@ -243,6 +244,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D141** | 2026-12-23 | Culture générale (I83) | Six thèmes au choix, tirage équilibré en facile ou difficile dans une banque vérifiée. | Adopté |
 | **D142** | 2026-12-23 | Défi logique (I84) | Énigmes originales en cinq paliers, explications à la révélation, sans élimination. | Adopté |
 | **D143** | 2026-12-23 | Tirages du Studio | QCM live temporaires avec historique local et Jokers facultatifs, sur le modèle de D125. | Adopté |
+| **D144** | 2026-12-24 | Dernier Buzz prêt pour la soirée (I85) | Lien dans l’en-tête du Studio, écrans TV sans débordement de 4 à 15 joueurs, inscription de dernière seconde prise en compte, téléphone gardé éveillé. | Adopté |
 
 ---
 
@@ -259,6 +261,12 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-24 — D144 — Dernier Buzz prêt pour la soirée
+
+- **Contexte.** I85. Audit complet avant la soirée de Noël. Le bouton de lancement sortait de la TV à 8 joueurs, le podium débordait en 1080p, et les styles propres à `src/plateau` et `src/blind` n’étaient pas générés par Tailwind.
+- **Décision.** Lien « Dernier Buzz » dans l’en-tête du Studio (`#dernier-buzz` ouvre le panneau). Liste des joueurs sur deux colonnes dès 5 au salon et 8 en jeu. Inscrits relus après la fermeture du salon. Écran du téléphone gardé allumé (`src/plateau/useAwake.ts`), car une veille coupe la liaison. Durées affichées tirées d’une simulation à 8 joueurs : 25 à 45 min pour 40 questions, 52 min au plus si personne ne répond.
+- **Alternatives écartées.** Modifier les délais ou le barème, étendre le maintien éveillé au live classique (I20), attribuer d’office un autre personnage quand deux joueurs valident le même.
 
 ### 2026-12-23 — D141 — Culture générale
 

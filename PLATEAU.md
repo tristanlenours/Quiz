@@ -1,6 +1,6 @@
 # Dernier Buzz
 
-Dans le [Studio](/host/dashboard), choisir **Composer le plateau**. Pour une première répétition, sélectionner une question par manche. Pour la soirée, prévoir jusqu’à une heure, échanges et pauses compris. Les réponses rapides raccourcissent la partie.
+Dans le [Studio](/host/dashboard#dernier-buzz), cliquer sur **Dernier Buzz** dans l’en-tête ou sur **Composer le plateau**. Pour une première répétition, sélectionner une question par manche. Pour la soirée, compter 25 à 45 minutes de jeu pour 40 questions, 15 à 20 pour 20 questions, et jusqu’à une heure avec les échanges et les pauses. Les réponses rapides raccourcissent la partie.
 
 1. Choisir **Chacun pour soi** ou **En équipes**. Une seule personne inscrit le nom et choisit l’avatar de son équipe sur le téléphone qu’elle partagera.
 2. Choisir les quatre épreuves et leur mode de réponse. Pour un anniversaire, sélectionner **Sur mesure**, saisir un titre, chaque question, sa bonne réponse puis trois leurres distincts. La TV mélange les choix. Garder la préparation hors de vue des invités.
