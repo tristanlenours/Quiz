@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { STUDIO_LOCKED } from '@/studioDb'
-import { allSubjects, defaults, Generator, generators, levels, maximum, perSubject, Settings, Subject, subjects, validRecent, validSettings } from './settings'
+import { levels as views, perScene } from '@/observation/scene'
+import { allSubjects, defaults, Generator, generators, levels, maxScenes, maximum, perSubject, Settings, Subject, subjects, validRecent, validSettings } from './settings'
 
 const colors = ['bg-amber-300', 'bg-sky-400', 'bg-pink-400', 'bg-emerald-400', 'bg-orange-400', 'bg-violet-400']
 const field = 'mt-1.5 w-full h-11 rounded-xl bg-slate-950/70 border border-white/20 px-3 text-white font-bold'
@@ -27,9 +28,10 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const culture = settings.kind === 'culture_mix'
+  const observe = settings.kind === 'observe_mix'
   const limit = maximum(settings)
   const button = 'rounded-xl px-4 py-3 font-black text-slate-950 disabled:opacity-60 ' +
-    (culture ? 'bg-amber-300 hover:bg-amber-200' : 'bg-violet-300 hover:bg-violet-200')
+    (observe ? 'bg-teal-300 hover:bg-teal-200' : culture ? 'bg-amber-300 hover:bg-amber-200' : 'bg-violet-300 hover:bg-violet-200')
 
   useEffect(() => {
     setSettings(readLocal(kind).settings)
@@ -78,9 +80,9 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
 
   return (
     <section id={anchor} className={'scroll-mt-4 rounded-3xl border p-5 sm:p-6 bg-gradient-to-br via-slate-900 to-indigo-950 ' +
-      (culture ? 'from-amber-950 border-amber-300/30' : 'from-violet-950 border-violet-300/30')}>
+      (observe ? 'lg:col-span-2 from-teal-950 border-teal-300/30' : culture ? 'from-amber-950 border-amber-300/30' : 'from-violet-950 border-violet-300/30')}>
       <div className="flex items-center gap-4">
-        {culture ? (
+        {observe ? <div aria-hidden className="text-5xl leading-none shrink-0">👀</div> : culture ? (
           <div aria-hidden className="grid grid-cols-3 gap-1 -rotate-6 shrink-0">
             {colors.map(color => <span key={color} className={'w-3.5 h-5 rounded ' + color} />)}
           </div>
@@ -93,15 +95,16 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
         <h2 className="text-2xl sm:text-3xl font-black tracking-tight">{title}</h2>
       </div>
       <p className="my-4 text-sm text-slate-200 lg:min-h-[40px]">
-        {culture ? 'Composez votre quiz parmi six thèmes, en facile ou en difficile.'
+        {observe ? 'Une scène animée passe à la télé, puis le rideau tombe. Qui portait le cactus ? Trois questions par scène, et les enfants partent favoris.'
+          : culture ? 'Composez votre quiz parmi six thèmes, en facile ou en difficile.'
           : 'Repérez les indices et déjouez les pièges. Chaque solution est expliquée.'}
       </p>
       <div className="flex flex-wrap gap-3 justify-between items-center">
-        <span className={'text-sm font-bold ' + (culture ? 'text-amber-200' : 'text-violet-200')}>
-          {culture ? allSubjects.length * perSubject * Object.keys(levels).length + ' questions' : '5 paliers de difficulté'}
+        <span className={'text-sm font-bold ' + (observe ? 'text-teal-200' : culture ? 'text-amber-200' : 'text-violet-200')}>
+          {observe ? 'Scènes différentes à chaque partie' : culture ? allSubjects.length * perSubject * Object.keys(levels).length + ' questions' : '5 paliers de difficulté'}
         </span>
         <button type="button" className={button} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          {expanded ? 'Réduire' : culture ? 'Configurer le quiz' : 'Configurer le défi'}
+          {expanded ? 'Réduire' : observe ? 'Configurer le jeu' : culture ? 'Configurer le quiz' : 'Configurer le défi'}
         </button>
       </div>
       {expanded && <form className="mt-5 border-t border-white/10 pt-5" onSubmit={e => { e.preventDefault(); launch() }}>
@@ -137,7 +140,18 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
                   </button>)}
               </div>
             </fieldset>
-          </> : <div className="rounded-xl p-4 bg-black/20">
+          </> : settings.kind === 'observe_mix' ? <fieldset>
+            <legend className="text-sm font-bold mb-2">Niveau</legend>
+            <div className="flex gap-2">
+              {(['easy', 'hard'] as const).map(level =>
+                <button type="button" key={level} aria-pressed={settings.level === level}
+                  onClick={() => setSettings({ ...settings, level })}
+                  className="flex-1 rounded-xl min-h-[44px] py-2 bg-slate-950/70 font-bold aria-pressed:bg-teal-200 aria-pressed:text-slate-950">
+                  {views[level].label}
+                  <span className="block text-xs font-semibold opacity-80">{views[level].cast} personnages, {views[level].view} s pour regarder</span>
+                </button>)}
+            </div>
+          </fieldset> : <div className="rounded-xl p-4 bg-black/20">
             <div className="flex gap-2 mb-2" aria-hidden>
               {[1,2,3,4,5].map(i => <div key={i} style={{ opacity: 0.3 + i * 0.14 }} className="flex-1 h-2 rounded-full bg-violet-300" />)}
             </div>
@@ -145,10 +159,16 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
             <p className="mt-2 text-sm text-slate-200">La difficulté monte jusqu’au défi final. Tout le monde joue jusqu’au bout.</p>
           </div>}
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <label>Questions {limit > 0 && '(2 à ' + limit + ')'}
+            {observe ? <label>Scènes
+              <select className={field} value={settings.count / perScene}
+                onChange={e => setSettings({ ...settings, count: Number(e.target.value) * perScene })}>
+                {Array.from({ length: maxScenes }, (_, i) => <option key={i} value={i + 1}>
+                  {i + 1} {i ? 'scènes' : 'scène'} · {(i + 1) * perScene} questions</option>)}
+              </select>
+            </label> : <label>Questions {limit > 0 && '(2 à ' + limit + ')'}
               <input className={field} required type="number" min={2} max={limit || 30} value={settings.count || ''}
                 onChange={e => setSettings({ ...settings, count: Number(e.target.value) })} />
-            </label>
+            </label>}
             <label>Temps de réponse
               <select className={field} value={settings.seconds} onChange={e => setSettings({ ...settings, seconds: Number(e.target.value) as 20 | 30 })}>
                 <option value="20">20 secondes</option>
@@ -168,7 +188,7 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
           <div className="flex gap-3 flex-wrap items-center justify-between">
             <span className="text-sm text-slate-300">Live · Hors classement</span>
             <button type="submit" className={button} disabled={!validSettings(settings)}>
-              {busy ? 'Tirage en cours…' : culture ? '▶ Lancer le quiz' : '▶ Lancer le défi'}
+              {busy ? 'Tirage en cours…' : observe ? '▶ Lever le rideau' : culture ? '▶ Lancer le quiz' : '▶ Lancer le défi'}
             </button>
           </div>
         </fieldset>

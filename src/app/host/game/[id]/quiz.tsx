@@ -1,4 +1,6 @@
 import { isQuizMix } from '@/quizMix/settings'
+import { SceneReveal, SceneShow } from '@/observation/Stage'
+import { ChoiceLabel, isColorQuestion } from '@/observation/ChoiceLabel'
 import { studioDb } from '@/studioDb'
 import { JokerTV } from '@/components/JokerBar'
 import { QuizBots } from '@/components/QuizBots'
@@ -14,6 +16,7 @@ import {
   getChoiceRevealMs,
   getExtractDurationSec,
   playsFullRound,
+  sceneLeadMs,
 } from '@/constants'
 import {
   Answer,
@@ -84,7 +87,27 @@ export default function Quiz({
     [question.choices, gameId, question.id]
   )
   const isBlindTest = question.question_type === 'blind_test'
-  const choiceRevealMs = getChoiceRevealMs(themeId)
+  // Œil de lynx (D149) : la scène occupe toute la TV, puis disparaît avant la question.
+  // Déjà vue sur cet onglet : une TV rechargée ne la rejoue pas, elle donnerait la réponse.
+  const observing = themeId === 'observe_mix'
+  const seenKey = `quiz_scene_${gameId}_${question.id}`
+  const [sceneRef] = useState(() => {
+    try { if (observing && sessionStorage.getItem(seenKey)) return null } catch { /* stockage bloqué */ }
+    return question.reveal_cover_url
+  })
+  const choiceRevealMs = getChoiceRevealMs(themeId, sceneRef)
+  const neutralChoices = observing && isColorQuestion(question.choices)
+  const sceneMs = observing ? sceneLeadMs(sceneRef) : 0
+  const [sceneOver, setSceneOver] = useState(isAnswerRevealedProp || !sceneMs)
+  useEffect(() => {
+    if (!sceneMs) return
+    const timer = setTimeout(() => {
+      setSceneOver(true)
+      try { sessionStorage.setItem(seenKey, '1') } catch { /* stockage bloqué */ }
+    }, sceneMs)
+    return () => clearTimeout(timer)
+  }, [sceneMs, seenKey])
+  const watching = !sceneOver && !isAnswerRevealed
   const answerDurationSec =
     question.audio_duration_sec || DEFAULT_QUESTION_DURATION_SEC
   const extractDurationSec = getExtractDurationSec(themeId, answerDurationSec)
@@ -397,6 +420,7 @@ export default function Quiz({
 
   return (
     <div className="h-screen flex flex-col items-stretch bg-slate-900 relative overflow-hidden">
+      {watching && <SceneShow question={question} />}
       {hasAudioTrack && question.audio_url && (
         <audio
           ref={audioRef}
@@ -461,7 +485,7 @@ export default function Quiz({
         <h2 className="text-2xl md:text-4xl bg-white text-slate-900 font-black mx-auto max-w-4xl p-4 md:p-5 rounded-2xl shadow-xl block">
           {isAnswerRevealed && themeId === 'logic_mix' && question.reveal_title
             ? <span className="block text-xl md:text-2xl text-indigo-900" data-testid="logic-explanation">{question.reveal_title}</span>
-            : question.body}
+            : watching ? '👀' : question.body}
         </h2>
       </div>
 
@@ -503,7 +527,9 @@ export default function Quiz({
                   hasShownChoices ? 'mx-6 h-full' : 'self-stretch'
                 }`}
               >
-                {isBlindTest ? (
+                {observing ? (
+                  <div aria-hidden className="text-[18vh] leading-none">🤔</div>
+                ) : isBlindTest ? (
                   <div className="flex flex-col items-center gap-4">
                     <div
                       onClick={toggleAudio}
@@ -642,8 +668,10 @@ export default function Quiz({
                 </div>
               )}
 
-            {/* Histogramme des réponses */}
-            <div className="flex justify-center">
+            {observing && <SceneReveal question={question} />}
+
+            {/* Histogramme des réponses, remplacé par la scène dans Œil de lynx */}
+            {!observing && <div className="flex justify-center">
               {orderedChoices.map((choice, index) => (
                 <div
                   key={choice.id}
@@ -690,7 +718,7 @@ export default function Quiz({
                   </div>
                 </div>
               ))}
-            </div>
+            </div>}
 
             {/* Classement Top 9 provisoire en direct sur l'Écran Hôte (Décisions D21, D107) */}
             {liveStandings.length > 0 && (
@@ -793,7 +821,9 @@ export default function Quiz({
                   hasMedia ? 'py-4 text-xl' : 'py-5 text-2xl'
                 } w-full h-full rounded-xl font-bold text-white flex justify-between items-center shadow-lg
                 ${
-                  index === 0
+                  neutralChoices
+                    ? 'bg-slate-700'
+                    : index === 0
                     ? 'bg-red-500'
                     : index === 1
                     ? 'bg-blue-500'
@@ -804,9 +834,10 @@ export default function Quiz({
                 ${isAnswerRevealed && !choice.is_correct ? 'opacity-40' : ''}
                `}
               >
-                <div>{choice.body}</div>
+                <div>{observing ? <ChoiceLabel body={choice.body} /> : choice.body}</div>
                 {isAnswerRevealed && (
-                  <div>
+                  <div className={observing ? 'flex items-center gap-4' : undefined}>
+                    {observing && <span data-testid={`host-choice-count-${index}`}>{answers.filter((a) => a.choice_id === choice.id).length} 🙋</span>}
                     {choice.is_correct ? (
                       <span className="text-3xl">✅</span>
                     ) : (

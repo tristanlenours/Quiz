@@ -1,6 +1,6 @@
-# Culture générale et Défi logique
+# Culture générale, Défi logique et Œil de lynx
 
-Dans le Studio, les deux générateurs se trouvent sous le blind test. Ouvrir **Configurer le quiz** ou **Configurer le défi**, choisir la durée et les Jokers, puis lancer le salon. Les joueurs rejoignent la partie avec le QR code ou le PIN.
+Dans le Studio, les générateurs se trouvent sous le blind test. Ouvrir **Configurer le quiz**, **Configurer le défi** ou **Configurer le jeu**, choisir la durée et les Jokers, puis lancer le salon. Les joueurs rejoignent la partie avec le QR code ou le PIN.
 
 ## Culture générale
 
@@ -14,9 +14,20 @@ De 2 à 30 énigmes, sans élimination. La partie commence au premier palier et 
 
 La banque propose six mécanismes par palier. Plusieurs font varier leurs données à chaque tirage. Un même mécanisme ne revient jamais deux fois dans une partie.
 
+## Œil de lynx
+
+Une scène animée passe à la télé, le rideau tombe, et trois questions arrivent : 🐣 une évidente, 🦊 une moyenne, 🦉 un détail du fond. Compter environ deux minutes par scène.
+
+| Niveau | Personnages | Temps pour regarder |
+| :--- | :--- | :--- |
+| Tranquille | 4 | 15 s |
+| Coriace | 6 | 9 s |
+
+De 1 à 6 scènes, chacune dans un lieu différent : marché de Noël, plage, salon, forêt, Lune, boum. Tout est tiré au sort, y compris pour la personne qui organise. Chaque réponse porte un pictogramme pour les enfants qui lisent peu. Pendant la scène, les téléphones renvoient vers la télé. La scène entière ne réapparaît qu'après sa troisième question. Le son de la scène est joué par la TV.
+
 ## Règles communes
 
-Les joueurs ont 5 secondes de lecture avant de voir les quatre choix, puis 20 ou 30 secondes pour répondre. Le barème live s’applique, avec 1 000 points par bonne réponse et jusqu’à 25 points de rapidité avant les éventuels [Jokers](./JOKERS.md). Le podium concerne la partie en cours. **Nouveau tirage** ramène aux réglages de ce générateur.
+Après la scène éventuelle, les joueurs ont 5 secondes de lecture avant de voir les quatre choix, puis 20 ou 30 secondes pour répondre. Le barème live s’applique, avec 1 000 points par bonne réponse et jusqu’à 25 points de rapidité avant les éventuels [Jokers](./JOKERS.md). Le podium concerne la partie en cours. **Nouveau tirage** ramène aux réglages de ce générateur.
 
 Le navigateur hôte conserve les préférences et les identifiants des dernières questions. La priorité va aux questions inédites dans chaque thème ou palier, puis aux plus anciennes. En navigation privée, cet historique peut disparaître. Les tirages sont temporaires et ne figurent ni dans les packs à éditer ni dans le classement permanent.
 

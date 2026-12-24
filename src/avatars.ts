@@ -665,6 +665,7 @@ export const AVATAR_THEMES: Record<
   },
   culture_mix: { id: 'culture_mix', label: 'Culture générale', avatars: SCENES_FILMS_AVATARS },
   logic_mix: { id: 'logic_mix', label: 'Défi logique', avatars: SCENES_FILMS_AVATARS },
+  observe_mix: { id: 'observe_mix', label: 'Œil de lynx', avatars: SCENES_FILMS_AVATARS },
   blind_mix: {
     id: 'blind_mix',
     label: '🎧 Blind test à la carte',

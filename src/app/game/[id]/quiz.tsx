@@ -1,4 +1,5 @@
 import { isQuizMix } from '@/quizMix/settings'
+import { ChoiceLabel, isColorQuestion } from '@/observation/ChoiceLabel'
 import { JokerHand } from '@/components/JokerBar'
 import { CelebrationControls } from '@/components/Celebrations'
 import { nextTheme, useJokers } from '@/useJokers'
@@ -10,7 +11,7 @@ import {
 } from '@/jokers'
 import { shuffleChoicesForGame } from '@/choiceOrder'
 import { getParticipantIdentity } from '@/avatars'
-import { QUESTION_ANSWER_TIME, getChoiceRevealMs } from '@/constants'
+import { QUESTION_ANSWER_TIME, getChoiceRevealMs, sceneLeadMs } from '@/constants'
 import { livePoints } from '@/liveAnswers'
 import { postJson } from '@/playerClient'
 import { clearRound, readRound, saveRound } from '@/roundResume'
@@ -136,7 +137,19 @@ export default function Quiz({
         history[question.order].some((p) => Boolean(p.text_answer)))
   )
   // Même délai que l'Écran Hôte, qui reste maître via le broadcast `show_choices` (D27, D83)
-  const choiceRevealMs = getChoiceRevealMs(themeId)
+  const choiceRevealMs = getChoiceRevealMs(themeId, question.reveal_cover_url)
+  // Œil de lynx (D149) : pendant la scène, le téléphone tait la question et renvoie vers la TV
+  const observing = themeId === 'observe_mix'
+  const neutralChoices = observing && isColorQuestion(question.choices)
+  const sceneMs = observing ? sceneLeadMs(question.reveal_cover_url) : 0
+  const [sceneOver, setSceneOver] = useState(!sceneMs)
+  useEffect(() => {
+    setSceneOver(!sceneMs)
+    if (!sceneMs) return
+    const timer = setTimeout(() => setSceneOver(true), sceneMs)
+    return () => clearTimeout(timer)
+  }, [sceneMs, question.id])
+  const watching = !sceneOver && !hasShownChoices && !isAnswerRevealed
   const answerDurationMs =
     (question.audio_duration_sec ? question.audio_duration_sec * 1000 : null) ||
     QUESTION_ANSWER_TIME
@@ -331,7 +344,7 @@ export default function Quiz({
           {questionCount}
         </div>
         <h2 className="text-lg md:text-xl bg-white text-slate-900 font-black mx-auto p-3.5 rounded-2xl block shadow">
-          {question.body}
+          {watching ? '👀 Regarde bien la télé !' : question.body}
         </h2>
       </div>
 
@@ -465,7 +478,7 @@ export default function Quiz({
             </CountdownCircleTimer>
           </div>
           <p className="mt-1 mb-2 text-slate-400 text-xs font-semibold animate-pulse">
-            👀 Lisez la question... Préparez-vous !
+            {watching ? 'La scène va disparaître, les questions arrivent après.' : '👀 Lisez la question... Préparez-vous !'}
           </p>
         </div>
       )}
@@ -491,6 +504,8 @@ export default function Quiz({
               ${
                 isEliminatedByMushroom
                   ? 'bg-slate-700 line-through'
+                  : neutralChoices
+                  ? 'bg-slate-700 border-2 border-white/30'
                   : colorIndex === 0
                   ? 'bg-red-500'
                   : colorIndex === 1
@@ -500,7 +515,7 @@ export default function Quiz({
                   : 'bg-green-500'
               }`}
               >
-                <span className="leading-snug">{choice.body}</span>
+                <span className="leading-snug">{observing ? <ChoiceLabel body={choice.body} /> : choice.body}</span>
               </button>
               )
             })}
@@ -554,6 +569,12 @@ export default function Quiz({
 
           {themeId === 'logic_mix' && question.reveal_title && (
             <p data-testid="logic-explanation" className="rounded-xl bg-violet-950 p-3 text-violet-100 font-semibold text-sm w-full max-w-lg sm:max-w-xl">
+              {question.reveal_title}
+            </p>
+          )}
+
+          {observing && question.reveal_title && (
+            <p className="rounded-xl bg-amber-950 p-3 text-amber-100 font-semibold text-sm text-center w-full max-w-lg sm:max-w-xl">
               {question.reveal_title}
             </p>
           )}

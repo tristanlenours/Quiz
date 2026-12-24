@@ -39,6 +39,10 @@ Une session live hors classement avec ou sans Jokers, sur un pack temporaire tir
 **Culture générale et Défi logique (D141–D143)**
 Deux générateurs du Studio pour jouer en direct, hors classement, avec ou sans Jokers. Le premier répartit les questions entre les thèmes choisis à difficulté fixe. Le second augmente la difficulté au fil des manches et explique les solutions. Le podium ramène aux réglages du tirage.
 
+**Œil de lynx (D149)**
+Troisième générateur du Studio, en live hors classement. Une **scène** animée passe sur la TV, le rideau tombe, puis trois questions testent ce que chacun a retenu. Les scènes sont dessinées et tirées au sort à chaque partie.
+_Éviter_ : mémory, image mystère.
+
 **Partie solo & Écran Solo (`/solo/[setId]`)** :
 Partie jouée seule, à distance, depuis un lien protégé par mot de passe. L'Écran Solo est à la fois TV et manette : il diffuse les médias et reçoit les réponses. Seule la première partie solo d'une personne est classée.
 

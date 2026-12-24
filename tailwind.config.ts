@@ -4,6 +4,7 @@ const config: Config = {
   content: [
     './src/mdx-components.tsx',
     './src/quizMix/**/*.tsx',
+    './src/observation/**/*.tsx',
     './src/blind/**/*.tsx',
     './src/plateau/**/*.tsx',
     './src/themes.ts',

@@ -10,6 +10,7 @@ import { generateGeminiChronicle } from '@/gemini'
 import { baseScore, effects, MUSHROOM_SCORE } from '@/jokers'
 import { timeShareFromScore } from '@/scoring'
 import { readMix } from '@/blind/mix'
+import { type Generator, isQuizMix } from '@/quizMix/settings'
 
 export const dynamic = 'force-dynamic'
 
@@ -649,22 +650,23 @@ interface StageVoice {
   hardestLabel: string
 }
 
-function quizVoice(themeId: 'culture_mix' | 'logic_mix'): StageVoice {
+function quizVoice(themeId: Generator): StageVoice {
   const logic = themeId === 'logic_mix'
+  const observe = themeId === 'observe_mix'
   return {
     themeId, quips: {},
     emptyHeadline: 'Tout le monde sèche !',
     emptyChronicle: 'Le chrono a eu le dernier mot. Une revanche ?',
     closeHeadline: w => w + ' gagne sur le fil !',
     bigHeadline: w => w + ' prend le large !',
-    winnerTitle: logic ? 'As de la déduction' : 'Tête du classement',
-    defaultQuip: logic ? 'a su déjouer les pièges' : 'a fait parler sa mémoire',
+    winnerTitle: observe ? 'Œil de lynx officiel' : logic ? 'As de la déduction' : 'Tête du classement',
+    defaultQuip: observe ? 'a tout vu, même ce qu’il ne fallait pas' : logic ? 'a su déjouer les pièges' : 'a fait parler sa mémoire',
     tieLine: 'partage le même total de points.',
     awards: {
       speed: 'Réflexe éclair', sniper: 'Sans faute en série',
       finisher: 'Sprint final', brave: ['Jusqu’au bout', 'réponses tentées.'],
     },
-    hardestLabel: logic ? 'Le casse-tête de la soirée' : 'La colle de la soirée',
+    hardestLabel: observe ? 'Le détail que personne n’a vu' : logic ? 'Le casse-tête de la soirée' : 'La colle de la soirée',
   }
 }
 
@@ -1203,6 +1205,7 @@ const STAGE_PERSONAS: Record<string, string> = {
   jeux_video:
     "Tu es un commentateur d'e-sport survolté, drôle et bienveillant qui débriefe une soirée quiz entre amis sur les jeux vidéo. Ne cite aucun titre de jeu, studio, console, créateur, ville, pays ni année",
   culture_mix: "Anime le débrief d’un quiz entre amis. Taquine les joueurs sur leurs statistiques, sans reprendre les questions ni les réponses.",
+  observe_mix: "Raconte la partie d’observation comme une enquête loufoque entre témoins plus ou moins fiables. Des enfants jouent : reste bienveillant. Appuie-toi sur les statistiques, sans citer de scène, de question ni de réponse.",
   logic_mix: "Commente le défi de logique en maître des énigmes bienveillant. Célèbre les déclics et les remontées, sans donner de solution.",
   blind_mix: "Tu es le DJ d’un blind test entre amis. Raconte leurs exploits avec humour, sans citer de titre ni d’artiste.",
   lives:
@@ -1462,7 +1465,7 @@ export async function POST(request: Request) {
       const isRetro = themeId === 'retro_2026'
       // Univers Lives, Scènes musicales de films (D88) et La Noëlle (D105)
       const stageVoice =
-        themeId === 'culture_mix' || themeId === 'logic_mix'
+        isQuizMix(themeId)
           ? quizVoice(themeId)
           : themeId === 'blind_mix'
           ? { ...LIVES_VOICE, themeId, quips: {} }

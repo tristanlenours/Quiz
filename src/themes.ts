@@ -454,13 +454,14 @@ const JEUX_VIDEO_THEME: UniverseTheme = {
 function generatedTheme(id: Generator): UniverseTheme {
   const { title } = generators[id]
   const logic = id === 'logic_mix'
+  const observe = id === 'observe_mix'
   return {
     id, universe: title, avatars: getThemeAvatars(id),
-    pageBg: logic ? 'from-violet-950 via-slate-950 to-indigo-950' : 'from-amber-950 via-slate-950 to-indigo-950',
+    pageBg: observe ? 'from-teal-950 via-slate-950 to-rose-950' : logic ? 'from-violet-950 via-slate-950 to-indigo-950' : 'from-amber-950 via-slate-950 to-indigo-950',
     hostLobbyBadge: title + ' · Hors classement',
     hostLobbyIntro: 'choisissez votre avatar',
     hostLobbyEmpty: 'Scannez le QR code pour rejoindre la partie.',
-    hostLobbyQuote: logic ? 'Tout est dans l’énoncé. Prenez le temps de le relire !' : 'Qui sera le plus à l’aise sur tous les terrains ?',
+    hostLobbyQuote: observe ? 'Regardez bien. Regardez mieux. Les enfants ont déjà une longueur d’avance.' : logic ? 'Tout est dans l’énoncé. Prenez le temps de le relire !' : 'Qui sera le plus à l’aise sur tous les terrains ?',
     playerRegisterBadge: title, playerRegisterMissing: 'Choisis ton avatar !',
     playerLobbyBadge: title + ' · En attendant le départ',
     lobbyPlaylist: [], podiumTrack: null,
@@ -472,6 +473,7 @@ function generatedTheme(id: Generator): UniverseTheme {
 const THEMES: Record<string, UniverseTheme> = {
   culture_mix: generatedTheme('culture_mix'),
   logic_mix: generatedTheme('logic_mix'),
+  observe_mix: generatedTheme('observe_mix'),
   blind_mix: {
     ...LIVES_THEME,
     id: 'blind_mix',

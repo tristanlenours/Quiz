@@ -9,9 +9,17 @@ const THEME_PACING: Record<string, { choiceRevealMs: number; playsFullRound: boo
   lives: { choiceRevealMs: 10000, playsFullRound: true },
   scenes_films: { choiceRevealMs: 10000, playsFullRound: true },
 }
-/** Délai avant l'apparition des choix (lecture / écoute), en ms, pour l'univers du pack */
-export function getChoiceRevealMs(themeId?: string | null): number {
-  return THEME_PACING[themeId ?? '']?.choiceRevealMs ?? TIME_TIL_CHOICE_REVEAL
+/** Œil de lynx (D149) : lever de rideau puis tombée de rideau autour de la scène à mémoriser. */
+export const SCENE_INTRO_MS = 3000
+export const SCENE_CLOSE_MS = 1500
+/** Temps passé sur la scène avant la question, en ms. 0 hors Œil de lynx et pour les questions suivantes d'une scène. */
+export function sceneLeadMs(sceneRef?: string | null): number {
+  const view = /^scene:[^:]+:0:(\d+)$/.exec(sceneRef ?? '')
+  return view ? SCENE_INTRO_MS + Number(view[1]) * 1000 + SCENE_CLOSE_MS : 0
+}
+/** Délai avant l'apparition des choix (scène éventuelle, puis lecture / écoute), en ms */
+export function getChoiceRevealMs(themeId?: string | null, sceneRef?: string | null): number {
+  return sceneLeadMs(sceneRef) + (THEME_PACING[themeId ?? '']?.choiceRevealMs ?? TIME_TIL_CHOICE_REVEAL)
 }
 /** La manche va-t-elle au bout du chrono, réponses de tous les joueurs ou non ? (D84) */
 export function playsFullRound(themeId?: string | null): boolean {

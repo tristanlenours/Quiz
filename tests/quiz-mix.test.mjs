@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { allSubjects, defaults, maximum, perSubject, validSettings, validRecent } from '../src/quizMix/settings.ts'
+import { animals, ask, buildScene, colors, drawScenes, levels as views, placeIds, readRef, steps } from '../src/observation/scene.ts'
+import { getChoiceRevealMs, sceneLeadMs, SCENE_CLOSE_MS, SCENE_INTRO_MS } from '../src/constants.ts'
 import { draw } from '../src/app/api/quiz-mix/draw.ts'
 import { culture } from '../src/app/api/quiz-mix/culture.ts'
 import { puzzles } from '../src/app/api/quiz-mix/logic.ts'
@@ -81,4 +83,69 @@ test('D143 · refuser les paramètres incohérents avant la création', () => {
     assert.ok(!validSettings({ ...base, ...bad }))
   }
   for (const invalid of [null, 42, [42], ['a'.repeat(41)], Array(257).fill('a')]) assert.ok(!validRecent(invalid))
+})
+
+test('D149 · scènes : corrigé unique, dessin et question déduits de la même référence', () => {
+  const seen = new Set()
+  for (const level of ['easy', 'hard']) {
+    const { cast, view } = views[level]
+    for (let game = 0; game < 400; game++) {
+      const scenes = 1 + game % placeIds.length
+      const rounds = drawScenes(scenes, level, [])
+      assert.equal(rounds.length, scenes * 3)
+      assert.equal(new Set(rounds.map(r => r.id)).size, scenes, 'un lieu différent par scène')
+      for (const [i, r] of rounds.entries()) {
+        const ref = readRef(r.ref)
+        assert.ok(ref, r.ref)
+        assert.equal(ref.step, i % 3)
+        assert.deepEqual(ask(ref), { body: r.body, choices: r.choices, caption: r.caption,
+          ...(r.actor === undefined ? {} : { actor: r.actor }), ...(r.absent ? { absent: r.absent } : {}) })
+        assert.equal(r.choices.length, 4, r.body)
+        assert.equal(new Set(r.choices.map(c => c.body)).size, 4, r.body)
+        assert.equal(r.choices.filter(c => c.is_correct).length, 1, r.body)
+        assert.ok(r.body.trim() && r.caption.trim())
+        assert.ok(steps[ref.step].kinds.includes(ref.kind))
+        seen.add(ref.kind)
+
+        // Le corrigé doit correspondre à ce que la TV dessine
+        const scene = buildScene(ref)
+        const answer = r.choices.find(c => c.is_correct).body
+        assert.equal(scene.cast.length, cast)
+        for (const field of ['animal', 'sweater', 'hat', 'held']) {
+          assert.equal(new Set(scene.cast.map(a => a[field])).size, cast, field)
+        }
+        assert.equal(new Set(scene.spots).size, scene.count)
+        const me = scene.cast[ref.subject]
+        if (ref.kind === 'count') assert.equal(+answer, scene.count)
+        if (ref.kind === 'decor') assert.ok(answer.endsWith(colors[scene.decor].label))
+        if (ref.kind === 'sweater') assert.ok(answer.endsWith(colors[me.sweater].label))
+        if (ref.kind === 'left') assert.ok(answer.endsWith(animals[scene.cast[0].animal].label))
+        if (ref.kind === 'absent') assert.ok(!scene.cast.some(a => answer.endsWith(animals[a.animal].label)))
+        if (['flip', 'sleep', 'tongue'].includes(ref.kind)) assert.equal(scene.cast[r.actor].quirk, ref.kind)
+
+        // Le personnage montré à la 2e révélation n'est jamais le sujet de la 3e question
+        if (ref.step === 2 && ['sweater', 'hat', 'holder'].includes(ref.kind)) {
+          assert.notEqual(ref.subject, rounds[i - 1].actor)
+        }
+        const lead = ref.step === 0 ? SCENE_INTRO_MS + view * 1000 + SCENE_CLOSE_MS : 0
+        assert.equal(sceneLeadMs(r.ref), lead)
+        assert.equal(getChoiceRevealMs('observe_mix', r.ref), lead + 5000)
+      }
+    }
+  }
+  assert.equal(seen.size, steps.flatMap(s => s.kinds).length, 'tous les types de questions sortent')
+  const recent = drawScenes(3, 'easy', []).map(r => r.id)
+  assert.ok(drawScenes(3, 'easy', recent).every(r => !recent.includes(r.id)), 'lieux inédits d’abord')
+})
+
+test('D149 · réglages et références refusés, autres univers sans délai ajouté', () => {
+  const base = defaults('observe_mix')
+  assert.ok(validSettings(base))
+  assert.equal(maximum(base), 18)
+  for (const bad of [{ count: 4 }, { count: 21 }, { level: 'toString' }, { topics: ['sport'] }, { seconds: 10 }]) {
+    assert.ok(!validSettings({ ...base, ...bad }))
+  }
+  for (const ref of [null, '', 'https://exemple.fr/pochette.jpg', 'scene:1.toString.4.gag.0:0:15',
+    'scene:1.beach.4.sweater.0:0:15', 'scene:1.beach.9.gag.0:0:15', 'scene:1.beach.4.gag.7:0:15']) assert.equal(readRef(ref), null)
+  for (const cover of [null, undefined, 'https://exemple.fr/600x600bb.jpg']) assert.equal(sceneLeadMs(cover), 0)
 })

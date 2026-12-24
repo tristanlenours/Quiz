@@ -97,6 +97,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I86** | 2026-12-24 | Pouvoir tester Dernier Buzz, puis tous les modes de jeu, avec les deux bots Casual et Compétitif. | Demande auteur | Actif |
 | **I87** | 2026-12-24 | Créer un quiz « 2027 » pour le réveillon, tourné vers les événements attendus de l’année : surtout culture (films, séries, jeux vidéo), plus sport et société. | Demande auteur | Actif |
 | **I88** | 2026-12-24 | Un quiz classique sur les jeux vidéo, avec beaucoup d’images et de vidéos : reconnaître le jeu, l’année de sortie, le studio, culture générale du jeu vidéo. | Demande auteur | Actif |
+| **I89** | 2026-12-24 | Créer un quiz « observation » : une scène fixe ou vidéo, puis une ou plusieurs questions pour voir ce que chacun a retenu, de l’évidence à la couleur d’un objet au fond. Ludique, fun, jouable par les enfants. | Demande auteur | Actif |
 
 ---
 
@@ -250,6 +251,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D144** | 2026-12-24 | Dernier Buzz prêt pour la soirée (I85) | Lien dans l’en-tête du Studio, écrans TV sans débordement de 4 à 15 joueurs, inscription de dernière seconde prise en compte, téléphone gardé éveillé. | Adopté |
 | **D145** | 2026-12-24 | Bots dans tous les modes live (I86) | Casual et Compétitif ajoutables aux quiz en training, au blind test oral, à Dernier Buzz et aux deux mini-jeux. Simulation locale hors Jokers. Étend D129. | Adopté |
 | **D147** | 2026-12-24 | Univers `jeux_video` & pack « 🎮 Jeux Vidéo — Le Grand Quiz (20 manches) » (I88) | 9 extraits vidéo, 9 images, 2 Blind Tests. 15 héros de jeux en avatars (`jv_*`). | Adopté |
+| **D149** | 2026-12-24 | « 👀 Œil de lynx », scènes animées tirées au sort (I89) | Scène dessinée 15 s ou 9 s, rideau, puis trois questions de plus en plus fines. QCM live temporaire sur le modèle de D143, avec pictogrammes. | Adopté |
 
 ---
 
@@ -266,6 +268,16 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-24 — D149 — Œil de lynx, le quiz d’observation
+
+- **Contexte.** I89. Dans les quiz existants, l’image reste affichée pendant la question : rien à mémoriser. L’auteur a précisé « ludique, fun » sans trancher la source des scènes, le nombre de questions ni l’âge des enfants. Les choix ci-dessous sont donc proposés par l’agent et restent à confirmer.
+- **Scènes.** Dessins SVG originaux animés dans six lieux. Animaux, pulls, chapeaux absurdes, objets, élément coloré du fond et objets à compter sont tirés au sort. Un intrus traverse l’écran, un personnage fait un salto, un autre dort, un troisième tire la langue. L’auteur peut donc jouer aussi, et le corrigé est toujours exact.
+- **Déroulé.** Rideau 3 s, scène 15 s (Tranquille, 4 personnages) ou 9 s (Coriace, 6 personnages), rideau, puis trois questions 🐣 🦊 🦉. Les téléphones taisent la question pendant la scène. Le serveur refuse une réponse envoyée avant les choix.
+- **Révélation.** Entre deux questions d’une scène, seul le sujet passe sous le projecteur. La scène entière ne revient qu’à la troisième, sinon elle donnerait les réponses suivantes. Une TV rechargée ne rejoue pas la scène.
+- **Enfants.** Pictogramme devant chaque réponse. Fond neutre quand les réponses sont des couleurs (une pastille rouge sur un bouton bleu piège tout le monde). Orange n’est jamais proposé avec rouge ou jaune.
+- **Technique.** `reveal_cover_url` porte la référence de la scène (`scene:…`), dont le serveur tire la question et la TV le dessin. Aucune migration. Même route, mêmes Jokers et mêmes bots que les autres générateurs.
+- **Alternatives laissées ouvertes.** Extraits de films ou photos (jouables une seule fois, chaque détail à vérifier image par image), nombre de questions réglable, lecture des questions à voix haute.
 
 ### 2026-12-24 — D147 — Quiz Jeux vidéo
 

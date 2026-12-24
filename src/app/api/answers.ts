@@ -16,10 +16,10 @@ const refused = (reason: 'invalid' | 'closed' | 'early' | 'error'): AnswerResult
 
 const loadGame = (db: Db, gameId: string) =>
   db.from('quiz_games')
-    .select('*,quiz_sets(name,description,avatar_theme,quiz_questions(id,order,is_disabled,audio_duration_sec))')
+    .select('*,quiz_sets(name,description,avatar_theme,quiz_questions(id,order,is_disabled,audio_duration_sec,reveal_cover_url))')
     .eq('id', gameId).maybeSingle()
 
-const playable = (rows: { id: string; order: number; is_disabled?: boolean; audio_duration_sec: number }[]) =>
+const playable = (rows: { id: string; order: number; is_disabled?: boolean; audio_duration_sec: number; reveal_cover_url: string | null }[]) =>
   rows.filter((q) => !q.is_disabled).sort((a, b) => a.order - b.order)
 
 const durationOf = (q: { audio_duration_sec: number }) =>
@@ -70,7 +70,7 @@ export async function answerLive(
 
   // Temps écoulé vu du serveur depuis l'apparition des choix. Les écrans la reçoivent un peu plus tard.
   const since = game.round_started_at
-    ? Date.now() - Date.parse(game.round_started_at) - getChoiceRevealMs(resolveAvatarTheme(game.quiz_sets))
+    ? Date.now() - Date.parse(game.round_started_at) - getChoiceRevealMs(resolveAvatarTheme(game.quiz_sets), question.reveal_cover_url)
     : null
   if (since !== null && since < -1000) return refused('early')
   const elapsed = boundedElapsed(input.elapsed, since)

@@ -1,0 +1,44 @@
+/* Œil de lynx : animations des scènes (TV seulement). */
+.obs-sway, .obs-wave, .obs-nod, .obs-blink, .obs-tongue, .obs-zzz, .obs-flip, .obs-bounce, .obs-flap,
+.obs-float, .obs-rock, .obs-halo, .obs-twinkle, .obs-lights { transform-box: fill-box; transform-origin: center; }
+.obs-sway { transform-origin: 50% 100%; animation: obs-sway 1.5s ease-in-out infinite alternate; }
+.obs-wave { transform-origin: 50% 100%; animation: obs-wave .9s ease-in-out infinite alternate; }
+.obs-nod { transform-origin: 50% 90%; animation: obs-nod 2.4s ease-in-out infinite alternate; }
+.obs-blink { animation: obs-blink 3.7s infinite; }
+.obs-tongue { transform-origin: 50% 0; animation: obs-tongue .35s ease-in-out infinite alternate; }
+.obs-zzz { animation: obs-zzz 2s ease-in-out infinite; }
+.obs-flip { animation: obs-flip 1.3s cubic-bezier(.4, 0, .5, 1) var(--obs-flip, 6s) both; }
+.obs-cross { animation: obs-cross 3.6s linear var(--obs-gag, 3s) both; }
+.obs-bounce { animation: obs-bounce .4s ease-in-out infinite alternate; }
+.obs-flap { animation: obs-flap .16s linear infinite alternate; }
+.obs-float { animation: obs-float 2.6s ease-in-out infinite alternate; }
+.obs-rock { transform-origin: 50% 100%; animation: obs-sway 2.2s ease-in-out infinite alternate; }
+.obs-halo { animation: obs-halo .7s ease-in-out infinite alternate; }
+.obs-twinkle { animation: obs-twinkle 1s ease-in-out infinite alternate; }
+.obs-lights { transform-origin: 50% 0; animation: obs-lights 2s ease-in-out infinite alternate; }
+.obs-snow { animation: obs-snow 16s linear infinite; }
+.obs-pop { animation: obs-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+@keyframes obs-sway { from { transform: rotate(-1.6deg) scaleY(.985); } to { transform: rotate(1.6deg) scaleY(1.015); } }
+@keyframes obs-wave { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes obs-nod { from { transform: rotate(-3deg); } to { transform: translateY(9px) rotate(9deg); } }
+@keyframes obs-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes obs-tongue { from { transform: scaleY(.7); } to { transform: scaleY(1.25); } }
+@keyframes obs-zzz { from { transform: translate(0, 12px); opacity: .5; } 50% { opacity: 1; } to { transform: translate(10px, -14px); opacity: .5; } }
+@keyframes obs-flip { 0% { transform: none; } 12% { transform: scaleY(.86); } 50% { transform: translateY(-190px) rotate(180deg); } 88% { transform: rotate(360deg) scaleY(.88); } 100% { transform: rotate(360deg); } }
+@keyframes obs-cross { from { transform: translate(-260px, 330px); } to { transform: translate(1860px, 330px); } }
+@keyframes obs-bounce { from { transform: translateY(16px) rotate(-7deg); } to { transform: translateY(-22px) rotate(7deg); } }
+@keyframes obs-flap { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+@keyframes obs-float { from { transform: translateY(-9px); } to { transform: translateY(9px); } }
+@keyframes obs-halo { from { transform: scale(.94); } to { transform: scale(1.06); } }
+@keyframes obs-twinkle { from { opacity: .35; } to { opacity: 1; } }
+@keyframes obs-lights { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes obs-snow { from { transform: translateY(0); } to { transform: translateY(900px); } }
+@keyframes obs-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Le gag et le salto restent : ils portent des réponses. Le reste se fige. */
+@media (prefers-reduced-motion: reduce) {
+  .obs-sway, .obs-wave, .obs-nod, .obs-blink, .obs-tongue, .obs-zzz, .obs-flap, .obs-float, .obs-rock,
+  .obs-halo, .obs-twinkle, .obs-lights, .obs-snow, .obs-bounce, .obs-pop { animation: none; }
+}
+@keyframes obs-time { from { transform: scaleX(1); } to { transform: scaleX(0); } }

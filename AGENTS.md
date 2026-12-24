@@ -31,7 +31,7 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
    À chaque nouvelle décision `Dxx`, se demander si elle crée, change ou rend caduque une règle de travail durable (commande, convention, invariant, piège connu). Si oui, mettre à jour `AGENTS.md` **dans le même tour de travail**, sans attendre une révision d'ensemble ; une règle caduque est corrigée ou retirée, pas laissée en place.
    Dans tous les cas, avancer le marqueur ci-dessous jusqu'à la dernière décision relue. `npm test` échoue tant qu'une décision de `DECISIONS.md` est plus récente que ce marqueur.
 
-   **Dernière revue d'AGENTS.md : D147**
+   **Dernière revue d'AGENTS.md : D149**
 
 ---
 
@@ -93,6 +93,8 @@ Avant toute modification de schéma, d'interface ou de logique de jeu, lire :
 ---
 
 ## 5. Packs de questions
+
+- **Œil de lynx (D149)**. Tirage `observe_mix`, trois questions par scène, mêmes règles que les tirages ci-dessous. `src/observation/scene.ts` déduit la scène **et** la question de la référence rangée dans `reveal_cover_url` : garder ce fichier sans import, déterministe, et ne pas y changer l’ordre des tirages sans relancer les tests. Lire le délai avant les choix avec `getChoiceRevealMs(themeId, reveal_cover_url)`, y compris côté serveur. Ne jamais remontrer la scène entière avant la troisième question. Tout objet à compter ou à reconnaître reste dans le cadre 1600×900, sans recadrage. Vérifier avec `npm test` et `npx playwright test tests/e2e/observation.spec.ts`.
 
 - **Culture générale et Défi logique (D141–D143)**. Tirages serveur `culture_mix` et `logic_mix` réservés au live training, hors éditeur, solo et synchronisation. Garder les sources des faits dans `GENERATEURS.md`. Équilibrer les thèmes par niveau et conserver la progression des énigmes. Pour ces QCM seuls, `reveal_artist` annonce le thème ou palier, `reveal_title` explique la solution uniquement à la révélation. Vérifier avec `npx playwright test tests/e2e/quiz-mix.spec.ts`.
 

@@ -730,6 +730,7 @@ export default function HostDashboardPage() {
           <div className="grid gap-5 lg:grid-cols-2 items-start">
             <QuizStudio kind="culture_mix" />
             <QuizStudio kind="logic_mix" />
+            <QuizStudio kind="observe_mix" />
           </div>
 
           {quizSets.length > 0 && <PlateauStudio sets={quizSets} />}

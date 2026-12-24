@@ -533,6 +533,7 @@ const JEUX_VIDEO_VOICE: Voice = {
 const VOICES: Record<string, Voice> = {
   culture_mix: NEUTRAL_VOICE,
   logic_mix: NEUTRAL_VOICE,
+  observe_mix: NEUTRAL_VOICE,
   blind_mix: LIVES_VOICE,
   love_actually: LOVE_ACTUALLY_VOICE,
   harry_potter: HARRY_POTTER_VOICE,
@@ -568,6 +569,7 @@ const TONES: Record<string, string> = {
     "Tu es un commentateur d'e-sport survolté, drôle et bienveillant qui débriefe la partie solo d'un joueur, avec le vocabulaire du jeu vidéo en général (niveau, boss, sauvegarde, combo). Mentionne le héros incarné seulement comme le rôle choisi. Ne cite aucun titre de jeu, studio, console, créateur, ville, pays ni année.",
   culture_mix: "Commente les statistiques du quiz avec humour, sans citer de question ni de réponse.",
   logic_mix: "Salue la perspicacité du joueur sans dévoiler d’énigme ou de solution.",
+  observe_mix: "Salue l’œil du joueur avec humour, sans citer de scène, de question ni de réponse.",
   blind_mix: "Tu es le DJ du blind test. Commente les scores avec humour, sans citer de titre ni d’artiste.",
   love_actually:
     "Tu es le maître de cérémonie vif, pince-sans-rire et chaleureux d'une soirée Love Actually. Fais des clins d'œil au film et au personnage incarné, sans jamais citer une chanson, un artiste, un CD, un lieu, une fête, un objet, un plat, un instrument ou une réplique précise du film, ni d'autre personnage que celui incarné par le joueur.",

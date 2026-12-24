@@ -48,7 +48,7 @@ const check = (res) => {
 }
 
 const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'))
-const temporaryThemes = ['blind_mix', 'culture_mix', 'logic_mix']
+const temporaryThemes = ['blind_mix', 'culture_mix', 'logic_mix', 'observe_mix']
 if (temporaryThemes.includes(pack.avatar_theme)) throw Error('Univers réservé aux tirages temporaires')
 for (const [i, q] of pack.questions.entries()) {
   const correct = q.choices.filter((c) => c.is_correct).length
