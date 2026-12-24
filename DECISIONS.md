@@ -96,6 +96,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I85** | 2026-12-24 | Fiabiliser les derniers modes, surtout Dernier Buzz (accès, règles, durée), sans effet de bord sur les quiz classiques, pour la soirée de Noël. | Demande auteur | Actif |
 | **I86** | 2026-12-24 | Pouvoir tester Dernier Buzz, puis tous les modes de jeu, avec les deux bots Casual et Compétitif. | Demande auteur | Actif |
 | **I87** | 2026-12-24 | Créer un quiz « 2027 » pour le réveillon, tourné vers les événements attendus de l’année : surtout culture (films, séries, jeux vidéo), plus sport et société. | Demande auteur | Actif |
+| **I88** | 2026-12-24 | Un quiz classique sur les jeux vidéo, avec beaucoup d’images et de vidéos : reconnaître le jeu, l’année de sortie, le studio, culture générale du jeu vidéo. | Demande auteur | Actif |
 
 ---
 
@@ -248,6 +249,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D143** | 2026-12-23 | Tirages du Studio | QCM live temporaires avec historique local et Jokers facultatifs, sur le modèle de D125. | Adopté |
 | **D144** | 2026-12-24 | Dernier Buzz prêt pour la soirée (I85) | Lien dans l’en-tête du Studio, écrans TV sans débordement de 4 à 15 joueurs, inscription de dernière seconde prise en compte, téléphone gardé éveillé. | Adopté |
 | **D145** | 2026-12-24 | Bots dans tous les modes live (I86) | Casual et Compétitif ajoutables aux quiz en training, au blind test oral, à Dernier Buzz et aux deux mini-jeux. Simulation locale hors Jokers. Étend D129. | Adopté |
+| **D147** | 2026-12-24 | Univers `jeux_video` & pack « 🎮 Jeux Vidéo — Le Grand Quiz (20 manches) » (I88) | 9 extraits vidéo, 9 images, 2 Blind Tests. 15 héros de jeux en avatars (`jv_*`). | Adopté |
 
 ---
 
@@ -264,6 +266,17 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-24 — D147 — Quiz Jeux vidéo
+
+- **Contexte.** I88. Le jeu vidéo n’avait que deux questions dans Pop Culture et une dans Rétro 2026, non reprises ici.
+- **Pack.** `packs/jeux-video.json`, 20 manches à la cadence classique (5 s + 30 s), de la manette à trois branches à Elden Ring. Quatre familles : reconnaître un jeu ou une console, dater une sortie, nommer un studio ou son pays, anecdotes.
+- **Faits.** Contrôlés sur Wikipédia (dates, studios, créateurs, Grammy de *Baba Yetu*, fouilles d’Alamogordo en 2014). Pas de source écrite relue pour la ruée de Central Park : datée d’après les vidéos de l’époque.
+- **Extraits.** Fenêtres choisies sur les vignettes YouTube : ni titre du jeu, ni date, ni logo de studio quand c’est la réponse.
+- **Images.** Hébergées dans `quiz-media/packs/jeux-video/`. Photos Wikimedia Commons (Evan-Amos pour les consoles, fouilles d’Alamogordo en CC BY 2.0, Pac-Man en CC BY 3.0) et captures des pages Steam. Le nom de la Dreamcast est flouté.
+- **Avatars.** Visuels officiels des personnages, comme les photos de films de D34, sur fond uni. Aucun ne contient une réponse.
+- **Limite des tests.** Dans Chrome piloté par Playwright, YouTube ne charge rien au-delà de la première minute d’une vidéo : l’extrait reste noir, y compris pour les anciens packs. Ces extraits se lancent dans un navigateur normal.
+- **Alternative écartée.** Réutiliser l’univers `pop_culture`, dont les avatars sont surtout des acteurs et des chanteurs.
 
 ### 2026-12-24 — D145 — Bots dans tous les modes live
 

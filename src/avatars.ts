@@ -591,6 +591,47 @@ export const DISNEY_AVATARS: AvatarCharacter[] = [
   disneyIcon('ds_halle', 'Halle Bailey', 'Voix cristalline et rêves tout près des vagues', '🐚'),
 ]
 
+// Univers Jeux vidéo (D147) : 15 héros de jeux, visuels officiels recadrés sur fond uni.
+// Aucune réponse du pack dans les noms ou sous-titres.
+const JEUX_VIDEO_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/jeux-video'
+
+function gameHero(
+  id: string,
+  name: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor: '',
+    tagline,
+    emoji,
+    accent: 'from-indigo-500 to-emerald-500 border-emerald-300',
+    imageUrl: `${JEUX_VIDEO_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `jv_` : aucune collision avec les autres univers
+export const JEUX_VIDEO_AVATARS: AvatarCharacter[] = [
+  gameHero('jv_mario', 'Mario', 'Plombier de métier, mais on ne l’a jamais vu réparer un évier', '🍄'),
+  gameHero('jv_peach', 'Princesse Peach', 'Change de château plus souvent que de robe', '👑'),
+  gameHero('jv_yoshi', 'Yoshi', 'Avale tout ce qui passe et ne s’excuse jamais', '🦖'),
+  gameHero('jv_bowser', 'Bowser', 'Grand romantique, très mauvais perdant', '🐢'),
+  gameHero('jv_dk', 'Donkey Kong', 'La cravate, oui. Le pantalon, non', '🦍'),
+  gameHero('jv_kirby', 'Kirby', 'Une boule rose à l’appétit franchement inquiétant', '🌸'),
+  gameHero('jv_sonic', 'Sonic', 'Arrivé avant même que la partie commence', '💨'),
+  gameHero('jv_lara', 'Lara Croft', 'Visite les musées par le toit', '🏺'),
+  gameHero('jv_samus', 'Samus Aran', 'Chasse la prime en armure, même en plein été', '🚀'),
+  gameHero('jv_ellie', 'Ellie', 'Guitare, blagues nulles et survie en forêt', '🎸'),
+  gameHero('jv_snake', 'Solid Snake', 'Invisible sous son carton de déménagement', '📦'),
+  gameHero('jv_cloud', 'Cloud Strife', 'Épée géante, coiffure assortie', '⚔️'),
+  gameHero('jv_geralt', 'Geralt de Riv', 'Doit sauver le monde, préfère une partie de cartes', '🐺'),
+  gameHero('jv_kratos', 'Kratos', 'Papa sévère, dossier chargé avec les dieux', '🪓'),
+  gameHero('jv_chief', 'Master Chief', 'N’enlève jamais son casque, même à table', '🪖'),
+]
+
 export const DEFAULT_AVATAR_THEME = 'love_actually'
 
 export const AVATAR_THEMES: Record<
@@ -659,6 +700,11 @@ export const AVATAR_THEMES: Record<
     label: '🏰 Disney (15 stars & créateurs)',
     avatars: DISNEY_AVATARS,
   },
+  jeux_video: {
+    id: 'jeux_video',
+    label: '🕹️ Jeux vidéo (15 héros)',
+    avatars: JEUX_VIDEO_AVATARS,
+  },
 }
 
 /**
@@ -679,6 +725,7 @@ export function resolveAvatarTheme(
   if (/ann[eé]es?\s*2000/i.test(set?.name ?? '')) return 'annees_2000'
   if (/marques|culture\s*pub/i.test(set?.name ?? '')) return 'marques'
   if (/disney/i.test(set?.name ?? '')) return 'disney'
+  if (/jeux?\s+vid[eé]o/i.test(set?.name ?? '')) return 'jeux_video'
   return DEFAULT_AVATAR_THEME
 }
 

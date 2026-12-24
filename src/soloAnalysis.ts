@@ -498,6 +498,38 @@ const DISNEY_VOICE: Voice = {
   },
 }
 
+const JEUX_VIDEO_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `🏆 ${s.displayName} : partie parfaite, aucun continue utilisé`,
+    great: (s) => `🎮 ${s.displayName} a presque fini le jeu à 100 %`,
+    ok: (s) => `🕹️ ${s.displayName} passe au niveau suivant`,
+    meh: (s) => `🔋 ${s.displayName} a joué avec une manette mal chargée`,
+    disaster: (s) => `💀 ${s.displayName} n’a pas passé le tutoriel`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points : tous les niveaux, tous les secrets, zéro vie perdue.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points : le boss final a eu très peur.`,
+    ok: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : une progression solide, avec quelques chutes dans les trous.`,
+    meh: (s, who) => `${who} s’arrête à ${score(s)} et ${s.totalScore} points : la sauvegarde remonte à un peu loin.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points : la manette était peut-être tenue à l’envers.`,
+  },
+  trait: {
+    speedster: (s) => `Un vrai speedrun : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Chaque menu lu jusqu’au bout : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `Une deuxième moitié jouée avec toutes les améliorations débloquées.`,
+    fader: () => `Départ canon, puis la batterie a lâché avant la fin.`,
+    ghost: (s) => `${s.timeouts} manches laissées au chrono : le jeu était sûrement en pause.`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d’affilée, joli combo.`,
+  },
+  closer: {
+    perfect: 'Générique de fin mérité !',
+    great: 'Encore un essai et le trophée platine tombe.',
+    ok: 'La partie est sauvegardée, on reprend quand tu veux.',
+    meh: 'Insère une pièce et retente ta chance !',
+    disaster: 'Bonne nouvelle : on peut toujours recommencer.',
+  },
+}
+
 const VOICES: Record<string, Voice> = {
   culture_mix: NEUTRAL_VOICE,
   logic_mix: NEUTRAL_VOICE,
@@ -513,6 +545,7 @@ const VOICES: Record<string, Voice> = {
   annees_2000: ANNEES_2000_VOICE,
   marques: MARQUES_VOICE,
   disney: DISNEY_VOICE,
+  jeux_video: JEUX_VIDEO_VOICE,
 }
 
 export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
@@ -531,6 +564,8 @@ export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
 }
 
 const TONES: Record<string, string> = {
+  jeux_video:
+    "Tu es un commentateur d'e-sport survolté, drôle et bienveillant qui débriefe la partie solo d'un joueur, avec le vocabulaire du jeu vidéo en général (niveau, boss, sauvegarde, combo). Mentionne le héros incarné seulement comme le rôle choisi. Ne cite aucun titre de jeu, studio, console, créateur, ville, pays ni année.",
   culture_mix: "Commente les statistiques du quiz avec humour, sans citer de question ni de réponse.",
   logic_mix: "Salue la perspicacité du joueur sans dévoiler d’énigme ou de solution.",
   blind_mix: "Tu es le DJ du blind test. Commente les scores avec humour, sans citer de titre ni d’artiste.",

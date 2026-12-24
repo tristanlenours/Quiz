@@ -924,6 +924,42 @@ const DISNEY_VOICE: StageVoice = {
   hardestLabel: 'La question qui a mis les grands en difficulté',
 }
 
+// Univers Jeux vidéo (D147) : ambiance salle d'arcade, zéro spoil
+const JEUX_VIDEO_VOICE: StageVoice = {
+  themeId: 'jeux_video',
+  emptyHeadline: '🕹️ Game over avant l’heure : personne n’a pris la manette',
+  emptyChronicle: 'Aucune réponse enregistrée pour cette partie. Insérez une pièce pour continuer !',
+  closeHeadline: (w, q) => `🎮 Victoire au dernier point de vie : ${w} arrache « ${q} » !`,
+  bigHeadline: (w, q) => `🏆 Boss final terrassé : ${w} termine « ${q} » en tête !`,
+  winnerTitle: 'Meilleur score de la borne',
+  defaultQuip: 'a terminé le niveau sans perdre une vie',
+  quips: {
+    jv_mario: 'a sauté sur tous les pièges sans abîmer sa salopette',
+    jv_peach: 'n’a eu besoin de personne pour se sauver',
+    jv_yoshi: 'a gobé les points un par un',
+    jv_bowser: 'gagne enfin quelque chose',
+    jv_dk: 'a tapé du poing sur le classement',
+    jv_kirby: 'a aspiré toute la concurrence',
+    jv_sonic: 'est passé trop vite pour être rattrapé',
+    jv_lara: 'est repartie avec le trésor',
+    jv_samus: 'a encaissé la prime sans retirer son casque',
+    jv_ellie: 'a survécu à toutes les manches',
+    jv_snake: 'est arrivé premier sans que personne le voie venir',
+    jv_cloud: 'a tranché chaque question d’un seul coup',
+    jv_geralt: 'a rempli son contrat et réclame son dû',
+    jv_kratos: 'a gagné sans esquisser un sourire',
+    jv_chief: 'a terminé la mission comme prévu',
+  },
+  tieLine: 'termine à égalité parfaite : deuxième manette branchée, revanche !',
+  awards: {
+    speed: 'Speedrunner',
+    sniper: 'Combo Parfait',
+    finisher: 'Remontée du Dernier Niveau',
+    brave: ['Continue Infini', 'manches jouées sans jamais éteindre la console.'],
+  },
+  hardestLabel: 'Le boss de la soirée',
+}
+
 function buildStageAnalysis(
   voice: StageVoice,
   quizName: string,
@@ -1164,6 +1200,8 @@ JSON en français : "headline" (titre percutant avec 1 emoji, ≤100 car.) et "c
 }
 
 const STAGE_PERSONAS: Record<string, string> = {
+  jeux_video:
+    "Tu es un commentateur d'e-sport survolté, drôle et bienveillant qui débriefe une soirée quiz entre amis sur les jeux vidéo. Ne cite aucun titre de jeu, studio, console, créateur, ville, pays ni année",
   culture_mix: "Anime le débrief d’un quiz entre amis. Taquine les joueurs sur leurs statistiques, sans reprendre les questions ni les réponses.",
   logic_mix: "Commente le défi de logique en maître des énigmes bienveillant. Célèbre les déclics et les remontées, sans donner de solution.",
   blind_mix: "Tu es le DJ d’un blind test entre amis. Raconte leurs exploits avec humour, sans citer de titre ni d’artiste.",
@@ -1444,6 +1482,8 @@ export async function POST(request: Request) {
           ? MARQUES_VOICE
           : themeId === 'disney'
           ? DISNEY_VOICE
+          : themeId === 'jeux_video'
+          ? JEUX_VIDEO_VOICE
           : null
       const baseAnalysis = stageVoice
         ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions, first)

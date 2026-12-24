@@ -219,6 +219,47 @@ test('1 quinquies. Pack « 🎄 La Noëlle — Le Quiz des Films de Noël (10 ma
   }
 })
 
+test('1 sexies. Pack « 🎮 Jeux Vidéo — Le Grand Quiz » : 20 manches, médias valides, avatars sans réponse (D147)', async () => {
+  const { data: sets, error } = await supabase
+    .from('quiz_sets')
+    .select('*, questions:quiz_questions(*, choices:quiz_choices(*))')
+    .eq('avatar_theme', 'jeux_video')
+    .ilike('name', '%Jeux Vidéo — Le Grand Quiz%')
+
+  assert.ifError(error)
+  assert.equal(sets?.length, 1, 'Le pack Jeux Vidéo doit exister une seule fois en base')
+  const questions = sets[0].questions.filter((q) => !q.is_disabled)
+  assert.equal(questions.length, 20)
+  assert.equal(questions.filter((q) => q.video_url).length, 9, '9 extraits vidéo')
+  assert.equal(questions.filter((q) => q.image_url).length, 9, '9 images')
+  assert.equal(questions.filter((q) => q.question_type === 'blind_test' && q.audio_url && q.reveal_title).length, 2)
+  for (const q of questions) {
+    assert.equal(q.choices.length, 4, `Question "${q.body}" doit avoir 4 choix`)
+    assert.equal(q.choices.filter((c) => c.is_correct).length, 1, `Question "${q.body}" : 1 bonne réponse`)
+  }
+
+  const { JEUX_VIDEO_AVATARS } = await import('../src/avatars.ts')
+  assert.equal(JEUX_VIDEO_AVATARS.length, 15, '15 avatars (D35)')
+  const fold = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const answers = questions
+    .flatMap((q) => q.choices.filter((c) => c.is_correct).map((c) => fold(c.body)))
+    .filter((a) => a.length >= 4)
+  for (const a of JEUX_VIDEO_AVATARS) {
+    const text = fold(`${a.name} ${a.tagline}`)
+    for (const answer of answers) assert.ok(!text.includes(answer), `L'avatar ${a.id} dévoile « ${answer} »`)
+  }
+  const urls = [
+    ...questions.flatMap((q) => [q.image_url, q.audio_url, q.reveal_cover_url]),
+    ...JEUX_VIDEO_AVATARS.map((a) => a.imageUrl),
+  ].filter(Boolean)
+  await Promise.all(
+    urls.map(async (url) => {
+      const res = await fetch(url, { method: 'HEAD' })
+      assert.equal(res.status, 200, `Média inaccessible : ${url}`)
+    })
+  )
+})
+
 test('2. Pack « 🎄 Love Actually — Le Warm-Up (5 manches) » : présence en base, couverture multi-formats et médias valides', async () => {
   const { data: sets, error } = await supabase
     .from('quiz_sets')
@@ -573,7 +614,7 @@ test('9. Commentaire solo (D66) : statistiques individuelles, repli déterminist
     [990, 980, 970, 960, 0, null, null, 0],
     [0, null, 0, null, 0, null, 0, null],
   ]
-  for (const themeId of ['love_actually', 'harry_potter', 'retro_2026', 'lives', 'scenes_films', 'la_noelle', 'inconnu']) {
+  for (const themeId of ['love_actually', 'harry_potter', 'retro_2026', 'lives', 'scenes_films', 'la_noelle', 'jeux_video', 'inconnu']) {
     const secrets = (sets ?? [])
       .filter((s) => s.avatar_theme === themeId && !/^E2E/.test(s.name))
       .flatMap((s) =>

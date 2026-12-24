@@ -1,0 +1,628 @@
+{
+  "name": "🎮 Jeux Vidéo — Le Grand Quiz (20 manches)",
+  "description": "20 manches de culture jeu vidéo : 9 extraits vidéo, 9 images et 2 Blind Tests. Reconnaître le jeu, sa date de sortie, son studio, ses créateurs.",
+  "mode": "mixed",
+  "avatar_theme": "jeux_video",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "quiz",
+      "body": "🎮 À quelle console appartient cette drôle de manette à trois branches ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/jeux-video/manette-trois-branches.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "GameCube",
+          "is_correct": false
+        },
+        {
+          "body": "Super Nintendo",
+          "is_correct": false
+        },
+        {
+          "body": "Nintendo 64",
+          "is_correct": true
+        },
+        {
+          "body": "Wii",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l'extrait ! Quel studio a créé Crash Bandicoot, bien avant Uncharted et The Last of Us ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 40,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=GsWCNxNS3qs",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Naughty Dog",
+          "is_correct": true
+        },
+        {
+          "body": "Insomniac Games",
+          "is_correct": false
+        },
+        {
+          "body": "Rare",
+          "is_correct": false
+        },
+        {
+          "body": "Sucker Punch",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "👻 En quelle année Pac-Man débarque-t-il dans les salles d'arcade ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/jeux-video/labyrinthe.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "1972",
+          "is_correct": false
+        },
+        {
+          "body": "1976",
+          "is_correct": false
+        },
+        {
+          "body": "1985",
+          "is_correct": false
+        },
+        {
+          "body": "1980",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l'extrait ! Un joueur fonce sans attendre le plan et fait massacrer toute son équipe. Dans quel jeu ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 70,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=mLyOj_QD4a4",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Diablo II",
+          "is_correct": false
+        },
+        {
+          "body": "World of Warcraft",
+          "is_correct": true
+        },
+        {
+          "body": "Guild Wars",
+          "is_correct": false
+        },
+        {
+          "body": "EverQuest",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "quiz",
+      "body": "🌾 Combien de personnes ont développé Stardew Valley avant sa sortie en 2016 ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/jeux-video/ferme-pixels.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Une seule",
+          "is_correct": true
+        },
+        {
+          "body": "Quatre",
+          "is_correct": false
+        },
+        {
+          "body": "Une trentaine",
+          "is_correct": false
+        },
+        {
+          "body": "Plus de cent",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l'extrait ! En quelle année est sorti ce Zelda, « Breath of the Wild » ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 60,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=vumJiWdxQSs",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "2013",
+          "is_correct": false
+        },
+        {
+          "body": "2015",
+          "is_correct": false
+        },
+        {
+          "body": "2017",
+          "is_correct": true
+        },
+        {
+          "body": "2020",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test : de quel jeu vient ce thème épique ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e1/f6/74/e1f6743e-3def-9555-70c6-669174974dc8/mzaf_15684803984770121721.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Dragonborn (The Elder Scrolls V: Skyrim)",
+      "reveal_artist": "Jeremy Soule",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bb/06/ea/bb06eaa5-9500-d663-a31c-1a8c19f68f19/093155117877_cover.jpg/600x600bb.jpg",
+      "choices": [
+        {
+          "body": "The Witcher 3",
+          "is_correct": false
+        },
+        {
+          "body": "Dark Souls",
+          "is_correct": false
+        },
+        {
+          "body": "God of War",
+          "is_correct": false
+        },
+        {
+          "body": "Skyrim",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "🔢 Complétez le mythique code Konami : ↑ ↑ ↓ ↓ ← → ← → … ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/jeux-video/manette-code.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "A, B",
+          "is_correct": false
+        },
+        {
+          "body": "B, A",
+          "is_correct": true
+        },
+        {
+          "body": "Select, Start",
+          "is_correct": false
+        },
+        {
+          "body": "A, A",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l'extrait ! Été 2016, Central Park est envahi en pleine nuit. À cause de quel jeu mobile ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=MLdWbwQJWI0",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Pokémon GO",
+          "is_correct": true
+        },
+        {
+          "body": "Candy Crush",
+          "is_correct": false
+        },
+        {
+          "body": "Fortnite",
+          "is_correct": false
+        },
+        {
+          "body": "Clash Royale",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "🗼 Le Paris de la Révolution française : dans quel épisode d'Assassin's Creed ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/jeux-video/toits.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Syndicate",
+          "is_correct": false
+        },
+        {
+          "body": "Revelations",
+          "is_correct": false
+        },
+        {
+          "body": "Black Flag",
+          "is_correct": false
+        },
+        {
+          "body": "Unity",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l'extrait ! En quelle année est sorti Doom, pionnier du jeu de tir ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 9,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=7za3G1lKCTk",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "1989",
+          "is_correct": false
+        },
+        {
+          "body": "1993",
+          "is_correct": true
+        },
+        {
+          "body": "1998",
+          "is_correct": false
+        },
+        {
+          "body": "2001",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "🏜️ En 2014, on fouille une décharge du Nouveau-Mexique. Quel jeu Atari, célèbre échec commercial, y cherche-t-on ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/jeux-video/fouilles-desert.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Pong",
+          "is_correct": false
+        },
+        {
+          "body": "Space Invaders",
+          "is_correct": false
+        },
+        {
+          "body": "E.T. l'extra-terrestre",
+          "is_correct": true
+        },
+        {
+          "body": "Pitfall!",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l'extrait ! Ce retournement de situation est une légende de l'e-sport. Sur quel jeu de combat ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 12,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=JzS96auqau0",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Street Fighter III",
+          "is_correct": true
+        },
+        {
+          "body": "Tekken 3",
+          "is_correct": false
+        },
+        {
+          "body": "Mortal Kombat 3",
+          "is_correct": false
+        },
+        {
+          "body": "The King of Fighters '98",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "question_type": "quiz",
+      "body": "🎨 Quel Français a imaginé Rayman, le héros sans bras ni jambes ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/jeux-video/heros-sans-bras.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "David Cage",
+          "is_correct": false
+        },
+        {
+          "body": "Éric Chahi",
+          "is_correct": false
+        },
+        {
+          "body": "Frédérick Raynal",
+          "is_correct": false
+        },
+        {
+          "body": "Michel Ancel",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l'extrait ! Dans quelle ville est installé le studio français de « Clair Obscur: Expedition 33 » ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 48,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=Or5_oQuEIqg",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Lyon",
+          "is_correct": false
+        },
+        {
+          "body": "Montpellier",
+          "is_correct": true
+        },
+        {
+          "body": "Bordeaux",
+          "is_correct": false
+        },
+        {
+          "body": "Annecy",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 15,
+      "question_type": "quiz",
+      "body": "🌀 Quelle est cette machine, toute dernière console de salon fabriquée par Sega ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/jeux-video/derniere-console.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Saturn",
+          "is_correct": false
+        },
+        {
+          "body": "Mega Drive",
+          "is_correct": false
+        },
+        {
+          "body": "Dreamcast",
+          "is_correct": true
+        },
+        {
+          "body": "Master System",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 16,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l'extrait ! De quel pays vient le studio qui a créé « Baldur's Gate 3 » ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 21,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=1T22wNvoNiU",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "La Belgique",
+          "is_correct": true
+        },
+        {
+          "body": "La Pologne",
+          "is_correct": false
+        },
+        {
+          "body": "Le Canada",
+          "is_correct": false
+        },
+        {
+          "body": "La Suède",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 17,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test : première musique de jeu vidéo à gagner un Grammy Award. Pour quel jeu a-t-elle été composée ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/74/61/a8/7461a8a4-3344-9baf-b239-5505266f3de2/mzaf_13595702390112961740.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Baba Yetu (Civilization IV)",
+      "reveal_artist": "Christopher Tin",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f7/01/a2/f701a21c-94a4-3913-8d6f-bc7a5e23f20a/20UMGIM65168.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        {
+          "body": "Age of Empires II",
+          "is_correct": false
+        },
+        {
+          "body": "Journey",
+          "is_correct": false
+        },
+        {
+          "body": "Far Cry 2",
+          "is_correct": false
+        },
+        {
+          "body": "Civilization IV",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "order": 18,
+      "question_type": "quiz",
+      "body": "🧪 Dans Portal, quelle récompense l'intelligence artificielle promet-elle à la fin des tests ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/jeux-video/salle-de-test.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "La liberté",
+          "is_correct": false
+        },
+        {
+          "body": "Un gâteau",
+          "is_correct": true
+        },
+        {
+          "body": "Un million de dollars",
+          "is_correct": false
+        },
+        {
+          "body": "Un robot",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 19,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l'extrait ! Quel studio japonais a créé Elden Ring ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 30,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=E3Huy2cdih0",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Capcom",
+          "is_correct": false
+        },
+        {
+          "body": "Square Enix",
+          "is_correct": false
+        },
+        {
+          "body": "FromSoftware",
+          "is_correct": true
+        },
+        {
+          "body": "PlatinumGames",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

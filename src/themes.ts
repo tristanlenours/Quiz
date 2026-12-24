@@ -418,6 +418,39 @@ const DISNEY_THEME: UniverseTheme = {
   deterministicChronicleLabel: '🏰 Chronique de la soirée Disney',
 }
 
+// Univers Jeux vidéo (D147) : ambiance salle d'arcade, zéro spoil
+const JEUX_VIDEO_THEME: UniverseTheme = {
+  id: 'jeux_video',
+  universe: 'Jeux vidéo',
+  avatars: getThemeAvatars('jeux_video'),
+  pageBg: 'from-indigo-950 via-slate-950 to-emerald-950',
+  hostLobbyBadge: '🕹️ ÉCRAN HÔTE (TV) • LE GRAND QUIZ JEUX VIDÉO',
+  hostLobbyIntro: 'choisissez votre héros avant d’appuyer sur Start',
+  hostLobbyEmpty:
+    '🕹️ Insérez une pièce... Scannez le QR code avec votre téléphone pour choisir votre personnage !',
+  hostLobbyQuote: '« Encore une partie et j’arrête. » 🎮',
+  playerRegisterBadge: '🕹️ Thème Jeux vidéo',
+  playerRegisterMissing: 'Choisis ton héros pour la partie !',
+  playerLobbyBadge: '🕹️ Joueur prêt',
+  lobbyPlaylist: [
+    {
+      title: 'Super Mario Bros. Theme — 8 Bit Era',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/0a/b8/36/0ab836d5-99d5-069c-77ce-1df9604d3582/mzaf_219334530259308148.plus.aac.p.m4a',
+    },
+    {
+      title: 'Halo — Martin O’Donnell & Michael Salvatori',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/91/be/ce/91bece60-0ac9-0cf0-7bd4-17a7392f641b/mzaf_2204161395312214910.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'We Are the Champions — Queen',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ec/8a/77/ec8a776c-64ad-5ce7-4cf4-06d0786bdc24/mzaf_1824142134525694755.plus.aac.p.m4a',
+  },
+  quizModeLabel: '🕹️ Mode Jeux vidéo',
+  debriefBadge: '✨ Le Débrief de la Borne & Trophées',
+  deterministicChronicleLabel: '🕹️ Chronique de la soirée Jeux vidéo',
+}
+
 function generatedTheme(id: Generator): UniverseTheme {
   const { title } = generators[id]
   const logic = id === 'logic_mix'
@@ -467,6 +500,7 @@ const THEMES: Record<string, UniverseTheme> = {
   annees_2000: ANNEES_2000_THEME,
   marques: MARQUES_THEME,
   disney: DISNEY_THEME,
+  jeux_video: JEUX_VIDEO_THEME,
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {
