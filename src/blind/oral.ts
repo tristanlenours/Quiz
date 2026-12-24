@@ -11,6 +11,8 @@ export type OralState = {
   players: Player[]
   hand: string | null
   missed: string[]
+  /** Proposition d’un bot qui a la main, lue par l’arbitre (D145) */
+  said?: string
 }
 
 export type OralView = OralState & {
@@ -30,11 +32,12 @@ export function initialOral(count: number, target: OralState['target'] = 'title'
 
 // La révision inclut les réouvertures du buzzer au sein d’une même manche.
 export function moveOral(s: OralState, me: string, action: string, name = ''): OralState | null {
-  const next = { ...s, revision: s.revision + 1 }
+  const next: OralState = { ...s, revision: s.revision + 1, said: undefined }
   const referee = s.referee?.id === me
   const playing = s.players.some(p => p.id === me)
   if (s.phase === 'lobby') {
     if (action === 'start' && referee && s.players.length) return { ...next, phase: 'open' }
+    if (action === 'leave' && playing) return { ...next, players: s.players.filter(p => p.id !== me) }
     if (!name || playing || referee || s.players.some(p => p.name === name) || s.referee?.name === name) return null
     const player = { id: me, name, score: 0 }
     if (action === 'referee' && !s.referee) return { ...next, referee: player }

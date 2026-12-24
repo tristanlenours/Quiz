@@ -1,6 +1,8 @@
 'use client'
 
 import { studioDb } from '@/studioDb'
+import { usePartyBots, partyBot, createGrooveBots, partyProfile } from '@/partyBots'
+import { BotButtons } from '@/components/BotButtons'
 import { useParams } from 'next/navigation'
 import { getParticipantIdentity, preloadAvatarImages } from '@/avatars'
 import {
@@ -31,7 +33,7 @@ import { ChristmasTree, Garland, Snowfall } from '@/components/GrooveDecor'
 import { Participant, supabase } from '@/types/types'
 import { useQRCode } from 'next-qrcode'
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Confetti from 'react-confetti'
 import useWindowSize from 'react-use/lib/useWindowSize'
 
@@ -51,7 +53,9 @@ export default function HostGroovePage() {
 
   const [pinCode, setPinCode] = useState<string>('')
   const [joinUrl, setJoinUrl] = useState<string>('')
-  const [participants, setParticipants] = useState<Participant[]>([])
+  const [humans, setHumans] = useState<Participant[]>([])
+  const { bots, toggle: toggleBot } = usePartyBots(gameId)
+  const participants = useMemo(() => [...humans, ...bots.map(partyBot)], [humans, bots])
   const [controlMode, setControlMode] = useState<GrooveControlMode>('thumbs')
   const [sensorStatusByPlayer, setSensorStatusByPlayer] = useState<
     Record<string, 'ready' | 'pending'>
@@ -454,7 +458,7 @@ export default function HostGroovePage() {
         .eq('game_id', gameId)
         .order('created_at', { ascending: true })
       if (pData) {
-        setParticipants(pData)
+        setHumans(pData)
         // En phase lobby, synchroniser la liste des coureurs
         if (phaseRef.current === 'lobby') {
           const initial = pData.map(createInitialRacer)
@@ -715,6 +719,19 @@ export default function HostGroovePage() {
     }
   }, [broadcastState, phase, playSfx, syncMusicPlayback])
 
+  // Bots de répétition : mêmes pas et mêmes sanctions que les téléphones (D145)
+  useEffect(() => {
+    if (phase !== 'racing' || !bots.length) return
+    const next = createGrooveBots()
+    const timer = setInterval(() => {
+      for (const racer of racersRef.current) {
+        const step = next(racer, doorStateRef.current, Date.now(), controlModeRef.current)
+        if (step) handlePlayerStep(racer.participantId, step.side, controlModeRef.current, step.amplitude)
+      }
+    }, 40)
+    return () => clearInterval(timer)
+  }, [phase, bots, handlePlayerStep])
+
   // Boucle horloge 200 ms pendant la course (chrono 60 s, sprint final 5 s et synchro manettes)
   useEffect(() => {
     if (phase !== 'racing') return
@@ -761,7 +778,7 @@ export default function HostGroovePage() {
   const chronicle = buildGrooveChronicle(racers)
   const isPocketMode = controlMode === 'pocket'
   const pocketPendingCount = isPocketMode
-    ? participants.filter((p) => sensorStatusByPlayer[p.id] !== 'ready').length
+    ? humans.filter((p) => sensorStatusByPlayer[p.id] !== 'ready').length
     : 0
   const remainingSec = Math.max(0, RACE_DURATION_SEC - elapsedSec)
   const ladyPresent = isLadyPresent(doorState)
@@ -800,6 +817,9 @@ export default function HostGroovePage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-black uppercase tracking-widest">
               📺 PARTY-GAME TV • 10 DOWNING STREET GROOVE
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <BotButtons active={bots} full={participants.length >= 15} onToggle={toggleBot} />
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -984,7 +1004,7 @@ export default function HostGroovePage() {
                   <div className="grid grid-cols-3 xl:grid-cols-4 gap-2">
                     {participants.map((p) => {
                       const id = getParticipantIdentity(p)
-                      const sensorSt = sensorStatusByPlayer[p.id]
+                      const sensorSt = partyProfile(p.id) ? 'ready' : sensorStatusByPlayer[p.id]
                       return (
                         <div
                           key={p.id}

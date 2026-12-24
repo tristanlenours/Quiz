@@ -6,7 +6,7 @@ Page web dédiée aux règles : **`/jokers`** (accessible depuis le Studio Hôte
 
 ## Répéter avec des bots
 
-Dans le Studio, lancez une partie **Jokers**. Sur la TV, ajoutez ou retirez **Casual** et **Compétitif** avant de démarrer. Les deux peuvent jouer seuls ou avec des humains. La TV reste ouverte et l’hôte clôt les Jokers comme d’habitude. Aucun score n’entre dans les records.
+Dans le Studio, lancez une partie **Jokers**. Sur la TV, ajoutez ou retirez **Casual** et **Compétitif** avant de démarrer. Les deux peuvent jouer seuls ou avec des humains. La TV reste ouverte et l’hôte clôt les Jokers comme d’habitude. Aucun score n’entre dans les records. Les deux bots existent aussi dans les autres modes live lancés en training, dans Dernier Buzz et dans les deux mini-jeux, en simulation locale (D145).
 
 Casual hésite et privilégie les aides. Compétitif répond plus vite et vise le leader. Ils peuvent se tromper, utiliser leur stock de Jokers, subir des attaques et jouer leur bouclier à l’aveugle. Le badge TV indique **DeepSeek V4.1** ou **Simulation locale** si le modèle est indisponible. Une demande par manche contient le texte et les quatre propositions. La reconnaissance des médias est simulée.
 

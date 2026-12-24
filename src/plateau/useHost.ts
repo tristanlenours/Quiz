@@ -4,6 +4,8 @@ import { getParticipantIdentity } from '@/avatars'
 import { supabase } from '@/types/types'
 import { advance, Match, pause, play, Player, Program, publicView, secondsLeft, start, storageKey, tick, PLATEAU_SEQUENCE } from './game'
 import { useLink, type Message } from './link'
+import { botPlayer, createBots } from './bots'
+import { profiles, type Profile } from '@/bots'
 
 async function readRoster(id: string): Promise<Player[] | null> {
   const { data } = await supabase.from('quiz_participants').select().eq('game_id',id).order('created_at')
@@ -17,7 +19,10 @@ export function useHost(id: string) {
   const [program,setProgram] = useState<Program>()
   const [pin,setPin] = useState('')
   const [error,setError] = useState('')
-  const [players,setPlayers] = useState<Player[]>([])
+  const [humans,setHumans] = useState<Player[]>([])
+  const [bots,setBots] = useState<Profile[]>([])
+  const [nextBotMove] = useState(()=>createBots())
+  const players = [...humans, ...bots.map(botPlayer)]
   const [match,setMatch] = useState<Match>()
   const [starting,setStarting] = useState(false)
   const [now,setNow] = useState(0)
@@ -56,8 +61,9 @@ export function useHost(id: string) {
   useEffect(()=>{
     const saved = sessionStorage.getItem(storageKey(id))
     if (!saved) return setError('Rouvrez l’onglet où vous avez composé cette soirée.')
-    const { program, match } = JSON.parse(saved) as { program: Program; match?: Match }
+    const { program, match, bots } = JSON.parse(saved) as { program: Program; match?: Match; bots?: Profile[] }
     setProgram(program)
+    setBots(bots ?? [])
     live.current = match
     setMatch(match)
     setNow(Date.now())
@@ -74,7 +80,7 @@ export function useHost(id: string) {
     let disposed = false
     const refresh = async ()=>{
       const roster = await readRoster(id)
-      if (roster && !disposed) setPlayers(roster)
+      if (roster && !disposed) setHumans(roster)
     }
     void refresh()
     const roster = supabase.channel('plateau-lobby:'+id)
@@ -94,12 +100,14 @@ export function useHost(id: string) {
       const m = live.current
       if (m && m.phase!=='podium') {
         setNow(time)
-        commit(tick(m,time))
+        const next = tick(m,time)
+        const move = nextBotMove(next,time)
+        commit(move ? play(next,move,time) : next)
       }
       if (time-lastSent.current >= 950) publish(live.current)
     },100)
     return ()=>clearInterval(timer)
-  },[pin,online,publish,commit])
+  },[pin,online,publish,commit,nextBotMove])
 
   async function launch() {
     if (!program || !players.length || starting || !online) return
@@ -110,12 +118,18 @@ export function useHost(id: string) {
       // Relire après la fermeture du salon : un joueur inscrit à la dernière seconde joue aussi (D144)
       const roster = await readRoster(id)
       setNow(Date.now())
-      commit(start(program,roster?.length ? roster : players,Date.now()))
+      commit(start(program,[...(roster ?? humans), ...bots.map(botPlayer)],Date.now()))
     } else setError('Impossible de lancer la partie. Rechargez cet onglet.')
     setStarting(false)
   }
 
-  return { pin, error, players, match, program, starting, online, launch, now,
+  function toggleBot(profile: Profile) {
+    const next = profiles.filter(p=>bots.includes(p) !== (p===profile))
+    setBots(next)
+    sessionStorage.setItem(storageKey(id),JSON.stringify({program,bots:next}))
+  }
+
+  return { bots, toggleBot, pin, error, players, match, program, starting, online, launch, now,
     next: ()=>live.current && commit(advance(live.current,Date.now())),
     toggle: ()=>live.current && commit(pause(live.current,Date.now())) }
 }

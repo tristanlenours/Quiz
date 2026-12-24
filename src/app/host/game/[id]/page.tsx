@@ -176,6 +176,7 @@ export default function HostGamePage() {
       {currentScreen === AdminScreens.lobby && quizSet && (
         <Lobby
           jokers={jokers}
+          training={isTraining}
           participants={participants}
           gameId={gameId}
           pinCode={pinCode}

@@ -36,7 +36,7 @@ Sur la TV, chaque récapitulatif signale les plus grandes remontées et dégring
 
 L’hôte ou l’arbitre lance le podium quand il le souhaite. Les joueurs sans choix ont une entrée standard. Pendant le podium, les téléphones envoient des bravos, des rires et des cœurs sur la TV. Les choix sont temporaires et disparaissent si la TV est rechargée.
 
-Pour répéter un QCM avec les [bots Casual et Compétitif](./JOKERS.md), activez les Jokers et ajoutez-les dans le salon TV.
+Pour répéter, ajoutez les [bots Casual et Compétitif](./JOKERS.md) dans le salon TV, avec ou sans Jokers. En mode oral, ils buzzent et leur réponse s’écrit à l’écran : un téléphone doit prendre le rôle d’arbitre pour la valider ou la refuser.
 
 ## Entretenir le catalogue
 

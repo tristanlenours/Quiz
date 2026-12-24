@@ -407,7 +407,8 @@ export default function Quiz({
       )}
 
       <div className="absolute right-6 top-6 z-20 flex items-center gap-3">
-        {jokerQuestions && participants.some(botProfile) && <QuizBots
+        {participants.some(botProfile) && <QuizBots
+          jokers={Boolean(jokerQuestions)}
           gameId={gameId} players={participants} question={question} choices={orderedChoices}
           duration={answerDurationSec * 1000} first={first} total={questionCount}
           shown={hasShownChoices} revealed={isAnswerRevealed}

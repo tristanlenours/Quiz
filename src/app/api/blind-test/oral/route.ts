@@ -3,8 +3,19 @@ import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/supabase'
 import { moveOral, ORAL_SEQUENCE, OralView } from '@/blind/oral'
 import { cleanPlayerName } from '@/playerName'
+import { botNames, decision, profiles, Profile } from '@/bots'
+import { catalog } from '../catalog'
 import { hasStudioAccess } from '../../liveSession'
 import { packOral, resolveSong, token, unpackOral } from '../oralState'
+
+// Un bot ne parle pas : il écrit sa proposition, juste ou d’un morceau voisin, et l’arbitre juge (D145).
+function proposal(track: string, target: 'artist' | 'title', profile: Profile) {
+  const song = resolveSong(track)
+  if (!song) return undefined
+  if (Math.random() < decision(profile).certainty) return song[target]
+  const others = catalog.filter(s => s.family === song.family && s.artist !== song.artist && s.title !== song.title)
+  return others[Math.floor(Math.random() * others.length)]?.[target] ?? song[target]
+}
 
 const fail = (error: string, status = 409) => Response.json({ error }, { status })
 
@@ -12,7 +23,7 @@ export async function POST(request: NextRequest) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
   if (!key || !url) return fail('Serveur indisponible.', 503)
-  const { id, action, revision, name, tv } = (await request.json().catch(() => null)) ?? {}
+  const { id, action, revision, name, tv, bot: wanted } = (await request.json().catch(() => null)) ?? {}
   if (!request.headers.get('content-type')?.startsWith('application/json') ||
       typeof id !== 'string' || typeof action !== 'string') return fail('Requête invalide.', 400)
   const db = createClient<Database>(url, key)
@@ -32,15 +43,22 @@ export async function POST(request: NextRequest) {
   if (tv && !hasStudioAccess(request)) return fail('Ouvrez la TV depuis le Studio.', 403)
 
   if (action !== 'read') {
-    if (!secret || tv) return fail('Rejoignez le salon depuis votre téléphone.', 403)
-    const joining = action === 'referee' || action === 'join'
+    // Seule la TV du Studio fait jouer les bots, sans rôle d’arbitre
+    const bot = tv ? profiles.find(p => p === wanted) : undefined
+    if (bot ? !['join', 'leave', 'buzz'].includes(action) : !secret || tv || action === 'leave') {
+      return fail('Rejoignez le salon depuis votre téléphone.', 403)
+    }
+    const actor = bot ? 'bot:' + bot : me
+    const nickname = bot ? botNames[bot] : typeof name === 'string' ? cleanPlayerName(name) : ''
+    const joining = ['referee', 'join', 'leave'].includes(action)
     if (!joining && revision !== state.revision) return fail('La main a changé.')
     // Deux appareils ne peuvent prendre ni le sifflet ni la main ensemble.
     // Une arrivée simultanée au salon peut être rejouée, jamais un buzz ou un verdict.
     let expected = previous
     for (let attempt = 0; ; attempt++) {
-      const next = moveOral(state, me, action, typeof name === 'string' ? cleanPlayerName(name) : '')
+      const next = moveOral(state, actor, action, nickname)
       if (!next) return fail(joining ? 'Rôle ou prénom déjà pris, ou salon fermé.' : 'Action indisponible.')
+      if (bot && action === 'buzz') next.said = proposal(tracks[state.index], state.target, bot)
       const { data, error } = await db.from('quiz_sets')
         .update({ description: packOral(game.quiz_set_id, tracks, next) })
         .eq('id', game.quiz_set_id).eq('description', expected).select('id').maybeSingle()

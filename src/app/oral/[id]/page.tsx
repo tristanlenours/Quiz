@@ -6,6 +6,8 @@ import { useParams, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { OralView } from '@/blind/oral'
 import { CelebrationControls, Movement, Stage, useCeremony } from '@/components/Celebrations'
+import { BotButtons } from '@/components/BotButtons'
+import { profiles, Profile } from '@/bots'
 import { cleanPlayerName, readSavedPlayerName, savePlayerName, PLAYER_NAME_MAX_LENGTH } from '@/playerName'
 import { supabase } from '@/types/types'
 
@@ -52,6 +54,40 @@ export default function OralPage() {
       else setBusy(false)
     }
   }, [id, tv])
+
+  // Bots de répétition, pilotés par la TV du Studio (D145)
+  const sendBot = useCallback(async (bot: Profile, action: string, revision?: number) => {
+    try {
+      const r = await fetch('/api/blind-test/oral', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, tv, action, revision, bot }),
+      })
+      if (!r.ok) return
+      const data = await r.json()
+      setView(previous => previous && previous.revision > data.revision ? previous : data)
+    } catch { /* Nouvel essai au prochain passage */ }
+  }, [id, tv])
+  const bots = profiles.filter(p => view?.players.some(x => x.id === 'bot:' + p))
+  const listening = tv && view?.phase === 'open' ? bots.filter(p => !view.missed.includes('bot:' + p)).join() : ''
+  const rebound = Boolean(view?.missed.length)
+  const turn = view?.revision
+  useEffect(() => {
+    if (!listening) return
+    let busy = false
+    const due = (listening.split(',') as Profile[]).map(bot => {
+      const [min, max] = bot === 'competitive' ? [4000, 10000] : [8000, 18000]
+      return { bot, at: Date.now() + (min + Math.random() * (max - min)) * (rebound ? 0.4 : 1) }
+    })
+    const timer = setInterval(async () => {
+      const ready = due.find(d => Date.now() >= d.at)
+      if (busy || !ready) return
+      busy = true
+      ready.at = Date.now() + 1500
+      await sendBot(ready.bot, 'buzz', turn)
+      busy = false
+    }, 250)
+    return () => clearInterval(timer)
+  }, [listening, rebound, turn, sendBot])
 
   useEffect(() => {
     setName(readSavedPlayerName())
@@ -132,6 +168,12 @@ export default function OralPage() {
           </div>
         </section>}
 
+        {tv && lobby && <section className="flex flex-wrap items-center gap-2">
+          <BotButtons active={bots} full={players.length >= 15}
+            onToggle={bot => sendBot(bot, bots.includes(bot) ? 'leave' : 'join')} />
+          <span className="text-sm text-slate-300">Ils buzzent et écrivent leur réponse. Un arbitre humain juge.</span>
+        </section>}
+
         {!registered && (lobby ? <section className="space-y-4 mt-8">
           <h1 className="text-3xl font-black">Choisis ton rôle</h1>
           <label className="block font-bold">Prénom ou pseudo
@@ -170,6 +212,7 @@ export default function OralPage() {
               : reveal ? speaker ? speaker.name + ' · +1 000 pts' : 'Aucun point'
               : missed.includes(me) ? 'Essai déjà joué' : 'Buzzer ouvert'}
           </h1>
+          {held && view.said && <p data-testid="bot-said" className={tv ? 'text-4xl font-bold' : 'text-xl font-bold'}>« {view.said} »</p>}
           {playing && !reveal && <button
             disabled={busy || !open || missed.includes(me)} onClick={() => act('buzz')}
             className="mx-auto block rounded-full w-[min(74vw,48dvh)] aspect-square bg-rose-500 border-8 border-rose-300 shadow-xl text-3xl font-black active:scale-95 disabled:opacity-40">

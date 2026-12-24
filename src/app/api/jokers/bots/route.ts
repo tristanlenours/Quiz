@@ -48,13 +48,16 @@ export async function POST(request: NextRequest) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
   if (!key || !url) return fail('Configuration serveur absente.', 503)
-  if (typeof gameId !== 'string' || !hasStudioAccess(request) || !ownsJokerGame(request, gameId)) {
-    return fail('Déverrouillez le Studio et relancez le salon Jokers depuis cet appareil.', 403)
-  }
+  if (typeof gameId !== 'string' || !hasStudioAccess(request)) return fail('Déverrouillez le Studio.', 403)
   const db = createClient<Database>(url, key)
   const { data: game } = await db.from('quiz_games')
     .select('*,quiz_participants(id,client_session_id)').eq('id', gameId).single()
-  if (!game || !isJokerGame(game)) return fail('Partie Jokers requise.')
+  // Jamais de bot dans une partie classée, en solo ou dans un mini-jeu (D145)
+  if (!game?.is_training || game.play_mode === 'solo' || game.current_question_sequence < 0) {
+    return fail('Les bots sont réservés aux quiz live en training.')
+  }
+  const jokers = isJokerGame(game)
+  if (jokers && !ownsJokerGame(request, gameId)) return fail('Relancez le salon Jokers depuis cet appareil.', 403)
   const session = (p: string) => 'bot:' + p + ':' +
     createHmac('sha256', key).update('quiz-bot:' + game.id + ':' + p).digest('hex')
   if (action === 'add' || action === 'remove') {
@@ -74,7 +77,7 @@ export async function POST(request: NextRequest) {
       (p) => p.id === body.playerId && bots.includes(p.client_session_id))
     return Response.json(result ?? { ok: false }, { status: result?.ok ? 200 : 409 })
   }
-  if (action !== 'plan' || game.phase !== 'quiz' || game.is_answer_revealed ||
+  if (action !== 'plan' || !jokers || game.phase !== 'quiz' || game.is_answer_revealed ||
       !game.quiz_participants.some(b => profiles.some(p => b.client_session_id === session(p)))) {
     return fail('Aucun bot actif.')
   }

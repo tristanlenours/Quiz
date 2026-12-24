@@ -1,4 +1,5 @@
 import { openStudio } from './studio'
+import { botPlayer, createBots } from '../../src/plateau/bots'
 import { encodeNicknameWithAvatar } from '../../src/avatars'
 import { getUniverseTheme } from '../../src/themes'
 import { test, expect, Page } from '@playwright/test'
@@ -41,6 +42,82 @@ test('Dernier Buzz · ordre, rebond, délai, pauses, égalités et absence de fu
   for(let i=0;i<20 && auto.phase!=='podium';i++) auto=tick(auto,auto.until)
   expect(auto.phase).toBe('podium')
   expect(auto.round).toBe(3)
+})
+
+test('Dernier Buzz · les bots répondent, buzzent, respectent la pause et finissent la partie', () => {
+  const card = {prompt:'Test',choices:['a','b','c','d'],correct:2}
+  const program = {teams:false,rounds:[false,true,false,true].map(buzz=>({title:'Test',buzz,cards:Array.from({length:10},()=>card)}))}
+  const human = {id:'humain',name:'Humain',score:0}
+  const bots = createBots()
+  let m = start(program,[human,botPlayer('casual'),botPlayer('competitive')],0)
+  let now = 0
+  const seen = {simul:0,buzz:0,early:0}
+  while (m.phase!=='podium' && now<4*3600000) {
+    now += 100
+    const before = tick(m,now)
+    const move = bots(before,now)
+    if (move) {
+      expect(before.phase).toBe('play')
+      expect(bots(pause(before,now),now)).toBeNull()
+      const after = play(before,move,now)
+      expect(after,'geste accepté par les règles').not.toBe(before)
+      if (move.choice==='buzz') seen.buzz++
+      else seen.simul++
+      m = after
+    } else m = before
+  }
+  expect(m.phase).toBe('podium')
+  expect(seen.simul).toBeGreaterThan(40)
+  expect(seen.buzz).toBeGreaterThan(19)
+  const [h,casual,pro] = m.players
+  expect(h.score).toBe(0)
+  expect(pro.score).toBeGreaterThan(0)
+  expect(casual.score+pro.score).toBeGreaterThan(1500)
+  // Un bot absent du salon ne joue pas
+  const solo = advance(advance(start(program,[human],0),1),2)
+  expect(createBots()(solo,100000)).toBeNull()
+})
+
+test('Dernier Buzz · un joueur contre les deux bots, du salon au podium', async ({ browser, page: tv, baseURL }) => {
+  await tv.setViewportSize({width:1368,height:912})
+  await openStudio(tv.context(), baseURL)
+  await tv.goto('/host/dashboard#dernier-buzz')
+  await tv.getByLabel('Questions par manche').selectOption('1',{timeout:45000})
+  await tv.getByText('Ouvrir le salon · 4 questions').click()
+  await tv.waitForURL(/host\/plateau\//)
+  const id = tv.url().split('/').pop()!
+  const phone = await browser.newPage({viewport:{width:360,height:640}})
+  try {
+    await tv.getByRole('button',{name:/Ajouter .*Casual/}).click({timeout:40000})
+    await tv.getByRole('button',{name:/Ajouter .*Compétitif/}).click()
+    await tv.getByRole('button',{name:/Retirer .*Casual/}).click()
+    await expect(tv.getByRole('button',{name:'Lancer le plateau (1)'})).toBeEnabled()
+    await tv.getByRole('button',{name:/Ajouter .*Casual/}).click()
+    await tv.reload()
+    await expect(tv.getByRole('button',{name:'Lancer le plateau (2)'})).toBeEnabled({timeout:20000})
+    await phone.goto('/plateau/'+id)
+    await phone.getByPlaceholder('Ex: Titou').fill('Humain',{timeout:40000})
+    await phone.getByRole('button',{name:/Rejoindre en tant que/}).click()
+    await tv.getByRole('button',{name:'Lancer le plateau (3)'}).click({timeout:20000})
+    for (let i=0;i<4;i++) {
+      await tv.getByRole('button',{name:'Commencer'}).click()
+      // Personne ne touche au téléphone : seuls les bots jouent, au buzzer comme en simultané
+      if (i===1) await expect(tv.getByText(/(Casual|Compétitif) a la main/)).toBeVisible({timeout:20000})
+      else await expect(tv.getByText('2 / 3 réponses')).toBeVisible({timeout:30000})
+      if (i===2) {
+        await expect(phone.locator('.db-choices button')).toHaveCount(4)
+        await phone.locator('.db-choices button').first().click()
+      } else await tv.getByRole('button',{name:'Révéler'}).click()
+      await tv.getByRole('button',{name:'Continuer'}).click()
+    }
+    await expect(tv.getByText('Podium · 3 joueurs')).toBeVisible()
+    await expect(phone.getByText('Classement final')).toBeVisible()
+    const { count } = await db.from('quiz_participants').select('*',{count:'exact',head:true}).eq('game_id',id)
+    expect(count,'les bots restent hors de la base').toBe(1)
+  } finally {
+    await phone.close()
+    await db.from('quiz_games').delete().eq('id',id).eq('is_training',true).eq('current_question_sequence',PLATEAU_SEQUENCE)
+  }
 })
 
 test('Dernier Buzz · quatre manches, équipes, rebond et reprise', async ({ browser, page: tv, baseURL }) => {

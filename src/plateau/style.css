@@ -72,6 +72,9 @@
 .db-clock {font-variant-numeric:tabular-nums; background:var(--ice); color:#161735; padding:.25em .6em; border-radius:.6em; white-space:nowrap}
 .db-qr canvas {width:min(28vw,35dvh)!important; height:auto!important; border-radius:.6em}
 .db-pin {font-size:2em;letter-spacing:.18em;line-height:1; margin-top:-.33em}
+.db-bots {display:flex;gap:.6em;font-size:.6em}
+.db-bots button {padding:.4em .9em;border-radius:3em;background:#fff2}
+.db-bots button[aria-pressed=true] {background:var(--ice);color:#161735}
 .db-lineup,.db-board {display:grid; width:100%; gap:.36em;font-size:.81em}
 .db-lineup {font-size:.75em}
 .db-board {max-width:44em}

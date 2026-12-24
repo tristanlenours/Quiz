@@ -16,6 +16,8 @@ Dans le [Studio](/host/dashboard#dernier-buzz), cliquer sur **Dernier Buzz** dan
 
 ### En répétition
 
+Dans le salon TV, **Ajouter 🤖 Casual** et **Ajouter 🤖 Compétitif** donnent deux adversaires. Ils jouent seuls ou avec vos téléphones, buzzent, se trompent et prennent les rebonds. Retirez-les avant de lancer la vraie partie.
+
 Garder la TV dans l’onglet du lancement. Un rechargement du même onglet retrouve la partie, fermer cet onglet peut la perdre. Le même navigateur mobile retrouve son inscription. Ces sessions hors classement utilisent la connexion Supabase du quiz. Tester le son des extraits et la lisibilité à distance sur le vrai téléviseur. Les tests Chromium contrôlent le lecteur et son URL, pas le décodage AAC.
 
 ### Repères pour le contenu

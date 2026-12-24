@@ -45,8 +45,8 @@ Partie jouée seule, à distance, depuis un lien protégé par mot de passe. L'�
 **Mode training (`quiz_games.is_training`)** :
 Partie live ou solo jouée pour s'entraîner ou tester : jamais classée, puis supprimée. Les tests automatisés jouent toujours en training.
 
-**Bots de répétition (D129)**
-Deux joueurs facultatifs, Casual et Compétitif, dans un salon Jokers. La TV exécute leurs réponses et leurs actions. Le serveur sollicite DeepSeek V4.1 Flash pour les deux profils et signale tout repli sur la simulation locale.
+**Bots de répétition (D129, D145)**
+Deux joueurs facultatifs, Casual et Compétitif, dans tous les modes live hors classement. La TV exécute leurs réponses et leurs actions, en simulation locale. En salon Jokers seulement, le serveur sollicite DeepSeek V4.1 Flash pour les deux profils et signale tout repli sur la simulation locale.
 
 **Célébrations et changements de rang (D130, D131)**
 La TV anime les variations du classement à la révélation. Au dernier récapitulatif, les téléphones proposent des figures selon le rang. Au podium, les téléphones deviennent des télécommandes de réactions. Ces événements restent éphémères, sans effet sur la progression de la session.

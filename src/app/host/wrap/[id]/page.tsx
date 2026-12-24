@@ -1,6 +1,8 @@
 'use client'
 
 import { studioDb } from '@/studioDb'
+import { usePartyBots, partyBot, createWrapBots } from '@/partyBots'
+import { BotButtons } from '@/components/BotButtons'
 import { useParams } from 'next/navigation'
 import { getParticipantIdentity, preloadAvatarImages } from '@/avatars'
 import { Garland, Snowfall } from '@/components/GrooveDecor'
@@ -36,7 +38,7 @@ import {
 import { Participant, supabase } from '@/types/types'
 import { useQRCode } from 'next-qrcode'
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Confetti from 'react-confetti'
 import useWindowSize from 'react-use/lib/useWindowSize'
 
@@ -70,7 +72,9 @@ export default function HostWrapPage() {
 
   const [pinCode, setPinCode] = useState<string>('')
   const [joinUrl, setJoinUrl] = useState<string>('')
-  const [participants, setParticipants] = useState<Participant[]>([])
+  const [humans, setHumans] = useState<Participant[]>([])
+  const { bots, toggle: toggleBot } = usePartyBots(gameId)
+  const participants = useMemo(() => [...humans, ...bots.map(partyBot)], [humans, bots])
 
   const [phase, setPhase] = useState<WrapPhase>('lobby')
   const [countdownSec, setCountdownSec] = useState<number>(WRAP_COUNTDOWN_SEC)
@@ -654,6 +658,21 @@ export default function HostWrapPage() {
     [broadcastState, concludeCurrentRound, playSfx],
   )
 
+  // Bots de répétition : ils fuient par le même chemin que les téléphones (D145)
+  useEffect(() => {
+    if (phase !== 'wrapping' || !bots.length) return
+    const flees = createWrapBots()
+    const timer = setInterval(() => {
+      if (roundResolvedRef.current) return
+      for (const player of playersRef.current) {
+        if (flees(player, currentLayerRef.current, karenAlertRef.current, Date.now())) {
+          handlePlayerFlee(player.participantId)
+        }
+      }
+    }, 50)
+    return () => clearInterval(timer)
+  }, [phase, bots, handlePlayerFlee])
+
   // Chargement initial & abonnements Realtime
   useEffect(() => {
     const fetchInitial = async () => {
@@ -670,7 +689,7 @@ export default function HostWrapPage() {
         .eq('game_id', gameId)
         .order('created_at', { ascending: true })
       if (pData) {
-        setParticipants(pData)
+        setHumans(pData)
         if (phaseRef.current === 'lobby') {
           const initial = pData.map(createInitialWrapPlayer)
           playersRef.current = initial
@@ -853,6 +872,9 @@ export default function HostWrapPage() {
               <h1 className="text-4xl lg:text-5xl font-black tracking-tight mt-1.5 bg-gradient-to-r from-amber-200 via-yellow-300 to-rose-200 bg-clip-text text-transparent">
                 L’Emballage de trop
               </h1>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <BotButtons active={bots} full={participants.length >= 15} onToggle={toggleBot} />
             </div>
             <div className="flex items-center gap-2">
               <button

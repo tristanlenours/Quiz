@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { botAction, botNames, botPick, botProfile, BotPlan, localPlan, profiles, Profile } from '@/bots'
+import { BotButtons } from './BotButtons'
+import { botAction, botPick, botProfile, BotPlan, localPlan, profiles, Profile } from '@/bots'
 import { effects, HOURGLASS_MS, inventory, move, needsShieldChoice, race, Round } from '@/jokers'
 import { shuffleChoicesForGame } from '@/choiceOrder'
 import { Choice, Participant, Question } from '@/types/types'
@@ -11,7 +12,8 @@ function post(data: object, url = '/api/jokers/bots') {
   })
 }
 
-export function BotControls({ gameId, players }: { gameId: string, players: Participant[] }) {
+export function BotControls({ gameId, players, jokers }: { gameId: string, players: Participant[], jokers: boolean }) {
+  const active = profiles.filter(profile => players.some(p => botProfile(p) === profile))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function toggle(profile: Profile, remove: boolean) {
@@ -25,22 +27,16 @@ export function BotControls({ gameId, players }: { gameId: string, players: Part
     } finally { setBusy(false) }
   }
   return <section className="flex items-center flex-wrap gap-2 text-white">
-    <strong className="mr-2">Bots de test</strong>
-    {profiles.map(profile => {
-      const active = players.some(p => botProfile(p) === profile)
-      return <button key={profile} type="button" aria-pressed={active}
-        disabled={busy || (!active && players.length >= 15)}
-        onClick={() => toggle(profile, active)}
-        className={'rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-50 ' +
-          (active ? 'bg-teal-300 text-slate-950' : 'bg-slate-700 hover:bg-slate-600')}>
-        {active ? 'Retirer' : 'Ajouter'} {botNames[profile]}
-      </button>
-    })}
-    <p className="w-full text-xs text-slate-300">{error || 'Avec un bot, le texte des questions et des choix est envoyé à DeepSeek V4.1.'}</p>
+    <BotButtons active={active} full={players.length >= 15} busy={busy}
+      onToggle={profile => toggle(profile, active.includes(profile))} />
+    <p className="w-full text-xs text-slate-300">{error || (jokers
+      ? 'Avec un bot, le texte des questions et des choix est envoyé à DeepSeek V4.1.'
+      : 'Les bots jouent en simulation locale. Rien n’est envoyé à un modèle.')}</p>
   </section>
 }
 
 type Props = {
+  jokers: boolean
   gameId: string
   players: Participant[]
   question: Question
@@ -56,17 +52,21 @@ type Props = {
 }
 
 export function QuizBots(props: Props) {
-  const { gameId, question, revealed, players } = props
+  const { gameId, question, revealed, players, jokers } = props
   const [plan, setPlan] = useState<BotPlan>()
   useEffect(() => {
     if (revealed) return
     let cancelled = false
-    post({ gameId, questionId: question.id, action: 'plan' })
-      .then(res => res.ok ? res.json() : localPlan())
-      .catch(localPlan)
+    // Sans Jokers, aucun texte de pack ne part vers un modèle (D145)
+    const planned: Promise<BotPlan> = jokers
+      ? post({ gameId, questionId: question.id, action: 'plan' })
+        .then(res => res.ok ? res.json() : localPlan())
+        .catch(localPlan)
+      : Promise.resolve(localPlan())
+    planned
       .then(result => { if (!cancelled) setPlan(result) })
     return () => { cancelled = true }
-  }, [gameId, question.id, revealed])
+  }, [gameId, question.id, revealed, jokers])
 
   return <>
     <span data-testid="bot-status" className="rounded-full bg-slate-800 px-3 py-1 text-xs text-teal-200">
@@ -89,8 +89,8 @@ function Bot(props: Props & { player: Participant, profile: Profile, plan?: BotP
     if (!shown || revealed) return
     const start = Date.now()
     const timer = setInterval(() => {
-      const { stopped, previous, choices, duration, plan } = latest.current
-      if (stopped() || !plan || (!previous && question.order > 0)) return
+      const { stopped, previous, choices, duration, plan, jokers } = latest.current
+      if (stopped() || !plan || (jokers && !previous && question.order > 0)) return
       const d = plan.decisions[profile]
       const fx = effects(previous ?? [], player.id)
       const elapsed = Date.now() - start

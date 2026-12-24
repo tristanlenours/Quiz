@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { current, Player, ranking, secondsLeft } from '@/plateau/game'
 import { useHost } from '@/plateau/useHost'
 import Scene from '@/plateau/Scene'
+import { botNames, profiles } from '@/bots'
 import '@/plateau/style.css'
 
 function Board({ players, winners = [], lobby=false }: { players: Player[]; winners?: string[]; lobby?: boolean }) {
@@ -40,7 +41,7 @@ function Music({ url, paused }: { url:string; paused:boolean }) {
 export default function HostPlateau() {
   const { id } = useParams<{ id: string }>()
   const { Canvas } = useQRCode()
-  const { pin, error, players, match:m, program, starting, online, launch, now, next, toggle } = useHost(id)
+  const { pin, error, players, match:m, program, starting, online, launch, now, next, toggle, bots, toggleBot } = useHost(id)
   const [origin,setOrigin]=useState('')
   useEffect(()=>setOrigin(process.env.NEXT_PUBLIC_APP_URL || window.location.origin),[])
   const sound = useRef<AudioContext | undefined>(undefined)
@@ -73,6 +74,10 @@ export default function HostPlateau() {
         <p>Un téléphone par {unit}</p>
         <div className="db-qr">{origin && <Canvas text={origin+'/plateau/'+id} options={{width:350,margin:2}} />}</div>
         <small>Code PIN</small><strong className="db-pin" data-testid="plateau-pin">{pin}</strong>
+        <div className="db-bots">
+          {profiles.map(p=><button key={p} aria-pressed={bots.includes(p)} disabled={starting || (!bots.includes(p) && players.length>=15)}
+            onClick={()=>toggleBot(p)}>{bots.includes(p)?'Retirer':'Ajouter'} {botNames[p]}</button>)}
+        </div>
       </section>
       <section>
         <div className="db-lineup">{program.rounds.map((r,i)=><div key={i}><b>0{i+1}</b> {r.title} <small>{r.buzz?'Buzz':'QCM'}</small></div>)}</div>

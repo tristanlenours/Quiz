@@ -94,6 +94,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I83** | 2026-12-23 | Ajouter à côté du blind test un générateur de culture générale à deux niveaux, avec histoire, géographie, maths, sciences, sport et autres thèmes, dans l’esprit de Trivial Pursuit. | Demande auteur | Actif |
 | **I84** | 2026-12-23 | Ajouter un second générateur inspiré de l’émission 100 % Logique. | Demande auteur | Actif |
 | **I85** | 2026-12-24 | Fiabiliser les derniers modes, surtout Dernier Buzz (accès, règles, durée), sans effet de bord sur les quiz classiques, pour la soirée de Noël. | Demande auteur | Actif |
+| **I86** | 2026-12-24 | Pouvoir tester Dernier Buzz, puis tous les modes de jeu, avec les deux bots Casual et Compétitif. | Demande auteur | Actif |
+| **I87** | 2026-12-24 | Créer un quiz « 2027 » pour le réveillon, tourné vers les événements attendus de l’année : surtout culture (films, séries, jeux vidéo), plus sport et société. | Demande auteur | Actif |
 
 ---
 
@@ -245,6 +247,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D142** | 2026-12-23 | Défi logique (I84) | Énigmes originales en cinq paliers, explications à la révélation, sans élimination. | Adopté |
 | **D143** | 2026-12-23 | Tirages du Studio | QCM live temporaires avec historique local et Jokers facultatifs, sur le modèle de D125. | Adopté |
 | **D144** | 2026-12-24 | Dernier Buzz prêt pour la soirée (I85) | Lien dans l’en-tête du Studio, écrans TV sans débordement de 4 à 15 joueurs, inscription de dernière seconde prise en compte, téléphone gardé éveillé. | Adopté |
+| **D145** | 2026-12-24 | Bots dans tous les modes live (I86) | Casual et Compétitif ajoutables aux quiz en training, au blind test oral, à Dernier Buzz et aux deux mini-jeux. Simulation locale hors Jokers. Étend D129. | Adopté |
 
 ---
 
@@ -261,6 +264,14 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-24 — D145 — Bots dans tous les modes live
+
+- **Contexte.** I86 demande de tester chaque mode sans réunir plusieurs téléphones. D129 réservait les bots aux salons Jokers.
+- **Dernier Buzz, Groove, Emballage de trop.** La TV arbitre déjà ces jeux : elle fait aussi jouer les bots, par les mêmes fonctions que les téléphones (`src/plateau/bots.ts`, `src/partyBots.ts`). Aucune ligne en base. Le choix du salon survit au rechargement de l’onglet.
+- **Quiz sans Jokers.** Même route serveur et même barème que D129, avec un plan local : aucun texte de pack n’est envoyé à DeepSeek. Seulement en training, jamais dans une partie classée ni en solo.
+- **Blind test oral.** Les bots buzzent et écrivent leur proposition, juste ou tirée d’un morceau voisin. L’arbitre reste humain. Seule la TV du Studio peut les inscrire et les faire buzzer.
+- **Alternatives écartées.** Bots dans une partie classée (ils entreraient dans les scores), arbitre automatique, voix de synthèse, appels DeepSeek hors Jokers.
 
 ### 2026-12-24 — D144 — Dernier Buzz prêt pour la soirée
 
