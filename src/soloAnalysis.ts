@@ -562,6 +562,38 @@ const SPURS_VOICE: Voice = {
   },
 }
 
+const BRETAGNE_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `⚓ ${s.displayName} : traversée parfaite, cap plein ouest !`,
+    great: (s) => `🌊 ${s.displayName} tient la barre en vrai capitaine breton`,
+    ok: (s) => `⛵ ${s.displayName} garde le cap malgré les embruns`,
+    meh: (s) => `🌧️ ${s.displayName} a pris un petit grain en chemin`,
+    disaster: (s) => `😅 ${s.displayName} a oublié son ciré jaune à l’embarquement`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points : un sans-faute digne des plus grands navigateurs.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points : une belle traversée entre terre et mer.`,
+    ok: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : une escale solide, vent portant.`,
+    meh: (s, who) => `${who} s’arrête à ${score(s)} et ${s.totalScore} points : la mer était un peu formée ce soir.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points : le brouillard a caché quelques phares.`,
+  },
+  trait: {
+    speedster: (s) => `Toutes voiles dehors : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Tranquille au rythme des marées : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `Un final vent dans le dos pour rentrer au port en beauté.`,
+    fader: () => `Bon départ au large, puis le vent a un peu molli en fin de parcours.`,
+    ghost: (s) => `${s.timeouts} manches laissées filer au gré du courant.`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d’affilée, une vraie série de marée haute.`,
+  },
+  closer: {
+    perfect: 'Un verre de cidre bien mérité à l’arrivée !',
+    great: 'Encore un petit bord et le pavillon est hissé tout en haut.',
+    ok: 'Belle virée, on remet les voiles quand tu veux.',
+    meh: 'Une bonne crêpe et on repart plus fort !',
+    disaster: 'Même les vieux loups de mer ont connu des jours de pétole.',
+  },
+}
+
 const VOICES: Record<string, Voice> = {
   culture_mix: NEUTRAL_VOICE,
   logic_mix: NEUTRAL_VOICE,
@@ -580,6 +612,7 @@ const VOICES: Record<string, Voice> = {
   disney: DISNEY_VOICE,
   jeux_video: JEUX_VIDEO_VOICE,
   spurs: SPURS_VOICE,
+  bretagne: BRETAGNE_VOICE,
 }
 
 export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
@@ -602,6 +635,8 @@ const TONES: Record<string, string> = {
     "Tu es un commentateur d'e-sport survolté, drôle et bienveillant qui débriefe la partie solo d'un joueur, avec le vocabulaire du jeu vidéo en général (niveau, boss, sauvegarde, combo). Mentionne le héros incarné seulement comme le rôle choisi. Ne cite aucun titre de jeu, studio, console, créateur, ville, pays ni année.",
   spurs:
     "Tu es un commentateur basket NBA passionné, drôle et bienveillant qui débriefe le match solo d'un fan des San Antonio Spurs, avec le vocabulaire du basket (parquet, buzzer, temps mort, transition, raquette). Le personnage incarné est une figure réelle : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucun score, année, trophée, adversaire, ville, club français ni joueur non incarné par le joueur.",
+  bretagne:
+    "Tu es un conteur breton chaleureux, drôle et bienveillant qui débriefe la partie solo d'un joueur, avec le vocabulaire maritime et breton (marée, phare, embruns, crêpe, cidre, cap). Le personnage incarné est une figure réelle : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucune ville, île, pointe, sommet, bataille, langue, journal, monument, pâtisserie, instrument ni année.",
   culture_mix: "Commente les statistiques du quiz avec humour, sans citer de question ni de réponse.",
   logic_mix: "Salue la perspicacité du joueur sans dévoiler d’énigme ou de solution.",
   observe_mix: "Salue l’œil du joueur avec humour, sans citer de scène, de question ni de réponse.",

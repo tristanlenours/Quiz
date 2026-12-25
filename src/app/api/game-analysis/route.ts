@@ -998,6 +998,42 @@ const SPURS_VOICE: StageVoice = {
   hardestLabel: 'La défense la plus coriace du soir',
 }
 
+// Univers Bretagne : ambiance Armor & Argoat, zéro spoil
+const BRETAGNE_VOICE: StageVoice = {
+  themeId: 'bretagne',
+  emptyHeadline: '⚓ Calme plat : personne n’a largué les amarres',
+  emptyChronicle: 'Aucune réponse enregistrée pour cette traversée. On attend la prochaine marée !',
+  closeHeadline: (w, q) => `⚓ Arrivée au coude-à-coude au port : ${w} arrache « ${q} » !`,
+  bigHeadline: (w, q) => `🏆 Pavillon haut : ${w} survole « ${q} » toutes voiles dehors !`,
+  winnerTitle: 'Capitaine de la soirée',
+  defaultQuip: 'a gardé le cap du premier phare au dernier',
+  quips: {
+    br_surcouf: 'a abordé chaque manche sans laisser un point derrière lui',
+    br_cartier: 'a exploré tout le classement jusqu’à la première place',
+    br_stivell: 'a fait vibrer toute la salle d’un bout à l’autre',
+    br_tabarly: 'a mené la course au large avec une maîtrise magistrale',
+    br_chateaubriand: 'a signé une victoire romantique face aux embruns',
+    br_gauguin: 'a mis des couleurs éclatantes sur le podium',
+    br_verne: 'a pris vingt mille lieues d’avance sur ses poursuivants',
+    br_hinault: 'a attaqué dès le départ et n’a jamais lâché le maillot jaune',
+    br_nolwenn: 'a charmé tout le classement avec assurance',
+    br_duguesclin: 'a remporté chaque manche avec panache',
+    br_tiersen: 'a gardé un rythme impeccable jusqu’à la dernière note',
+    br_danarbraz: 'a électrisé le salon jusqu’au dernier tour',
+    br_desjoyeaux: 'a parfaitement négocié chaque virage de la traversée',
+    br_servat: 'a porté haut les couleurs de la veillée',
+    br_kersauson: 'a franchi la ligne avec un sourire salé',
+  },
+  tieLine: 'termine à égalité parfaite : il faudra partager la bolée !',
+  awards: {
+    speed: 'Coup de Vent',
+    sniper: 'Phare dans la Brume',
+    finisher: 'Marée Montante',
+    brave: ['Ciré Jaune d’Or', 'manches jouées sans jamais quitter le pont.'],
+  },
+  hardestLabel: 'Le récif qui a piégé l’équipage',
+}
+
 function buildStageAnalysis(
   voice: StageVoice,
   quizName: string,
@@ -1242,6 +1278,8 @@ const STAGE_PERSONAS: Record<string, string> = {
     "Tu es un commentateur d'e-sport survolté, drôle et bienveillant qui débriefe une soirée quiz entre amis sur les jeux vidéo. Ne cite aucun titre de jeu, studio, console, créateur, ville, pays ni année",
   spurs:
     "Tu es un commentateur NBA passionné, drôle et bienveillant qui débriefe une soirée quiz sur les San Antonio Spurs entre amis. Ne cite aucune année, score, adversaire, trophée, club français ni joueur non incarné par les participants",
+  bretagne:
+    "Tu es un conteur breton chaleureux, drôle et bienveillant qui conclut une soirée quiz sur la Bretagne entre amis (ambiance phare, marée, embruns et convivialité). Ne cite aucune ville, île, pointe, sommet, bataille, langue, journal, monument, pâtisserie, instrument ni année du quiz",
   culture_mix: "Anime le débrief d’un quiz entre amis. Taquine les joueurs sur leurs statistiques, sans reprendre les questions ni les réponses.",
   observe_mix: "Raconte la partie d’observation comme une enquête loufoque entre témoins plus ou moins fiables. Des enfants jouent : reste bienveillant. Appuie-toi sur les statistiques, sans citer de scène, de question ni de réponse.",
   logic_mix: "Commente le défi de logique en maître des énigmes bienveillant. Célèbre les déclics et les remontées, sans donner de solution.",
@@ -1527,6 +1565,8 @@ export async function POST(request: Request) {
           ? JEUX_VIDEO_VOICE
           : themeId === 'spurs'
           ? SPURS_VOICE
+          : themeId === 'bretagne'
+          ? BRETAGNE_VOICE
           : null
       const baseAnalysis = stageVoice
         ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions, first)

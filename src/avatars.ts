@@ -672,6 +672,46 @@ export const SPURS_AVATARS: AvatarCharacter[] = [
   spursLegend('sp_fox', 'De’Aaron Fox', 'Vitesse de pointe dans le backcourt', '🦊'),
 ]
 
+// Aucune réponse du pack Bretagne dans les noms ou sous-titres.
+const BRETAGNE_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/bretagne'
+
+function bretonFigure(
+  id: string,
+  name: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor: '',
+    tagline,
+    emoji,
+    accent: 'from-sky-500 to-slate-900 border-slate-200',
+    imageUrl: `${BRETAGNE_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `br_` : aucune collision avec les autres univers
+export const BRETAGNE_AVATARS: AvatarCharacter[] = [
+  bretonFigure('br_surcouf', 'Robert Surcouf', 'Corsaire malouin à l’abordage', '🏴‍☠️'),
+  bretonFigure('br_cartier', 'Jacques Cartier', 'Cap sur le Saint-Laurent depuis Saint-Malo', '⛵'),
+  bretonFigure('br_stivell', 'Alan Stivell', 'Harpe celtique et souffle de Brocéliande', '🎵'),
+  bretonFigure('br_tabarly', 'Éric Tabarly', 'Légende de Pen Duick sur tous les océans', '🌊'),
+  bretonFigure('br_chateaubriand', 'Chateaubriand', 'Rêveur romantique face au Grand Bé', '✒️'),
+  bretonFigure('br_gauguin', 'Paul Gauguin', 'Couleurs vives au moulin de Pont-Aven', '🎨'),
+  bretonFigure('br_verne', 'Jules Verne', 'Vingt mille lieues depuis les quais de Loire', '🧭'),
+  bretonFigure('br_hinault', 'Bernard Hinault', 'Le Blaireau, cinq fois maillot jaune', '🚴'),
+  bretonFigure('br_nolwenn', 'Nolwenn Leroy', 'Voix celtique entre brume et embruns', '🎤'),
+  bretonFigure('br_duguesclin', 'Bertrand du Guesclin', 'Connétable au courage sans faille', '🛡️'),
+  bretonFigure('br_tiersen', 'Yann Tiersen', 'Accordéon et piano face à l’horizon', '🎹'),
+  bretonFigure('br_danarbraz', 'Dan Ar Braz', 'Guitare électrique sur l’héritage des Celtes', '🎸'),
+  bretonFigure('br_desjoyeaux', 'Michel Desjoyeaux', 'Double vainqueur autour du globe', '⛵'),
+  bretonFigure('br_servat', 'Gilles Servat', 'Barde engagé et voix des veillées', '🎶'),
+  bretonFigure('br_kersauson', 'Olivier de Kersauson', 'Humour salé et records autour du monde', '⚓'),
+]
+
 export const DEFAULT_AVATAR_THEME = 'love_actually'
 
 export const AVATAR_THEMES: Record<
@@ -751,6 +791,11 @@ export const AVATAR_THEMES: Record<
     label: '🏀 San Antonio Spurs (15 légendes)',
     avatars: SPURS_AVATARS,
   },
+  bretagne: {
+    id: 'bretagne',
+    label: '⚓ Bretagne (15 figures bretonnes)',
+    avatars: BRETAGNE_AVATARS,
+  },
 }
 
 /**
@@ -773,6 +818,7 @@ export function resolveAvatarTheme(
   if (/disney/i.test(set?.name ?? '')) return 'disney'
   if (/jeux?\s+vid[eé]o/i.test(set?.name ?? '')) return 'jeux_video'
   if (/san\s+antonio|spurs|wemby/i.test(set?.name ?? '')) return 'spurs'
+  if (/bretagne|breizh/i.test(set?.name ?? '')) return 'bretagne'
   return DEFAULT_AVATAR_THEME
 }
 

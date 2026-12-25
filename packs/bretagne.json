@@ -1,0 +1,293 @@
+{
+  "name": "⚓ Bretagne — Histoire, Géographie, Société & Culture (15 manches)",
+  "description": "15 questions sur la Bretagne entre terre et mer : histoire ducale et luttes bretonnes, géographie d'Armor et d'Argoat, société, langue et culture. Difficulté modérée avec quelques questions plus pointues. — Photos via Wikimedia Commons",
+  "mode": "quiz",
+  "avatar_theme": "bretagne",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "quiz",
+      "body": "🌊 Que signifie littéralement « Mor-Bihan » en breton, qui a donné son nom au département du Morbihan ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/morbihan.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Mer sauvage", "is_correct": false },
+        { "body": "Petite mer", "is_correct": true },
+        { "body": "Fin de la terre", "is_correct": false },
+        { "body": "Baie des îles", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "quiz",
+      "body": "🏴 Sur le « Gwenn ha Du » (drapeau breton créé en 1923 par Morvan Marchal), que représentent les 9 bandes horizontales noires et blanches ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/gwenn-ha-du.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Les 9 grands ports de la côte bretonne", "is_correct": false },
+        { "body": "Les 9 ducs fondateurs de la Bretagne", "is_correct": false },
+        { "body": "Les 9 évêchés historiques de Bretagne", "is_correct": true },
+        { "body": "Les 9 îles du Ponant", "is_correct": false }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "👑 Duchesse de Bretagne au tournant du XVIe siècle, à quels deux rois de France Anne de Bretagne a-t-elle été successivement mariée ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/anne-bretagne.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Charles VIII et Louis XII", "is_correct": true },
+        { "body": "Louis XI et Charles VIII", "is_correct": false },
+        { "body": "Louis XII et François Ier", "is_correct": false },
+        { "body": "Charles VII et François Ier", "is_correct": false }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🥐 Né vers 1860 dans la boulangerie d'Yves-René Scordia, dans quelle ville du Finistère le célèbre kouign-amann a-t-il été inventé ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/kouign-amann.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Quimper", "is_correct": false },
+        { "body": "Concarneau", "is_correct": false },
+        { "body": "Pont-Aven", "is_correct": false },
+        { "body": "Douarnenez", "is_correct": true }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "quiz",
+      "body": "🛣️ Particularité bien connue des automobilistes : pourquoi les voies express bretonnes sont-elles gratuites (sans péage) depuis le Plan routier breton de 1969 ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/voies-express.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "À cause d'une clause du contrat de mariage d'Anne de Bretagne", "is_correct": false },
+        { "body": "Pour désenclaver la région après le discours de De Gaulle à Quimper", "is_correct": true },
+        { "body": "Parce que la Bretagne finance ses routes par une taxe portuaire", "is_correct": false },
+        { "body": "En compensation de l'absence de ligne TGV jusqu'en 2017", "is_correct": false }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "🏝️ Quelle île bretonne, la plus vaste de la région (85 km²), abrite la citadelle Vauban du Palais et les aiguilles de Port-Coton peintes par Claude Monet ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/belle-ile.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "L'île d'Ouessant", "is_correct": false },
+        { "body": "L'île de Groix", "is_correct": false },
+        { "body": "Belle-Île-en-Mer", "is_correct": true },
+        { "body": "L'île de Bréhat", "is_correct": false }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "quiz",
+      "body": "🔥 En février 1994, quel bâtiment historique emblématique de Rennes a été ravagé par un incendie lors d'une manifestation de marins-pêcheurs ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/rennes-1994.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le Parlement de Bretagne", "is_correct": true },
+        { "body": "L'Opéra de Rennes", "is_correct": false },
+        { "body": "La cathédrale Saint-Pierre", "is_correct": false },
+        { "body": "L'hôtel de ville de Rennes", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "🎶 Inscrit au patrimoine culturel immatériel de l'UNESCO en 2012, quel couple d'instruments traditionnels anime historiquement les festoù-noz en Basse-Bretagne ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/fest-noz.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "La harpe celtique et le violon", "is_correct": false },
+        { "body": "Le biniou kozh et la bombarde", "is_correct": true },
+        { "body": "L'accordéon diatonique et la vielle à roue", "is_correct": false },
+        { "body": "La cornemuse écossaise et le tambour", "is_correct": false }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "🧭 Quelle pointe du Finistère est réellement le point le plus à l'ouest de la France métropolitaine continentale (devant la célèbre pointe du Raz) ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/mer-iroise.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "La pointe du Van", "is_correct": false },
+        { "body": "La pointe Saint-Mathieu", "is_correct": false },
+        { "body": "La pointe de Pen-Hir", "is_correct": false },
+        { "body": "La pointe de Corsen", "is_correct": true }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "📰 Fondé à Rennes en août 1944 à la Libération, quel journal est aujourd'hui le premier quotidien payant en langue française au monde en diffusion ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/presse-rennes.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Ouest-France", "is_correct": true },
+        { "body": "Le Télégramme", "is_correct": false },
+        { "body": "Le Monde", "is_correct": false },
+        { "body": "Le Figaro", "is_correct": false }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "quiz",
+      "body": "🗺️ En quelle année la Loire-Inférieure (aujourd'hui Loire-Atlantique, avec Nantes) a-t-elle été détachée des quatre autres départements bretons par un décret du régime de Vichy ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/loire-nantes.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "1790", "is_correct": false },
+        { "body": "1941", "is_correct": true },
+        { "body": "1956", "is_correct": false },
+        { "body": "1972", "is_correct": false }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "🗣️ Aux côtés du breton (langue celtique parlée en Basse-Bretagne), quelle est l'autre langue régionale historique de Bretagne, issue du latin et parlée en Haute-Bretagne ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/haute-bretagne.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le vannetais", "is_correct": false },
+        { "body": "Le trégorrois", "is_correct": false },
+        { "body": "Le gallo", "is_correct": true },
+        { "body": "Le léonard", "is_correct": false }
+      ]
+    },
+    {
+      "order": 12,
+      "question_type": "quiz",
+      "body": "⛰️ Quel sommet des monts d'Arrée est le point culminant de la Bretagne, à 385 mètres d'altitude ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/monts-arree.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le Ménez-Hom", "is_correct": false },
+        { "body": "Le mont Saint-Michel de Brasparts", "is_correct": false },
+        { "body": "Le Roc'h Trévezel", "is_correct": false },
+        { "body": "Le Roc'h Ruz", "is_correct": true }
+      ]
+    },
+    {
+      "order": 13,
+      "question_type": "quiz",
+      "body": "🧢 Avant le mouvement de 2013, contre quel nouvel impôt royal instauré par Colbert les « Bonnets rouges » bretons s'étaient-ils soulevés en 1675 ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/locronan-1675.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "La taxe sur le papier timbré", "is_correct": true },
+        { "body": "La gabelle sur le sel", "is_correct": false },
+        { "body": "L'impôt sur les bateaux de pêche", "is_correct": false },
+        { "body": "La taxe sur les barriques de cidre", "is_correct": false }
+      ]
+    },
+    {
+      "order": 14,
+      "question_type": "quiz",
+      "body": "⚔️ En 845, quelle bataille remportée par Nominoë contre l'armée de Charles le Chauve ouvre la voie à l'autonomie du royaume de Bretagne ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/bretagne/nominoe-845.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "La bataille de Saint-Aubin-du-Cormier", "is_correct": false },
+        { "body": "La bataille de Ballon", "is_correct": true },
+        { "body": "La bataille d'Auray", "is_correct": false },
+        { "body": "La bataille de Jengland", "is_correct": false }
+      ]
+    }
+  ]
+}

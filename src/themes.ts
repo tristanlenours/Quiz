@@ -484,6 +484,39 @@ const SPURS_THEME: UniverseTheme = {
   deterministicChronicleLabel: '🏀 Chronique Silver & Black',
 }
 
+// Univers Bretagne : Armor & Argoat, Gwenn ha Du, zéro spoil
+const BRETAGNE_THEME: UniverseTheme = {
+  id: 'bretagne',
+  universe: 'Bretagne',
+  avatars: getThemeAvatars('bretagne'),
+  pageBg: 'from-slate-950 via-zinc-900 to-sky-950',
+  hostLobbyBadge: '⚓ ÉCRAN HÔTE (TV) • KENAVO L’ENNUI — QUIZ BRETAGNE',
+  hostLobbyIntro: 'choisissez votre figure bretonne avant de larguer les amarres',
+  hostLobbyEmpty:
+    '⚓ La marée monte... Scannez le QR code avec votre téléphone pour choisir votre avatar breton !',
+  hostLobbyQuote: '« En Bretagne, il ne pleut que sur les gens pressés. » ⚓',
+  playerRegisterBadge: '⚓ Thème Bretagne',
+  playerRegisterMissing: 'Choisis ta figure bretonne !',
+  playerLobbyBadge: '⚓ En escale bretonne',
+  lobbyPlaylist: [
+    {
+      title: 'Tri Martolod — Alan Stivell',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/6e/36/1f/6e361f58-49bd-d2c7-1a22-1ff8a0c9aa7b/mzaf_7843756616775476836.plus.aac.p.m4a',
+    },
+    {
+      title: 'La jument de Michao — Tri Yann',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/04/10/3d/04103df5-d891-f5fb-9806-617522ac9eae/mzaf_1878964943125873297.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'Le bagad de Lann-Bihoué — Boulevard des Airs & Le Bagad de Lann-Bihoué',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/15/14/64/151464f8-1316-a86a-db38-19ce4bb69eb0/mzaf_3727310161152584899.plus.aac.p.m4a',
+  },
+  quizModeLabel: '⚓ Mode Bretagne',
+  debriefBadge: '⚓ Le Débrief du Phare & Trophées',
+  deterministicChronicleLabel: '⚓ Chronique d’Armor & d’Argoat',
+}
+
 function generatedTheme(id: Generator): UniverseTheme {
   const { title } = generators[id]
   const logic = id === 'logic_mix'
@@ -537,6 +570,7 @@ const THEMES: Record<string, UniverseTheme> = {
   disney: DISNEY_THEME,
   jeux_video: JEUX_VIDEO_THEME,
   spurs: SPURS_THEME,
+  bretagne: BRETAGNE_THEME,
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {
