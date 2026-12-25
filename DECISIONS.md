@@ -98,6 +98,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I87** | 2026-12-24 | Créer un quiz « 2027 » pour le réveillon, tourné vers les événements attendus de l’année : surtout culture (films, séries, jeux vidéo), plus sport et société. | Demande auteur | Actif |
 | **I88** | 2026-12-24 | Un quiz classique sur les jeux vidéo, avec beaucoup d’images et de vidéos : reconnaître le jeu, l’année de sortie, le studio, culture générale du jeu vidéo. | Demande auteur | Actif |
 | **I89** | 2026-12-24 | Créer un quiz « observation » : une scène fixe ou vidéo, puis une ou plusieurs questions pour voir ce que chacun a retenu, de l’évidence à la couleur d’un objet au fond. Ludique, fun, jouable par les enfants. | Demande auteur | Actif |
+| **I90** | 2026-12-25 | En Culture générale, remplacer le mode « Facile » (trop simple) par un mode « Normal » avec des questions ludiques mais un peu challengeantes. | Demande auteur | Actif |
 
 ---
 
@@ -245,13 +246,14 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D138** | 2026-12-22 | Scores et identité côté serveur (I80) | Le téléphone envoie son choix et son temps, le serveur calcule les points. Identité par cookie signé. La clé publique ne fait plus que lire. | Adopté |
 | **D139** | 2026-12-23 | Bouclier à l’aveugle (I81) | Aucun signal de ciblage pendant les choix. Bouclier indépendant consommé même à vide. Résultat à la manche suivante. | Partiellement remplacée par **D140** |
 | **D140** | 2026-12-23 | Bouclier en premier (I82) | Choix définitif avant le joker principal. Clôture sans délai de riposte. | Adopté |
-| **D141** | 2026-12-23 | Culture générale (I83) | Six thèmes au choix, tirage équilibré en facile ou difficile dans une banque vérifiée. | Adopté |
+| **D141** | 2026-12-23 | Culture générale (I83) | Six thèmes au choix, tirage équilibré en facile ou difficile dans une banque vérifiée. | Partiellement remplacée par **D150** |
 | **D142** | 2026-12-23 | Défi logique (I84) | Énigmes originales en cinq paliers, explications à la révélation, sans élimination. | Adopté |
 | **D143** | 2026-12-23 | Tirages du Studio | QCM live temporaires avec historique local et Jokers facultatifs, sur le modèle de D125. | Adopté |
 | **D144** | 2026-12-24 | Dernier Buzz prêt pour la soirée (I85) | Lien dans l’en-tête du Studio, écrans TV sans débordement de 4 à 15 joueurs, inscription de dernière seconde prise en compte, téléphone gardé éveillé. | Adopté |
 | **D145** | 2026-12-24 | Bots dans tous les modes live (I86) | Casual et Compétitif ajoutables aux quiz en training, au blind test oral, à Dernier Buzz et aux deux mini-jeux. Simulation locale hors Jokers. Étend D129. | Adopté |
 | **D147** | 2026-12-24 | Univers `jeux_video` & pack « 🎮 Jeux Vidéo — Le Grand Quiz (20 manches) » (I88) | 9 extraits vidéo, 9 images, 2 Blind Tests. 15 héros de jeux en avatars (`jv_*`). | Adopté |
 | **D149** | 2026-12-24 | « 👀 Œil de lynx », scènes animées tirées au sort (I89) | Scène dessinée 15 s ou 9 s, rideau, puis trois questions de plus en plus fines. QCM live temporaire sur le modèle de D143, avec pictogrammes. | Adopté |
+| **D150** | 2026-12-25 | Culture générale : mode Normal à la place de Facile (I90) | Remplacement du niveau `easy` (« Facile ») par `normal` (« Normal ») par défaut pour Culture générale (`cultureLevels`, sans toucher à Œil de lynx) et renouvellement complet des 72 questions (6 thèmes × 12) sur un registre ludique et plus challengeant, sans recouvrement avec Difficile. | Adopté |
 
 ---
 
@@ -268,6 +270,12 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-25 — D150 — Culture générale : mode Normal
+
+- **Contexte.** I90. Après test en condition réelle, le niveau « Facile » de D141 s’est révélé trop simple pour une soirée entre amis.
+- **Décision.** Remplacer le niveau `easy` (« Facile ») par `normal` (« Normal ») pour Culture générale (`cultureLevels` dans `src/quizMix/settings.ts`, `src/quizMix/Studio.tsx`, `src/app/api/quiz-mix/draw.ts`, `src/app/api/quiz-mix/route.ts` et `src/app/api/quiz-mix/culture.ts`, sans affecter `levels` utilisé par Œil de lynx), et le retenir comme niveau par défaut. Renouveler entièrement les 72 questions (12 par thème : histoire, géographie, maths, sciences, sport, littérature) avec des angles ludiques, des petits pièges gentils et des leurres crédibles, en gardant zéro recouvrement avec le niveau Difficile. Les anciens réglages `easy` en `localStorage` basculent automatiquement sur `normal` via `validSettings`.
+- **Alternatives écartées.** Ajouter un troisième niveau (alourdirait le sélecteur et la maintenance alors que Facile ne servira pas) ; relever seulement quelques questions isolées.
 
 ### 2026-12-24 — D149 — Œil de lynx, le quiz d’observation
 

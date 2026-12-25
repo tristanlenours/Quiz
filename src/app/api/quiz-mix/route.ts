@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server'
-import { generators, levels, perScene, subjects, validRecent, validSettings } from '@/quizMix/settings'
+import { cultureLevels, generators, perScene, subjects, validRecent, validSettings } from '@/quizMix/settings'
 import { createTrainingSession, hasStudioAccess } from '../liveSession'
 import { serviceDb } from '../playerSession'
 import { culture } from './culture'
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
 
   const { kind, count, seconds, jokers } = settings
   const subtitle = settings.kind === 'culture_mix'
-    ? [settings.topics.length === 1 ? subjects[settings.topics[0]] : settings.topics.length + ' thèmes', levels[settings.level]]
+    ? [settings.topics.length === 1 ? subjects[settings.topics[0]] : settings.topics.length + ' thèmes', cultureLevels[settings.level]]
     : settings.kind === 'observe_mix' ? [views[settings.level].label, count / perScene + ' scènes'] : ['Difficulté croissante']
   const setId = crypto.randomUUID()
   // Œil de lynx : la référence de la scène voyage avec la question, la TV la redessine (D149)

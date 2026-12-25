@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { STUDIO_LOCKED } from '@/studioDb'
 import { levels as views, perScene } from '@/observation/scene'
-import { allSubjects, defaults, Generator, generators, levels, maxScenes, maximum, perSubject, Settings, Subject, subjects, validRecent, validSettings } from './settings'
+import { allSubjects, cultureLevels, defaults, Generator, generators, maxScenes, maximum, perSubject, Settings, Subject, subjects, validRecent, validSettings } from './settings'
 
 const colors = ['bg-amber-300', 'bg-sky-400', 'bg-pink-400', 'bg-emerald-400', 'bg-orange-400', 'bg-violet-400']
 const field = 'mt-1.5 w-full h-11 rounded-xl bg-slate-950/70 border border-white/20 px-3 text-white font-bold'
@@ -96,12 +96,12 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
       </div>
       <p className="my-4 text-sm text-slate-200 lg:min-h-[40px]">
         {observe ? 'Une scène animée passe à la télé, puis le rideau tombe. Qui portait le cactus ? Trois questions par scène, et les enfants partent favoris.'
-          : culture ? 'Composez votre quiz parmi six thèmes, en facile ou en difficile.'
+          : culture ? 'Composez votre quiz parmi six thèmes, en normal ou en difficile.'
           : 'Repérez les indices et déjouez les pièges. Chaque solution est expliquée.'}
       </p>
       <div className="flex flex-wrap gap-3 justify-between items-center">
         <span className={'text-sm font-bold ' + (observe ? 'text-teal-200' : culture ? 'text-amber-200' : 'text-violet-200')}>
-          {observe ? 'Scènes différentes à chaque partie' : culture ? allSubjects.length * perSubject * Object.keys(levels).length + ' questions' : '5 paliers de difficulté'}
+          {observe ? 'Scènes différentes à chaque partie' : culture ? allSubjects.length * perSubject * Object.keys(cultureLevels).length + ' questions' : '5 paliers de difficulté'}
         </span>
         <button type="button" className={button} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? 'Réduire' : observe ? 'Configurer le jeu' : culture ? 'Configurer le quiz' : 'Configurer le défi'}
@@ -132,11 +132,11 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
             <fieldset>
               <legend className="text-sm font-bold mb-2">Difficulté</legend>
               <div className="flex gap-2">
-                {(['easy', 'hard'] as const).map(level =>
+                {(['normal', 'hard'] as const).map(level =>
                   <button type="button" key={level} aria-pressed={settings.level === level}
                     onClick={() => setSettings({ ...settings, level })}
                     className="flex-1 rounded-xl min-h-[44px] bg-slate-950/70 font-bold aria-pressed:bg-amber-200 aria-pressed:text-slate-950">
-                    {levels[level]}
+                    {cultureLevels[level]}
                   </button>)}
               </div>
             </fieldset>

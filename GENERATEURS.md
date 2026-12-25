@@ -4,7 +4,7 @@ Dans le Studio, les générateurs se trouvent sous le blind test. Ouvrir **Confi
 
 ## Culture générale
 
-Choisir **Facile** ou **Difficile**. Les six thèmes sont cochés au départ. Pour une soirée à thème, utiliser **Tout désélectionner**, puis choisir les matières à garder.
+Choisir **Normal** ou **Difficile**. Les six thèmes sont cochés au départ. Pour une soirée à thème, utiliser **Tout désélectionner**, puis choisir les matières à garder.
 
 Chaque niveau propose 12 questions par thème. Un thème permet donc de jouer jusqu’à 12 manches, deux jusqu’à 24 et trois ou plus jusqu’à 30. Le tirage fait le tour des thèmes dans un ordre aléatoire avant de recommencer. Avec quatre thèmes et dix questions, chacun apparaît deux ou trois fois.
 

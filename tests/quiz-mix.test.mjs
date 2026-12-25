@@ -24,7 +24,7 @@ function deal(settings, recent = []) {
 
 test('D141 · banque, niveau, historique et équilibrage de chaque sélection', () => {
   const bodies = new Set()
-  for (const level of ['easy', 'hard']) {
+  for (const level of ['normal', 'hard']) {
     for (const topic of allSubjects) {
       assert.equal(culture[level][topic].length, perSubject)
       for (const [body] of culture[level][topic]) {
@@ -76,7 +76,7 @@ test('D142 · paliers croissants, explications et variantes sans doublons', t =>
 
 test('D143 · refuser les paramètres incohérents avant la création', () => {
   const base = defaults('culture_mix')
-  for (const bad of [{ kind: 'blind_mix' }, { level: 'normal' }, { level: '__proto__' },
+  for (const bad of [{ kind: 'blind_mix' }, { level: 'easy' }, { level: '__proto__' },
     { topics: ['history','history'] }, { topics: [] }, { topics: ['other'] },
     { topics: ['sport'], count: 13 }, { count: 1 }, { count: 31 }, { count: 2.5 },
     { seconds: '20' }, { jokers: 1 }, { kind: 'logic_mix' }]) {

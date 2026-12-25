@@ -1,9 +1,9 @@
-import type { Settings as Any, Subject, Level } from '@/quizMix/settings'
+import type { Settings as Any, Subject, CultureLevel } from '@/quizMix/settings'
 
 // Le premier choix est le corrigé. Les écrans appliquent ensuite le mélange commun D111.
 type Settings = Exclude<Any, { kind: 'observe_mix' }>
 export type Row = [question: string, answer: string, wrong1: string, wrong2: string, wrong3: string]
-export type Culture = Record<Level, Record<Subject, Row[]>>
+export type Culture = Record<CultureLevel, Record<Subject, Row[]>>
 export type Puzzle = [...Row, explanation: string]
 export type Factory = () => Puzzle
 type Round = { id: string, topic: Subject | number, row: Row | Puzzle }
