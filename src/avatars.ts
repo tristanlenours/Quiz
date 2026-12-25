@@ -632,6 +632,46 @@ export const JEUX_VIDEO_AVATARS: AvatarCharacter[] = [
   gameHero('jv_chief', 'Master Chief', 'N’enlève jamais son casque, même à table', '🪖'),
 ]
 
+// Aucune réponse du pack Spurs dans les noms ou sous-titres.
+const SPURS_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/spurs'
+
+function spursLegend(
+  id: string,
+  name: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor: '',
+    tagline,
+    emoji,
+    accent: 'from-slate-400 to-zinc-800 border-slate-300',
+    imageUrl: `${SPURS_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `sp_` : aucune collision avec les autres univers
+export const SPURS_AVATARS: AvatarCharacter[] = [
+  spursLegend('sp_wemby', 'Victor Wembanyama', 'Ailes déployées au-dessus du Texas', '👽'),
+  spursLegend('sp_duncan', 'Tim Duncan', 'Le tir avec la planche en silence', '🏀'),
+  spursLegend('sp_parker', 'Tony Parker', 'Le tear-drop le plus rapide de l’Ouest', '🇫🇷'),
+  spursLegend('sp_ginobili', 'Manu Ginóbili', 'Euro-step et passes aveugles', '🇦🇷'),
+  spursLegend('sp_popovich', 'Gregg Popovich', 'Temps mort après une seule perte de balle', '📋'),
+  spursLegend('sp_robinson', 'David Robinson', 'L’Amiral qui règne dans la raquette', '⚓'),
+  spursLegend('sp_gervin', 'George Gervin', 'Le finger-roll le plus soyeux de la ligue', '🧊'),
+  spursLegend('sp_leonard', 'Kawhi Leonard', 'Deux paluches grandes comme des raquettes', '🖐️'),
+  spursLegend('sp_horry', 'Robert Horry', 'Le sniper qui ne tremble qu’en mai', '🎯'),
+  spursLegend('sp_bowen', 'Bruce Bowen', 'Trois points dans le corner et zéro espace', '🔒'),
+  spursLegend('sp_avery', 'Avery Johnson', 'Le petit général qui guidait les géants', '🎖️'),
+  spursLegend('sp_elliott', 'Sean Elliott', 'Un tir miraculeux sur la pointe des pieds', '✨'),
+  spursLegend('sp_diaw', 'Boris Diaw', 'Expresso dans le vestiaire et passe laser', '☕'),
+  spursLegend('sp_mills', 'Patty Mills', 'Énergie pure et tir rapide du banc', '⚡'),
+  spursLegend('sp_fox', 'De’Aaron Fox', 'Vitesse de pointe dans le backcourt', '🦊'),
+]
+
 export const DEFAULT_AVATAR_THEME = 'love_actually'
 
 export const AVATAR_THEMES: Record<
@@ -706,6 +746,11 @@ export const AVATAR_THEMES: Record<
     label: '🕹️ Jeux vidéo (15 héros)',
     avatars: JEUX_VIDEO_AVATARS,
   },
+  spurs: {
+    id: 'spurs',
+    label: '🏀 San Antonio Spurs (15 légendes)',
+    avatars: SPURS_AVATARS,
+  },
 }
 
 /**
@@ -727,6 +772,7 @@ export function resolveAvatarTheme(
   if (/marques|culture\s*pub/i.test(set?.name ?? '')) return 'marques'
   if (/disney/i.test(set?.name ?? '')) return 'disney'
   if (/jeux?\s+vid[eé]o/i.test(set?.name ?? '')) return 'jeux_video'
+  if (/san\s+antonio|spurs|wemby/i.test(set?.name ?? '')) return 'spurs'
   return DEFAULT_AVATAR_THEME
 }
 

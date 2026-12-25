@@ -451,6 +451,39 @@ const JEUX_VIDEO_THEME: UniverseTheme = {
   deterministicChronicleLabel: '🕹️ Chronique de la soirée Jeux vidéo',
 }
 
+// Univers San Antonio Spurs : Silver & Black, ambiance parquet NBA, zéro spoil
+const SPURS_THEME: UniverseTheme = {
+  id: 'spurs',
+  universe: 'San Antonio Spurs',
+  avatars: getThemeAvatars('spurs'),
+  pageBg: 'from-zinc-900 via-slate-950 to-zinc-800',
+  hostLobbyBadge: '🏀 ÉCRAN HÔTE (TV) • GO SPURS GO',
+  hostLobbyIntro: 'choisissez votre légende Silver & Black avant le coup d’envoi',
+  hostLobbyEmpty:
+    '🏀 L’arène se remplit... Scannez le QR code avec votre téléphone pour choisir votre avatar des Spurs !',
+  hostLobbyQuote: '« Pounding the rock. » — L’esprit de San Antonio 🖤🤍',
+  playerRegisterBadge: '🏀 Thème San Antonio Spurs',
+  playerRegisterMissing: 'Choisis ta légende des Spurs !',
+  playerLobbyBadge: '🏀 Sur le parquet de San Antonio',
+  lobbyPlaylist: [
+    {
+      title: 'Sirius — The Alan Parsons Project',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/00/b0/6e/00b06e73-eb20-cf42-9b67-3fc681ef2d6c/mzaf_7342564557588261005.plus.aac.p.m4a',
+    },
+    {
+      title: 'Kernkraft 400 (Sport Chant) — Zombie Nation',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/12/12/7c/12127c18-6b16-6555-607e-69c9a33fad40/mzaf_10401263264030485924.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'We Are the Champions — Queen',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ec/8a/77/ec8a776c-64ad-5ce7-4cf4-06d0786bdc24/mzaf_1824142134525694755.plus.aac.p.m4a',
+  },
+  quizModeLabel: '🏀 Mode San Antonio Spurs',
+  debriefBadge: '🏀 Le Débrief du Vestiaire & Trophées',
+  deterministicChronicleLabel: '🏀 Chronique Silver & Black',
+}
+
 function generatedTheme(id: Generator): UniverseTheme {
   const { title } = generators[id]
   const logic = id === 'logic_mix'
@@ -503,6 +536,7 @@ const THEMES: Record<string, UniverseTheme> = {
   marques: MARQUES_THEME,
   disney: DISNEY_THEME,
   jeux_video: JEUX_VIDEO_THEME,
+  spurs: SPURS_THEME,
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {

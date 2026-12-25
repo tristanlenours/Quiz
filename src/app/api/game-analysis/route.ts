@@ -962,6 +962,42 @@ const JEUX_VIDEO_VOICE: StageVoice = {
   hardestLabel: 'Le boss de la soirée',
 }
 
+// Univers San Antonio Spurs : ambiance parquet Silver & Black, zéro spoil
+const SPURS_VOICE: StageVoice = {
+  themeId: 'spurs',
+  emptyHeadline: '🏀 Buzzer final sans panier : personne n’est entré sur le parquet',
+  emptyChronicle: 'Aucune réponse enregistrée pour ce match. Revenez après l’échauffement !',
+  closeHeadline: (w, q) => `🚨 Buzzer beater ! ${w} arrache « ${q} » sur le fil !`,
+  bigHeadline: (w, q) => `🏆 Victoire en patron : ${w} domine « ${q} » de bout en bout !`,
+  winnerTitle: 'MVP de la rencontre',
+  defaultQuip: 'a appliqué les systèmes à la perfection',
+  quips: {
+    sp_wemby: 'a contré toutes les tentatives de la concurrence',
+    sp_duncan: 'a posé un match d’une propreté chirurgicale',
+    sp_parker: 'a filé dans la raquette sans que personne ne l’arrête',
+    sp_ginobili: 'a régalé la salle avec des actions improbables',
+    sp_popovich: 'a gagné sans jamais décrocher un sourire',
+    sp_robinson: 'a tenu le cap comme un vrai capitaine',
+    sp_gervin: 'a fait monter la température tout en sang-froid',
+    sp_leonard: 'a tout verrouillé en silence',
+    sp_horry: 'a surgi pile au bon moment dans le money time',
+    sp_bowen: 'n’a laissé aucun espace libre en défense',
+    sp_avery: 'a parfaitement dicté le tempo de l’équipe',
+    sp_elliott: 'a claqué la bonne réponse pile sur la ligne',
+    sp_diaw: 'a joué avec élégance, tranquille autour d’un expresso',
+    sp_mills: 'a dynamité le banc avec un rythme d’enfer',
+    sp_fox: 'a pris tout le monde de vitesse en contre-attaque',
+  },
+  tieLine: 'termine à égalité parfaite : prolongation immédiate !',
+  awards: {
+    speed: 'Contre-Attaque Éclair',
+    sniper: 'Main Bouillante',
+    finisher: 'Patron du Money Time',
+    brave: ['Sixième Homme Courageux', 'possessions jouées sans jamais demander à sortir.'],
+  },
+  hardestLabel: 'La défense la plus coriace du soir',
+}
+
 function buildStageAnalysis(
   voice: StageVoice,
   quizName: string,
@@ -1204,6 +1240,8 @@ JSON en français : "headline" (titre percutant avec 1 emoji, ≤100 car.) et "c
 const STAGE_PERSONAS: Record<string, string> = {
   jeux_video:
     "Tu es un commentateur d'e-sport survolté, drôle et bienveillant qui débriefe une soirée quiz entre amis sur les jeux vidéo. Ne cite aucun titre de jeu, studio, console, créateur, ville, pays ni année",
+  spurs:
+    "Tu es un commentateur NBA passionné, drôle et bienveillant qui débriefe une soirée quiz sur les San Antonio Spurs entre amis. Ne cite aucune année, score, adversaire, trophée, club français ni joueur non incarné par les participants",
   culture_mix: "Anime le débrief d’un quiz entre amis. Taquine les joueurs sur leurs statistiques, sans reprendre les questions ni les réponses.",
   observe_mix: "Raconte la partie d’observation comme une enquête loufoque entre témoins plus ou moins fiables. Des enfants jouent : reste bienveillant. Appuie-toi sur les statistiques, sans citer de scène, de question ni de réponse.",
   logic_mix: "Commente le défi de logique en maître des énigmes bienveillant. Célèbre les déclics et les remontées, sans donner de solution.",
@@ -1487,6 +1525,8 @@ export async function POST(request: Request) {
           ? DISNEY_VOICE
           : themeId === 'jeux_video'
           ? JEUX_VIDEO_VOICE
+          : themeId === 'spurs'
+          ? SPURS_VOICE
           : null
       const baseAnalysis = stageVoice
         ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions, first)

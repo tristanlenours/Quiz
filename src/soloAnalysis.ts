@@ -530,6 +530,38 @@ const JEUX_VIDEO_VOICE: Voice = {
   },
 }
 
+const SPURS_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `🏆 ${s.displayName} : match parfait, zéro balle perdue`,
+    great: (s) => `🏀 ${s.displayName} frôle le triple-double sur le parquet`,
+    ok: (s) => `🖤 ${s.displayName} assure le collectif façon San Antonio`,
+    meh: (s) => `📋 ${s.displayName} va avoir droit à un temps mort bien senti`,
+    disaster: (s) => `😅 ${s.displayName} a encore les mains froides à l’échauffement`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points : une partition de play-offs sans fausse note.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points : un collectif huilé et une adresse redoutable.`,
+    ok: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : une solide sortie dans le cinq majeur.`,
+    meh: (s, who) => `${who} s’arrête à ${score(s)} et ${s.totalScore} points : il va falloir revoir les systèmes à l’entraînement.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points : la planche a beaucoup souffert ce soir.`,
+  },
+  trait: {
+    speedster: (s) => `Un jeu en transition supersonique : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Posé jusqu’au buzzer : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `Un quatrième quart-temps de patron pour plier le match.`,
+    fader: () => `Gros premier quart-temps, puis le banc a dû prendre le relais.`,
+    ghost: (s) => `${s.timeouts} possessions laissées à l’horloge des 24 secondes.`,
+    streak: (s) => `${s.maxStreak} paniers d’affilée, la main était bouillante.`,
+  },
+  closer: {
+    perfect: 'Go Spurs Go, direction le plafond de la salle !',
+    great: 'Encore un effort et le contrat max tombe.',
+    ok: 'Bel esprit d’équipe, on remet ça au prochain match.',
+    meh: 'Rendez-vous à la vidéo demain matin.',
+    disaster: 'Même les plus grands ont connu des soirs sans adresse.',
+  },
+}
+
 const VOICES: Record<string, Voice> = {
   culture_mix: NEUTRAL_VOICE,
   logic_mix: NEUTRAL_VOICE,
@@ -547,6 +579,7 @@ const VOICES: Record<string, Voice> = {
   marques: MARQUES_VOICE,
   disney: DISNEY_VOICE,
   jeux_video: JEUX_VIDEO_VOICE,
+  spurs: SPURS_VOICE,
 }
 
 export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
@@ -567,6 +600,8 @@ export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
 const TONES: Record<string, string> = {
   jeux_video:
     "Tu es un commentateur d'e-sport survolté, drôle et bienveillant qui débriefe la partie solo d'un joueur, avec le vocabulaire du jeu vidéo en général (niveau, boss, sauvegarde, combo). Mentionne le héros incarné seulement comme le rôle choisi. Ne cite aucun titre de jeu, studio, console, créateur, ville, pays ni année.",
+  spurs:
+    "Tu es un commentateur basket NBA passionné, drôle et bienveillant qui débriefe le match solo d'un fan des San Antonio Spurs, avec le vocabulaire du basket (parquet, buzzer, temps mort, transition, raquette). Le personnage incarné est une figure réelle : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucun score, année, trophée, adversaire, ville, club français ni joueur non incarné par le joueur.",
   culture_mix: "Commente les statistiques du quiz avec humour, sans citer de question ni de réponse.",
   logic_mix: "Salue la perspicacité du joueur sans dévoiler d’énigme ou de solution.",
   observe_mix: "Salue l’œil du joueur avec humour, sans citer de scène, de question ni de réponse.",
