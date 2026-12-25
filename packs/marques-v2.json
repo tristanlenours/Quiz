@@ -1,0 +1,293 @@
+{
+  "name": "📺 Marques & Culture Pub — Vol. 2 (15 manches)",
+  "description": "5 logos mystère sans texte, 5 pubs cultes en vidéo et 5 musiques de pub inoubliables — la suite sans doublon du Vol. 1.",
+  "mode": "mixed",
+  "avatar_theme": "marques",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "quiz",
+      "body": "🔍 Quelle célèbre marque de soda se cache derrière ce globe rouge, blanc et bleu sans texte ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/marques-v2/pepsi.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Red Bull", "is_correct": false },
+        { "body": "Pepsi", "is_correct": true },
+        { "body": "7 Up", "is_correct": false },
+        { "body": "Dr Pepper", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "blind_test",
+      "body": "🎵 Musique de pub : quelle marque a utilisé ce remix d’Elvis Presley pour un tournoi de foot secret dans une cage (2002) ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/70/cb/4b/70cb4b6a-f046-e9e8-bd0f-3ba16062c4e2/mzaf_4669178147215119489.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "A Little Less Conversation (pub Nike)",
+      "reveal_artist": "Elvis Presley & JXL",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/10/53/1d/10531d93-d6d2-996d-516f-5ea58bc4dbfa/884977724691.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Adidas", "is_correct": false },
+        { "body": "Puma", "is_correct": false },
+        { "body": "Umbro", "is_correct": false },
+        { "body": "Nike", "is_correct": true }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "📺 Pub culte (2004) : quelle voiture se transforme en robot géant pour faire du breakdance sur un toit ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 22,
+      "video_url": "https://www.youtube.com/watch?v=4dilUbkP-PI",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Citroën C4", "is_correct": true },
+        { "body": "Peugeot 307", "is_correct": false },
+        { "body": "Renault Mégane", "is_correct": false },
+        { "body": "Opel Astra", "is_correct": false }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🔍 Quel constructeur automobile se cache derrière ces trois ellipses entrelacées (qui forment aussi sa première lettre) ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/marques-v2/toyota.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Nissan", "is_correct": false },
+        { "body": "Hyundai", "is_correct": false },
+        { "body": "Toyota", "is_correct": true },
+        { "body": "Mazda", "is_correct": false }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "blind_test",
+      "body": "🎵 Musique de pub : cette reprise guitare-voix accompagnait 250 000 balles multicolores dévalant San Francisco — pour quelle marque ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7c/8d/30/7c8d30da-cc50-6da0-55b7-ae76c472a047/mzaf_5115177497523670921.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Heartbeats (pub Sony Bravia)",
+      "reveal_artist": "José González",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/eb/09/05/eb090528-943a-e6a8-9246-dbbf1771e91f/7350012240561.png/600x600bb.jpg",
+      "choices": [
+        { "body": "Samsung", "is_correct": false },
+        { "body": "Sony", "is_correct": true },
+        { "body": "Philips", "is_correct": false },
+        { "body": "Panasonic", "is_correct": false }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "📺 Pub culte (2007) : quelle marque de chocolat a fait jouer un gorille à la batterie sur Phil Collins ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 20,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=WuttVKoB6EU",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Milka", "is_correct": false },
+        { "body": "Lindt", "is_correct": false },
+        { "body": "Mars", "is_correct": false },
+        { "body": "Cadbury", "is_correct": true }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "quiz",
+      "body": "🔍 Quelle plateforme de voyage porte ce symbole corail baptisé le « Bélo » ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/marques-v2/airbnb.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Airbnb", "is_correct": true },
+        { "body": "Booking.com", "is_correct": false },
+        { "body": "Tripadvisor", "is_correct": false },
+        { "body": "BlaBlaCar", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "blind_test",
+      "body": "🎵 Musique de pub : ce classique soul d’Etta James annonçait la célèbre « pause de 11h30 » avec un laveur de vitres — pour quelle boisson ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c6/e6/45/c6e645f0-3add-1c25-b306-3c88275f1240/mzaf_16811558547464681065.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "I Just Want to Make Love to You (pub Coca-Cola Light)",
+      "reveal_artist": "Etta James",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/25/46/17/2546176c-0f7c-b1a0-20b8-5200ebc6c473/16UMGIM27321.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Schweppes", "is_correct": false },
+        { "body": "Lipton Ice Tea", "is_correct": false },
+        { "body": "Coca-Cola Light", "is_correct": true },
+        { "body": "San Pellegrino", "is_correct": false }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "📺 Pub culte du Super Bowl (2011) : devant quelle marque de voiture ce petit Dark Vador tente-t-il d’utiliser la Force ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=YdZMypElBpo",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Audi", "is_correct": false },
+        { "body": "Volkswagen", "is_correct": true },
+        { "body": "BMW", "is_correct": false },
+        { "body": "Volvo", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "🔍 Quel service reconnaît-on immédiatement à ce disque vert traversé de trois ondes ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/marques-v2/spotify.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Deezer", "is_correct": false },
+        { "body": "WhatsApp", "is_correct": false },
+        { "body": "Tidal", "is_correct": false },
+        { "body": "Spotify", "is_correct": true }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "blind_test",
+      "body": "🎵 Musique de pub : ce tube fondateur du rap a fait danser des bébés en roller partout en France (2009) — pour quelle marque d’eau ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f9/4f/30/f94f30c0-3c65-e76f-0c14-ee8d7d4f8fad/mzaf_11861806751986983969.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Rapper's Delight (pub Evian)",
+      "reveal_artist": "The Sugarhill Gang",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/72/01/34/720134d3-2588-1662-0f13-3da834b3ce6d/5414939495670.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Evian", "is_correct": true },
+        { "body": "Vittel", "is_correct": false },
+        { "body": "Contrex", "is_correct": false },
+        { "body": "Volvic", "is_correct": false }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "📺 Vieille pub française : quel assureur a rendu culte le duel de Palace avec « Je l’aurai un jour, je l’aurai ! » ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 24,
+      "video_url": "https://www.youtube.com/watch?v=BBsrt4I2zXg",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Groupama", "is_correct": false },
+        { "body": "AXA", "is_correct": false },
+        { "body": "MAAF", "is_correct": true },
+        { "body": "MACIF", "is_correct": false }
+      ]
+    },
+    {
+      "order": 12,
+      "question_type": "quiz",
+      "body": "🔍 Quelle marque d’électronique forme un petit visage souriant qui fait un clin d’œil dans ce cercle rouge ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/marques-v2/lg.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Sharp", "is_correct": false },
+        { "body": "LG", "is_correct": true },
+        { "body": "Hitachi", "is_correct": false },
+        { "body": "Lenovo", "is_correct": false }
+      ]
+    },
+    {
+      "order": 13,
+      "question_type": "blind_test",
+      "body": "🎵 Musique de pub : quel opérateur mobile a propulsé ce tube pop électro de Jain dans toutes les coupures pub en France ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0b/eb/92/0beb922d-4422-9b46-29e1-835f9c9126da/mzaf_7656784705859949697.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Makeba (pub Sosh)",
+      "reveal_artist": "Jain",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/71/64/ff/7164ff89-2654-ecd8-7264-cd4a71f6da44/mzm.krfzmdef.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "RED by SFR", "is_correct": false },
+        { "body": "B&You", "is_correct": false },
+        { "body": "Sosh", "is_correct": true },
+        { "body": "NRJ Mobile", "is_correct": false }
+      ]
+    },
+    {
+      "order": 14,
+      "question_type": "quiz",
+      "body": "📺 Pub culte (2011, primée à Cannes) : pour quelle chaîne cet ours passionné dirige-t-il un tournage de cinéma à grands cris ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=3393O1uD_w8",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Canal+", "is_correct": true },
+        { "body": "Arte", "is_correct": false },
+        { "body": "M6", "is_correct": false },
+        { "body": "TF1", "is_correct": false }
+      ]
+    }
+  ]
+}

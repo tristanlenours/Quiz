@@ -1,0 +1,293 @@
+{
+  "name": "🏀 San Antonio Spurs — De Duncan & Parker à Wemby (15 manches)",
+  "description": "15 questions sur les San Antonio Spurs : 7 manches sur la dynastie Tim Duncan, Tony Parker, Manu Ginóbili et Gregg Popovich, et 8 manches sur Victor Wembanyama et la nouvelle ère. — Photos via Wikimedia Commons",
+  "mode": "quiz",
+  "avatar_theme": "pop_culture",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "quiz",
+      "body": "🏊 Avant de devenir « The Big Fundamental », quel sport de haut niveau Tim Duncan pratiquait-il dans les îles Vierges américaines avant qu'un ouragan ne détruise sa piscine ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/duncan-portrait.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le water-polo", "is_correct": false },
+        { "body": "La natation", "is_correct": true },
+        { "body": "Le volley-ball", "is_correct": false },
+        { "body": "L'athlétisme", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "quiz",
+      "body": "🇫🇷 À quelle position de la Draft NBA 2001 les Spurs ont-ils réussi un immense coup en sélectionnant Tony Parker ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/parker-ref.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "14e choix", "is_correct": false },
+        { "body": "35e choix", "is_correct": false },
+        { "body": "28e choix", "is_correct": true },
+        { "body": "57e choix", "is_correct": false }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "💍 Tim Duncan a remporté 5 bagues de champion NBA avec San Antonio. Combien en a-t-il gagnées avec Tony Parker à ses côtés ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/duncan-parker-duo.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "4 titres (2003, 2005, 2007, 2014)", "is_correct": true },
+        { "body": "3 titres (2003, 2007, 2014)", "is_correct": false },
+        { "body": "5 titres (1999, 2003, 2005, 2007, 2014)", "is_correct": false },
+        { "body": "2 titres (2005, 2007)", "is_correct": false }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🏆 En 2007, Tony Parker devient le premier joueur européen élu MVP des Finales NBA, après un sweep 4–0 contre quelle équipe ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/parker-portrait.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Detroit Pistons", "is_correct": false },
+        { "body": "Miami Heat", "is_correct": false },
+        { "body": "New Jersey Nets", "is_correct": false },
+        { "body": "Cleveland Cavaliers", "is_correct": true }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "quiz",
+      "body": "🤝 Le mythique trio Duncan–Parker–Ginóbili détient le record absolu de victoires en saison régulière NBA pour un trio. Combien de succès ensemble ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/ginobili.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "420 victoires", "is_correct": false },
+        { "body": "575 victoires", "is_correct": true },
+        { "body": "510 victoires", "is_correct": false },
+        { "body": "650 victoires", "is_correct": false }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "🔥 Un an après une cruelle défaite au match 7 en 2013, contre quelle franchise les Spurs de Duncan et Parker ont-ils pris leur revanche en Finales 2014 (4–1) ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/spurs-2014.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Miami Heat", "is_correct": true },
+        { "body": "Oklahoma City Thunder", "is_correct": false },
+        { "body": "Los Angeles Lakers", "is_correct": false },
+        { "body": "Golden State Warriors", "is_correct": false }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "quiz",
+      "body": "🧠 En mai 2025, après 29 saisons sur le banc et le record absolu de victoires NBA (1 390), quel rôle Gregg Popovich a-t-il conservé aux Spurs ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/popovich.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Entraîneur adjoint", "is_correct": false },
+        { "body": "Propriétaire majoritaire", "is_correct": false },
+        { "body": "Président des opérations basket", "is_correct": true },
+        { "body": "Commentateur officiel TV", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "👽 Dans quel club français Victor Wembanyama a-t-il disputé sa dernière saison avant d'être drafté n°1 par les Spurs en 2023 ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/paris-tour-eiffel.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "ASVEL Lyon-Villeurbanne", "is_correct": false },
+        { "body": "Nanterre 92", "is_correct": false },
+        { "body": "AS Monaco Basket", "is_correct": false },
+        { "body": "Metropolitans 92", "is_correct": true }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "🛡️ Quel exploit inédit dans l'histoire de la NBA Victor Wembanyama a-t-il réalisé dès sa saison rookie 2023–24 ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/wemby-2024.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "1er rookie élu dans la All-Defensive First Team", "is_correct": true },
+        { "body": "1er rookie meilleur marqueur de la saison", "is_correct": false },
+        { "body": "1er rookie élu MVP des Finales", "is_correct": false },
+        { "body": "1er rookie à dépasser 40 contres en un match", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "🔥 Le 13 novembre 2024, contre quelle équipe Victor Wembanyama a-t-il explosé son record à 50 points en seulement 26 minutes de jeu ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/wemby-2025.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Utah Jazz", "is_correct": false },
+        { "body": "Charlotte Hornets", "is_correct": false },
+        { "body": "Washington Wizards", "is_correct": true },
+        { "body": "Detroit Pistons", "is_correct": false }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "quiz",
+      "body": "🌟 Après Wemby en 2023–24, quel autre joueur des Spurs a été élu Rookie of the Year en 2024–25 (offrant un back-to-back à la franchise) ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/frost-bank-center.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Jeremy Sochan", "is_correct": false },
+        { "body": "Stephon Castle", "is_correct": true },
+        { "body": "Devin Vassell", "is_correct": false },
+        { "body": "Carter Bryant", "is_correct": false }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "📋 Qui a succédé à Gregg Popovich sur le banc des Spurs en 2025, d'abord en intérim puis nommé entraîneur principal ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/spurs-logo.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Becky Hammon", "is_correct": false },
+        { "body": "Brett Brown", "is_correct": false },
+        { "body": "Manu Ginóbili", "is_correct": false },
+        { "body": "Mitch Johnson", "is_correct": true }
+      ]
+    },
+    {
+      "order": 12,
+      "question_type": "quiz",
+      "body": "🎯 Quel jeune meneur issu de Rutgers les Spurs ont-ils sélectionné avec le 2e choix de la Draft NBA 2025 pour épauler Wemby ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/barclays-center.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Dylan Harper", "is_correct": true },
+        { "body": "Cooper Flagg", "is_correct": false },
+        { "body": "Ace Bailey", "is_correct": false },
+        { "body": "VJ Edgecombe", "is_correct": false }
+      ]
+    },
+    {
+      "order": 13,
+      "question_type": "quiz",
+      "body": "🔒 En 2025–26, quel trophée individuel majeur Victor Wembanyama a-t-il remporté à l'unanimité (une première dans l'histoire de la NBA) ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/lakers-spurs.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "MVP de la saison régulière", "is_correct": false },
+        { "body": "Défenseur de l'année (DPOY)", "is_correct": true },
+        { "body": "Meilleur 6e homme", "is_correct": false },
+        { "body": "Joueur ayant le plus progressé (MIP)", "is_correct": false }
+      ]
+    },
+    {
+      "order": 14,
+      "question_type": "quiz",
+      "body": "🏀 En juin 2026, les Spurs de Wembanyama ont retrouvé les Finales NBA pour la première fois depuis 2014, face à quelle équipe (rematch de 1999) ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/spurs/san-antonio-riverwalk.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Boston Celtics", "is_correct": false },
+        { "body": "Cleveland Cavaliers", "is_correct": false },
+        { "body": "New York Knicks", "is_correct": true },
+        { "body": "Miami Heat", "is_correct": false }
+      ]
+    }
+  ]
+}

@@ -100,6 +100,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I89** | 2026-12-24 | Créer un quiz « observation » : une scène fixe ou vidéo, puis une ou plusieurs questions pour voir ce que chacun a retenu, de l’évidence à la couleur d’un objet au fond. Ludique, fun, jouable par les enfants. | Demande auteur | Actif |
 | **I90** | 2026-12-25 | En Culture générale, remplacer le mode « Facile » (trop simple) par un mode « Normal » avec des questions ludiques mais un peu challengeantes. | Demande auteur | Actif |
 | **I91** | 2026-12-25 | Ajouter un **mode Défi 1v1** (sans joker, sans TV) pour tous les packs Quiz & Blind Test et les générateurs à la carte (Blind test, Culture générale, Défi logique) : deux joueurs chacun sur leur téléphone en direct synchronisé, lancé depuis le Studio avec un lien unique sans mot de passe verrouillé à un seul adversaire, hors classement et sans impacter l'existant. | Demande & arbitrage auteur | Actif |
+| **I92** | 2026-12-25 | Créer un quiz sur les **San Antonio Spurs** de **15 questions**, moitié sur l'ère **Wemby** et Wemby lui-même, moitié sur le passé avec un gros focus sur **Tony Parker et Tim Duncan**. | Demande explicite auteur | Actif |
+| **I93** | 2026-12-25 | Créer une **v2 du quiz sur les marques** de **15 questions**, même niveau de difficulté que le Vol. 1, avec des **extraits vidéo et des musiques de pubs** (« ça a bien fonctionné hier »). | Demande explicite auteur | Actif |
 
 ---
 
@@ -257,6 +259,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D149** | 2026-12-24 | « 👀 Œil de lynx », scènes animées tirées au sort (I89) | Scène dessinée 15 s ou 9 s, rideau, puis trois questions de plus en plus fines. QCM live temporaire sur le modèle de D143, avec pictogrammes. | Adopté |
 | **D150** | 2026-12-25 | Culture générale : mode Normal à la place de Facile (I90) | Remplacement du niveau `easy` (« Facile ») par `normal` (« Normal ») par défaut pour Culture générale (`cultureLevels`, sans toucher à Œil de lynx) et renouvellement complet des 72 questions (6 thèmes × 12) sur un registre ludique et plus challengeant, sans recouvrement avec Difficile. | Adopté |
 | **D151** | 2026-12-25 | Mode Défi 1v1 sans TV (`/defi/[id]`, `/api/defi`, `src/defi.ts`) (I91) | Duel temps réel sur 2 téléphones sans joker et hors classement, identifié sans migration SQL par UUID v8 + `play_mode = 'solo'` + `is_training = true`, créé depuis le Studio pour tous les packs et générateurs (`blind_mix`, `culture_mix`, `logic_mix`). Lien unique sans mot de passe verrouillé serveur à 2 appareils max ; médias diffusés sur chaque téléphone comme en solo. | Adopté |
+| **D152** | 2026-12-25 | Pack « 🏀 San Antonio Spurs — De Duncan & Parker à Wemby (15 manches) » (I92) | `packs/spurs.json`, univers `pop_culture` existant (jouable immédiatement sans redéploiement Railway), 7 questions dynastie (gros focus Duncan & Parker + Ginóbili/Popovich) et 8 questions ère Wemby (2023–2026). 15 photos Wikimedia Commons sans spoil hébergées dans `quiz-media/packs/spurs/`, `reveal_title: null` pour rester hors Dernier Buzz (D148). | Adopté |
+| **D153** | 2026-12-25 | Pack « 📺 Marques & Culture Pub — Vol. 2 (15 manches) » (I93) | `packs/marques-v2.json`, univers `marques` existant (jouable immédiatement sans redéploiement Railway), zéro doublon avec le Vol. 1 ni avec les 15 avatars `mq_*`. 5 logos vectoriels sans texte en PNG 800×600 (`quiz-media/packs/marques-v2/` : *Pepsi*, *Toyota*, *Airbnb*, *Spotify*, *LG*), 5 musiques de pub iTunes (*Nike / Elvis vs JXL*, *Sony Bravia / José González*, *Coca-Cola Light / Etta James*, *Evian / Sugarhill Gang*, *Sosh / Jain*) et 5 pubs cultes en vidéo YouTube intégrables et coupées avant le logo de fin (*Citroën C4 robot*, *Cadbury gorille*, *Volkswagen petit Dark Vador*, *MAAF*, *Canal+ L'Ours*). | Adopté |
 
 ---
 
@@ -273,6 +277,15 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-25 — D153 — Pack « Marques & Culture Pub — Vol. 2 (15 manches) »
+
+- **Contexte.** I93 : le premier quiz sur les marques (D113, 12 manches) a bien fonctionné ; l’auteur demande une v2 de 15 questions au même niveau de difficulté, en gardant les extraits vidéo et les musiques de pubs.
+- **Décision.** Nouveau pack `packs/marques-v2.json` rattaché à l’univers `marques` existant (15 avatars `mq_*`, habillage, chronique `MARQUES_VOICE` et commentaire solo déjà en place, donc jouable immédiatement après `pack:sync --create --apply`). Alternance stricte `logo → musique → vidéo` sur 5 cycles (15 manches, répartition 4×A / 4×B / 4×C / 3×D), **zéro doublon** avec le Vol. 1 et **zéro recoupement** avec les 15 avatars `mq_*` :
+  - **5 logos mystère sans texte** (rendus en PNG 800×600 fond blanc dans `quiz-media/packs/marques-v2/`) : *Pepsi*, *Toyota*, *Airbnb*, *Spotify*, *LG*.
+  - **5 musiques de pub iTunes** (extraits 30 s + pochettes `600x600bb`) : *Nike* (*A Little Less Conversation*, Elvis Presley & JXL), *Sony Bravia* (*Heartbeats*, José González), *Coca-Cola Light* (*I Just Want to Make Love to You*, Etta James), *Evian* (*Rapper's Delight*, The Sugarhill Gang), *Sosh* (*Makeba*, Jain).
+  - **5 pubs cultes en vidéo YouTube** (vérifiées `playableInEmbed: true` et sans erreur iframe 100/101/150 dans Chromium, coupées avant l’écran de fin pour éviter le spoil) : *Citroën C4* (`4dilUbkP-PI`, 0→22 s), *Cadbury* (`WuttVKoB6EU`, 20→50 s), *Volkswagen* (`YdZMypElBpo`, 0→30 s), *MAAF* (`BBsrt4I2zXg`, 0→24 s), *Canal+* (`3393O1uD_w8`, 0→30 s).
+- **Alternatives écartées.** Écraser le Vol. 1 (perte de l’historique et du pack de 12 manches) ; créer un nouvel univers d’avatars (inutile et imposerait un redéploiement).
 
 ### 2026-12-25 — D151 — Mode Défi 1v1 sans TV
 
