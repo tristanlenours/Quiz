@@ -207,7 +207,7 @@ export async function POST(request: NextRequest) {
       : QUESTION_ANSWER_TIME
     const clampedElapsed = boundedElapsed(elapsed, since)
     const { first } = readMix(game.quiz_sets)
-    const score = livePoints(choice.is_correct, clampedElapsed, durationMs, first, undefined, false, false)
+    const score = livePoints(choice.is_correct, clampedElapsed, durationMs, first, undefined, false)
 
     const rowId = first && choice.is_correct ? current.id : crypto.randomUUID()
     const { error: insertError } = await db.from('quiz_answers').insert({

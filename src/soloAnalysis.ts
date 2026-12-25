@@ -594,6 +594,38 @@ const BRETAGNE_VOICE: Voice = {
   },
 }
 
+const HBO_VOICE: Voice = {
+  headline: {
+    perfect: (s) => `🏆 ${s.displayName} rafle tous les Emmy : saison parfaite !`,
+    great: (s) => `📺 ${s.displayName} signe un épisode d’anthologie`,
+    ok: (s) => `🎬 ${s.displayName} décroche son renouvellement pour la saison 2`,
+    meh: (s) => `🎞️ ${s.displayName} a connu un petit coup de mou au milieu de saison`,
+    disaster: (s) => `😅 ${s.displayName} a regardé le générique… puis s’est endormi`,
+  },
+  opener: {
+    perfect: (s, who) => `${who} réalise ${score(s)} et ${s.totalScore} points : un sans-faute digne d’un final de série légendaire.`,
+    great: (s, who) => `${who} termine à ${score(s)} pour ${s.totalScore} points : une prestation de prestige du dimanche soir.`,
+    ok: (s, who) => `${who} signe ${score(s)} et ${s.totalScore} points : un pilote solide qui donne envie de voir la suite.`,
+    meh: (s, who) => `${who} s’arrête à ${score(s)} et ${s.totalScore} points : quelques épisodes manquent encore au marathon.`,
+    disaster: (s, who) => `${who} repart avec ${score(s)} et ${s.totalScore} points : il va falloir relancer un binge-watching d’urgence.`,
+  },
+  trait: {
+    speedster: (s) => `Dégainage express avant même la fin du générique : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    slowpoke: (s) => `Un rythme contemplatif de prestige : ${s.avgTimeUsedPct} % du chrono en moyenne.`,
+    finisher: () => `Un final de saison explosif qui a retourné tout le scénario.`,
+    fader: () => `Un début de saison canon, puis quelques longueurs dans les derniers épisodes.`,
+    ghost: (s) => `${s.timeouts} épisodes laissés passer sans appuyer sur la télécommande.`,
+    streak: (s) => `${s.maxStreak} bonnes réponses d’affilée, un vrai marathon sans pause.`,
+  },
+  closer: {
+    perfect: 'C’est officiel : pas de télé ordinaire ce soir, c’était du grand spectacle !',
+    great: 'Encore un petit effort et la statuette est dans la vitrine.',
+    ok: 'Belle séance, la suite au prochain épisode !',
+    meh: 'Un week-end sur le canapé et la revanche est dans la poche.',
+    disaster: 'Même les plus grandes séries ont parfois un pilote un peu hésitant.',
+  },
+}
+
 const VOICES: Record<string, Voice> = {
   culture_mix: NEUTRAL_VOICE,
   logic_mix: NEUTRAL_VOICE,
@@ -613,6 +645,7 @@ const VOICES: Record<string, Voice> = {
   jeux_video: JEUX_VIDEO_VOICE,
   spurs: SPURS_VOICE,
   bretagne: BRETAGNE_VOICE,
+  hbo: HBO_VOICE,
 }
 
 export function buildDeterministicSoloComment(themeId: string, s: SoloStats) {
@@ -637,6 +670,8 @@ const TONES: Record<string, string> = {
     "Tu es un commentateur basket NBA passionné, drôle et bienveillant qui débriefe le match solo d'un fan des San Antonio Spurs, avec le vocabulaire du basket (parquet, buzzer, temps mort, transition, raquette). Le personnage incarné est une figure réelle : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucun score, année, trophée, adversaire, ville, club français ni joueur non incarné par le joueur.",
   bretagne:
     "Tu es un conteur breton chaleureux, drôle et bienveillant qui débriefe la partie solo d'un joueur, avec le vocabulaire maritime et breton (marée, phare, embruns, crêpe, cidre, cap). Le personnage incarné est une figure réelle : ne dis rien sur lui, mentionne-le seulement comme le rôle choisi. Ne cite aucune ville, île, pointe, sommet, bataille, langue, journal, monument, pâtisserie, instrument ni année.",
+  hbo:
+    "Tu es un critique de séries TV vif, cinéphile, drôle et bienveillant qui débriefe la partie solo d'un fan de HBO (vocabulaire du dimanche soir, générique, pilote, Emmy, showrunner, cliffhanger). Mentionne le personnage incarné seulement comme le rôle choisi. Ne cite aucun titre de série, acteur, compositeur, chanson, ville, cocktail, champignon, entreprise ni chiffre précis du quiz.",
   culture_mix: "Commente les statistiques du quiz avec humour, sans citer de question ni de réponse.",
   logic_mix: "Salue la perspicacité du joueur sans dévoiler d’énigme ou de solution.",
   observe_mix: "Salue l’œil du joueur avec humour, sans citer de scène, de question ni de réponse.",

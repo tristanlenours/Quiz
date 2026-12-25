@@ -1,0 +1,293 @@
+{
+  "name": "🎬 Le Grand Quiz Pixar (15 manches)",
+  "description": "15 questions 100 % Pixar (extraits vidéo officiels VF, bandes originales et classiques cultes), sans doublon avec les deux Quiz Disney — taillées pour toute la famille !",
+  "mode": "mixed",
+  "avatar_theme": "disney",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Luca », quel engin mythique italien Luca et Alberto rêvent-ils de posséder ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=o9ywvVXa7K0",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Une Ferrari", "is_correct": false },
+        { "body": "Une Vespa", "is_correct": true },
+        { "body": "Une gondole", "is_correct": false },
+        { "body": "Une Ducati", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Rebelle », en quel animal la mère de Mérida est-elle transformée par une potion ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/85/21/01/852101f1-7b4c-f202-8d57-9d94067d258f/mzaf_17141648289895240236.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Vers le Ciel (Rebelle)",
+      "reveal_artist": "Maeva Méline",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/d3/e5/00/d3e500ab-2c1a-905d-8338-f90ed7a6ff70/12DMGIM03659.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Un loup", "is_correct": false },
+        { "body": "Un cerf", "is_correct": false },
+        { "body": "Un renard", "is_correct": false },
+        { "body": "Un ours", "is_correct": true }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Vice-Versa 2 », quelle nouvelle émotion toute orange prend le contrôle de la console de Riley ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=Jlme9-wFQxk",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Anxiété", "is_correct": true },
+        { "body": "Envie", "is_correct": false },
+        { "body": "Ennui", "is_correct": false },
+        { "body": "Embarras", "is_correct": false }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Élémentaire », de quel élément est fait Flack, le garçon super sensible qui tombe amoureux de Flam ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=C_oyIKvo5_A",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "La terre", "is_correct": false },
+        { "body": "Le vent", "is_correct": false },
+        { "body": "L’eau", "is_correct": true },
+        { "body": "La glace", "is_correct": false }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Soul », quel instrument de musique Joe Gardner rêve-t-il de jouer sur scène dans un club de jazz ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/9c/98/d2/9c98d270-0902-ce9d-5561-75cebdd4dfb5/mzaf_6361070285885414393.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "It’s All Right (Soul)",
+      "reveal_artist": "Jon Batiste",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d1/34/25/d134259f-d6b9-fa5f-1bde-8ad7381dd1ca/20UM1IM11318.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Le saxophone", "is_correct": false },
+        { "body": "Le piano", "is_correct": true },
+        { "body": "La batterie", "is_correct": false },
+        { "body": "La contrebasse", "is_correct": false }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Toy Story 4 », comment s’appelle le jouet fabriqué par Bonnie à partir d’un couvert en plastique ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=ZBocV7KRJY0",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Cuillère", "is_correct": false },
+        { "body": "Spoutnik", "is_correct": false },
+        { "body": "Biscotte", "is_correct": false },
+        { "body": "Fourchette", "is_correct": true }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Le Monde de Dory », quel animal marin est Hank, le nouvel ami grognon de Dory ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8d/66/fa/8d66fa92-fc0e-7071-acb1-796775635c2e/mzaf_6385345464115618840.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Unforgettable (Le Monde de Dory)",
+      "reveal_artist": "Sia",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/f2/31/d1/f231d12e-e97f-bf6e-fa5a-ba7ecc3bcb1a/00050087347871.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Une pieuvre", "is_correct": true },
+        { "body": "Un requin", "is_correct": false },
+        { "body": "Une tortue", "is_correct": false },
+        { "body": "Un hippocampe", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Buzz l’Éclair », comment s’appelle le petit chat robot compagnon très futé de Buzz ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=q41VoF95fmI",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Pixel", "is_correct": false },
+        { "body": "Rex", "is_correct": false },
+        { "body": "Sox", "is_correct": true },
+        { "body": "Mochi", "is_correct": false }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Toy Story 3 », quel parfum dégage Lotso, l’ours en peluche rose de la garderie Sunnyside ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/58/82/90/58829094-6433-6935-3cf0-1c8bd5b584a0/mzaf_3501804169980093175.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "You’ve Got a Friend in Me (Toy Story 3)",
+      "reveal_artist": "Gipsy Kings",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/a2/2f/61/a22f6190-bb1b-4b0f-5f0f-fe25e8d262de/13UABIM57697.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "La vanille", "is_correct": false },
+        { "body": "La fraise", "is_correct": true },
+        { "body": "La barbe à papa", "is_correct": false },
+        { "body": "La framboise", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "🐜 Dans « 1001 Pattes », comment s’appelle la fourmi inventrice un peu maladroite qui veut sauver la colonie ?",
+      "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/a2/2f/61/a22f6190-bb1b-4b0f-5f0f-fe25e8d262de/13UABIM57697.rgb.jpg/600x600bb.jpg",
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a5/58/f7/a558f7b1-0673-a03b-aeda-3126d348321c/mzaf_13955626222040944165.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Atta", "is_correct": false },
+        { "body": "Fil", "is_correct": false },
+        { "body": "Cigale", "is_correct": false },
+        { "body": "Tilt", "is_correct": true }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "quiz",
+      "body": "🎬 Dans « En avant », comment les deux frères elfes Ian et Barley appellent-ils leur vieux van magique ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=XRF6uuubGcI",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Guenièvre", "is_correct": true },
+        { "body": "Pégase", "is_correct": false },
+        { "body": "Biscotte", "is_correct": false },
+        { "body": "Excalibur", "is_correct": false }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Le Voyage d’Arlo », quel petit compagnon sauvage marche à quatre pattes et grogne comme un chien ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=oQHSWKwZ0PI",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Chip", "is_correct": false },
+        { "body": "Rex", "is_correct": false },
+        { "body": "Spot", "is_correct": true },
+        { "body": "Pebble", "is_correct": false }
+      ]
+    },
+    {
+      "order": 12,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Cars 3 », comment s’appelle la jeune entraîneuse jaune qui aide Flash McQueen à revenir dans la course ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/06/31/a5/0631a55d-8934-1efe-f780-fb0091881336/mzaf_14604401793516604899.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Run That Race (Cars 3)",
+      "reveal_artist": "Dan Auerbach",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/60/ed/f4/60edf469-6a5c-591a-ec7a-b4c2fba5ee54/00050087370015.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Sally Carrera", "is_correct": false },
+        { "body": "Cruz Ramirez", "is_correct": true },
+        { "body": "Holley Shiftwell", "is_correct": false },
+        { "body": "Flo", "is_correct": false }
+      ]
+    },
+    {
+      "order": 13,
+      "question_type": "quiz",
+      "body": "🎓 Dans « Monstres Academy », quel est le nom du club un peu loufoque que rejoignent Sulli et Bob Razowski ?",
+      "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1c/89/dc/1c89dc90-8df9-d91c-c814-256cf589642b/00050087349691.rgb.jpg/600x600bb.jpg",
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0e/3d/2a/0e3d2a6d-209a-fa82-bdfe-30be6ab7d75c/mzaf_11165084519125049189.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Alpha Gamma", "is_correct": false },
+        { "body": "Roar Omega Roar", "is_correct": false },
+        { "body": "Jaws Theta Chi", "is_correct": false },
+        { "body": "Oozma Kappa", "is_correct": true }
+      ]
+    },
+    {
+      "order": 14,
+      "question_type": "quiz",
+      "body": "💡 Quel objet célèbre bondit sur la lettre « I » du logo Pixar au tout début de chaque film ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Une lampe", "is_correct": true },
+        { "body": "Un ballon", "is_correct": false },
+        { "body": "Une fusée", "is_correct": false },
+        { "body": "Une caméra", "is_correct": false }
+      ]
+    }
+  ]
+}

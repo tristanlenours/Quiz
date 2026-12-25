@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BotButtons } from './BotButtons'
 import { botAction, botPick, botProfile, BotPlan, localPlan, profiles, Profile } from '@/bots'
-import { effects, HOURGLASS_MS, inventory, move, needsShieldChoice, race, Round } from '@/jokers'
+import { effects, HOURGLASS_MS, inventory, leaderOf, move, needsShieldChoice, Round } from '@/jokers'
 import { shuffleChoicesForGame } from '@/choiceOrder'
 import { Choice, Participant, Question } from '@/types/types'
 
@@ -43,7 +43,6 @@ type Props = {
   choices: Choice[]
   duration: number
   first: boolean
-  total: number
   shown: boolean
   revealed: boolean
   previous?: Round
@@ -130,19 +129,19 @@ function Bot(props: Props & { player: Participant, profile: Profile, plan?: BotP
     let busy = false
     const sent = new Set<string>()
     const timer = setInterval(async () => {
-      const { history, total, first } = latest.current
+      const { history, first } = latest.current
       const round = history?.[question.order]
       if (!history || !round || busy || Date.now() - start < (profile === 'competitive' ? 650 : 1500)) return
       const me = round.find(p => p.participant_id === player.id)
       if (!me || move(me)) return
       const stock = inventory(history, player.id, first)
-      const { leader, available } = race(history, total)
+      const leader = leaderOf(history)
       const others = round.map(p => p.participant_id).filter(id => id !== player.id)
       const target = profile === 'competitive' && leader !== player.id
         ? leader : others[Math.floor(Math.random() * others.length)]
       const action = needsShieldChoice(round.length, stock.shield, me)
         ? (d.defend ? 'shield' : 'keep')
-        : botAction(d, stock, target, available === player.id)
+        : botAction(d, stock, target)
       if (!action || sent.has(action)) return
       busy = true
       try {

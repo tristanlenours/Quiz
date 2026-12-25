@@ -1,0 +1,293 @@
+{
+  "name": "🎬 Cinéma — Les Coups de Cœur de Titou (15 manches)",
+  "description": "15 questions sur mesure tirées des films les mieux notés de ta vidéothèque Plex (10/10 et 9/10) : 5 Blind Tests de BO mythiques, 5 extraits vidéo et 5 questions illustrées.",
+  "mode": "mixed",
+  "avatar_theme": "pop_culture",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test BO : De quel péplum culte (2000) vient ce thème signé Hans Zimmer et Lisa Gerrard ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/08/1c/62/081c6242-de2e-80ef-d1d6-51c21620fbf1/mzaf_8911425336835289037.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Now We Are Free",
+      "reveal_artist": "Hans Zimmer & Lisa Gerrard (Gladiator)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/22/2a/1d/222a1d18-6d21-fec2-3ef0-ce0f7988ed65/06UMGIM05485.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Troie", "is_correct": false },
+        { "body": "Gladiator", "is_correct": true },
+        { "body": "Kingdom of Heaven", "is_correct": false },
+        { "body": "Braveheart", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "quiz",
+      "body": "🚀 Dans « Alien, le huitième passager » (1979), comment s'appelle le vaisseau cargo spatial ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=j3CFj1R9HbQ",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le Sulaco", "is_correct": false },
+        { "body": "Le Prometheus", "is_correct": false },
+        { "body": "Le Nostromo", "is_correct": true },
+        { "body": "Le Narcissus", "is_correct": false }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "🧼 Dans « Fight Club » (1999), que fabrique Tyler Durden avec la graisse récupérée à la clinique de liposuccion ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/cinema-titou/fight-club.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Du savon", "is_correct": true },
+        { "body": "De la bougie", "is_correct": false },
+        { "body": "Du baume à lèvres", "is_correct": false },
+        { "body": "De la colle industrielle", "is_correct": false }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test BO : Quel film de gangsters culte (1972) est associé à cette valse signée Nino Rota ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2a/ab/2f/2aab2f1a-b279-79f3-b87a-e7f55a72d194/mzaf_93647210689196135.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "The Godfather Waltz",
+      "reveal_artist": "Nino Rota & Carlo Savina (Le Parrain)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2f/60/1d/2f601d13-4531-dbdc-bb25-334be4a1018f/00602547196729.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Les Affranchis", "is_correct": false },
+        { "body": "Casino", "is_correct": false },
+        { "body": "Scarface", "is_correct": false },
+        { "body": "Le Parrain", "is_correct": true }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "quiz",
+      "body": "🚁 Dans « Apocalypse Now » (1979), quel sport le colonel Kilgore tient-il absolument à pratiquer sur la plage bombardée ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 10,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=nZ_zNUmr8fM",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "La voile", "is_correct": false },
+        { "body": "Le surf", "is_correct": true },
+        { "body": "La pêche au gros", "is_correct": false },
+        { "body": "Le beach-volley", "is_correct": false }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "⚖️ Dans « Douze hommes en colère » (1957), quel numéro porte le seul juré à voter « non coupable » au premier tour ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/cinema-titou/douze-hommes.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le juré n° 3", "is_correct": false },
+        { "body": "Le juré n° 5", "is_correct": false },
+        { "body": "Le juré n° 8", "is_correct": true },
+        { "body": "Le juré n° 11", "is_correct": false }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test BO : Pour quel film avec Tom Hanks (1994) Alan Silvestri a-t-il composé ce thème ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cf/03/5f/cf035f70-4ea7-05d3-dc19-e9fd61fe3712/mzaf_13825196697094444997.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Forrest Gump Suite",
+      "reveal_artist": "Alan Silvestri (Forrest Gump)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Features124/v4/44/b3/c5/44b3c54d-8029-1501-1c57-286e5adab62b/dj.povazpld.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Forrest Gump", "is_correct": true },
+        { "body": "Seul au monde", "is_correct": false },
+        { "body": "La Ligne verte", "is_correct": false },
+        { "body": "Il faut sauver le soldat Ryan", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "🧬 Que représentent les quatre lettres G, A, T et C dans le titre du film « Bienvenue à Gattaca » (1997) ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 20,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=niUzRmZOijg",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Les initiales des 4 fondateurs de la station", "is_correct": false },
+        { "body": "Les 4 grades génétiques de la société", "is_correct": false },
+        { "body": "Les 4 lunes de Titan", "is_correct": false },
+        { "body": "Les 4 bases de l'ADN", "is_correct": true }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "📦 Dans « Seven » (1995), quel est le septième et dernier péché capital mis en scène par John Doe ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/cinema-titou/seven.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "L'envie", "is_correct": false },
+        { "body": "La colère", "is_correct": true },
+        { "body": "L'orgueil", "is_correct": false },
+        { "body": "La paresse", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test BO : De quel western culte de Sergio Leone (1966) est extrait « The Ecstasy of Gold » d'Ennio Morricone ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/54/43/d6/5443d6d2-574c-1352-aa76-cd4d4c0540a7/mzaf_3946620439450132340.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "The Ecstasy of Gold",
+      "reveal_artist": "Ennio Morricone (Le Bon, la Brute et le Truand)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/4f/1b/0a/4f1b0a74-1951-bd22-3b1a-ad516eb0ec13/00724359862156.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Il était une fois dans l'Ouest", "is_correct": false },
+        { "body": "Pour une poignée de dollars", "is_correct": false },
+        { "body": "Le Bon, la Brute et le Truand", "is_correct": true },
+        { "body": "Et pour quelques dollars de plus", "is_correct": false }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "quiz",
+      "body": "🃏 Dans « The Dark Knight » (2008), quel objet banal le Joker utilise-t-il pour son fameux « tour de magie » ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 5,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=votcOf5cYCM",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Un crayon", "is_correct": true },
+        { "body": "Une pièce de monnaie", "is_correct": false },
+        { "body": "Une carte à jouer", "is_correct": false },
+        { "body": "Un briquet", "is_correct": false }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "🍷 Dans « Le Silence des agneaux » (1991), avec quoi Hannibal Lecter dit-il avoir dégusté le foie d'un agent du recensement ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/cinema-titou/silence-agneaux.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Des pommes rissolées et un bordeaux", "is_correct": false },
+        { "body": "Des asperges vertes et un champagne", "is_correct": false },
+        { "body": "Des truffes noires et un bourgogne", "is_correct": false },
+        { "body": "Des fèves au beurre et un excellent chianti", "is_correct": true }
+      ]
+    },
+    {
+      "order": 12,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test BO : De quel film de Darren Aronofsky (2000) vient ce thème oppressant « Lux Aeterna » de Clint Mansell ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1b/13/b2/1b13b2a1-7016-e6cd-4dc0-0fecbd813707/mzaf_7355488807291141457.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Lux Aeterna",
+      "reveal_artist": "Clint Mansell & Kronos Quartet (Requiem for a Dream)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/14/d0/b2/14d0b231-8af7-8153-77c1-8fe3130949b3/s06.kdhdxsrh.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Black Swan", "is_correct": false },
+        { "body": "Requiem for a Dream", "is_correct": true },
+        { "body": "The Fountain", "is_correct": false },
+        { "body": "Pi", "is_correct": false }
+      ]
+    },
+    {
+      "order": 13,
+      "question_type": "quiz",
+      "body": "🤠 Dans « Django Unchained » (2012), quel métier le Dr. King Schultz exerce-t-il avant de devenir chasseur de primes ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=K2XjgsfzDrU",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Pharmacien", "is_correct": false },
+        { "body": "Médecin de campagne", "is_correct": false },
+        { "body": "Dentiste", "is_correct": true },
+        { "body": "Vétérinaire", "is_correct": false }
+      ]
+    },
+    {
+      "order": 14,
+      "question_type": "quiz",
+      "body": "📺 Dans « The Truman Show » (1998), comment s'appelle la ville côtière artificielle où Truman vit filmé 24h/24 ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/cinema-titou/truman-show.png",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Seahaven", "is_correct": true },
+        { "body": "Pleasantville", "is_correct": false },
+        { "body": "Hill Valley", "is_correct": false },
+        { "body": "Amity Island", "is_correct": false }
+      ]
+    }
+  ]
+}

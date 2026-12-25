@@ -100,7 +100,7 @@
     {
       "order": 3,
       "question_type": "quiz",
-      "body": "🏝️ Après Hawaï, la Sicile et la Thaïlande, où se passe la saison 4 de « The White Lotus » ?",
+      "body": "🏝️ La saison 4 de « The White Lotus » se tourne sur la Côte d’Azur. Laquelle de ces actrices françaises est au casting ?",
       "image_url": null,
       "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0c/8b/4e/0c8b4e78-283a-19ed-cc4c-42c818c19972/mzaf_4326770620945518223.plus.aac.p.m4a",
       "audio_start_sec": 0,
@@ -111,19 +111,19 @@
       "reveal_cover_url": null,
       "choices": [
         {
-          "body": "À Santorin",
+          "body": "Camille Cottin",
           "is_correct": false
         },
         {
-          "body": "À Marrakech",
+          "body": "Léa Seydoux",
           "is_correct": false
         },
         {
-          "body": "Sur la Côte d’Azur",
+          "body": "Laura Smet",
           "is_correct": true
         },
         {
-          "body": "Dans les Alpes suisses",
+          "body": "Virginie Efira",
           "is_correct": false
         }
       ]

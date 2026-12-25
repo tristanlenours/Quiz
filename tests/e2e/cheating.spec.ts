@@ -163,16 +163,25 @@ test('Jokers : effets, usurpation et abstentions contrôlés par le serveur', as
       data: { gameId: id, questionId: first.id, playerId: a.id, sessionId: a.sessionId, action: 'shield' },
     })
     expect(steal.status(), 'jouer le joker d’un autre').toBe(409)
+    // D161 : l’Onde de choc retirée est refusée côté serveur
+    await db.from('quiz_answers').update({ text_answer: null })
+      .eq('participant_id', b.id).eq('question_id', first.id).throwOnError()
+    const wave = await b.api.post('/api/jokers', {
+      data: { gameId: id, questionId: first.id, playerId: b.id, action: 'wave' },
+    })
+    expect(wave.status(), 'onde de choc supprimée').toBe(409)
     await db.from('quiz_answers').update({ text_answer: 'attack:' + a.id })
       .eq('participant_id', b.id).eq('question_id', first.id).throwOnError()
 
     await go(id, { current_question_sequence: 1, is_answer_revealed: false })
     await choicesShown()
     const body = { gameId: id, questionId: second.id, elapsed: 1500 }
-    expect((await answer(a.api, { ...body, choiceId: right(second) })).status(), 'boutons bloqués 3 s').toBe(409)
-    // Blocage écoulé : la même réponse passe
+    expect((await answer(a.api, { ...body, choiceId: right(second) })).status(), 'boutons bloqués 5 s').toBe(409)
     await new Promise((resolve) => setTimeout(resolve, 3000))
-    expect((await answer(a.api, { ...body, elapsed: 3200, choiceId: right(second) })).status()).toBe(200)
+    expect((await answer(a.api, { ...body, elapsed: 3500, choiceId: right(second) })).status(), 'encore bloqué à 3,5 s').toBe(409)
+    // Blocage de 5 s écoulé : la même réponse passe
+    await new Promise((resolve) => setTimeout(resolve, 2100))
+    expect((await answer(a.api, { ...body, elapsed: 5200, choiceId: right(second) })).status()).toBe(200)
 
     const retry = await (await answer(c.api, { ...body, choiceId: wrongs(second)[0] })).json()
     expect(retry).toMatchObject({ retry: true })

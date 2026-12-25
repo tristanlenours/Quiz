@@ -1,0 +1,388 @@
+{
+  "name": "📺 HBO — Le Grand Quiz des Séries Cultes (20 manches)",
+  "description": "20 manches dédiées aux grandes séries HBO (des Soprano à The Last of Us, de Game of Thrones à Succession, de The Wire à Chernobyl) : 6 Blind Tests de génériques cultes, 6 extraits vidéo et 8 questions illustrées. Accessible dans l'ensemble, avec quelques questions plus pointues pour les vrais sériephiles. — Photos via Wikimedia Commons",
+  "mode": "mixed",
+  "avatar_theme": "hbo",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test générique : Quelle série culte sur la mafia du New Jersey s'ouvre sur ce titre d'Alabama 3 ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a7/43/45/a74345a1-491c-5d05-8f52-9b8fef781496/mzaf_11265081538084137760.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Woke Up This Morning",
+      "reveal_artist": "Alabama 3 (Les Soprano)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/91/26/ce/mzi.ejpvnwqm.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Boardwalk Empire", "is_correct": false },
+        { "body": "Les Soprano", "is_correct": true },
+        { "body": "The Wire", "is_correct": false },
+        { "body": "Oz", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "quiz",
+      "body": "⚔️ Dans « Game of Thrones », quel nom Arya Stark donne-t-elle à la fine épée que lui offre Jon Snow dans la saison 1 ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 5,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=KPLWWIOCOOQ",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Grand-Griffe", "is_correct": false },
+        { "body": "Glace", "is_correct": false },
+        { "body": "Aiguille (Needle)", "is_correct": true },
+        { "body": "Féale", "is_correct": false }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "🍸 Dans « Sex and the City », quel cocktail rose à base de vodka et de cranberry est la boisson signature de Carrie Bradshaw et ses amies ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/hbo/sex-and-the-city.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Le Cosmopolitan", "is_correct": true },
+        { "body": "Le Manhattan", "is_correct": false },
+        { "body": "Le Bellini", "is_correct": false },
+        { "body": "La Margarita", "is_correct": false }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test générique : Quelle série satirique HBO suivant les vacances qui dérapent de riches clients est portée par ce thème hypnotique ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/92/40/b2/9240b266-4e53-cacb-e6a6-179865f8b14a/mzaf_9825819818819959932.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Renaissance (Main Title Theme)",
+      "reveal_artist": "Cristobal Tapia de Veer (The White Lotus)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/b4/18/8f/b4188f47-69f4-8f43-b92c-b2e6f1cbdc04/794043212215.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Succession", "is_correct": false },
+        { "body": "Big Little Lies", "is_correct": false },
+        { "body": "Nine Perfect Strangers", "is_correct": false },
+        { "body": "The White Lotus", "is_correct": true }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "quiz",
+      "body": "🍄 Dans « The Last of Us », quel champignon parasite bien réel est à l'origine de la pandémie qui ravage la civilisation ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 5,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=uLtkt8BonwM",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "L'Aspergillus", "is_correct": false },
+        { "body": "Le Cordyceps", "is_correct": true },
+        { "body": "Le Mycélium noir", "is_correct": false },
+        { "body": "La Morille rouge", "is_correct": false }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "🐉 Dans « House of the Dragon », quelle grande famille aux cheveux argentés se déchire lors de la guerre civile appelée la « Danse des Dragons » ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/hbo/house-of-the-dragon.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "La maison Targaryen", "is_correct": true },
+        { "body": "La maison Lannister", "is_correct": false },
+        { "body": "La maison Baratheon", "is_correct": false },
+        { "body": "La maison Velaryon", "is_correct": false }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test générique : Ce thème au piano signé Nicholas Britell accompagne les luttes de pouvoir d'une famille milliardaire dans quelle série HBO ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1a/56/0d/1a560db6-2ec9-e160-3bc5-bbb3bb9940ea/mzaf_10340756199296060404.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Succession (Main Title Theme)",
+      "reveal_artist": "Nicholas Britell (Succession)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/f4/08/d2/f408d2f6-1ed1-08a4-664c-977faa4e3442/731383709463.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Billions", "is_correct": false },
+        { "body": "Industry", "is_correct": false },
+        { "body": "Succession", "is_correct": true },
+        { "body": "House of Cards", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "✨ Dans « Euphoria », quelle actrice a remporté deux Emmy Awards pour son rôle de Rue Bennett ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/hbo/euphoria.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Sydney Sweeney", "is_correct": false },
+        { "body": "Hunter Schafer", "is_correct": false },
+        { "body": "Alexa Demie", "is_correct": false },
+        { "body": "Zendaya", "is_correct": true }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "🤖 Dans « Westworld », quel nom donne-t-on aux androïdes hyperréalistes qui peuplent le parc d'attractions western ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 5,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=9BqKiZhEFFw",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Les Réplicants", "is_correct": false },
+        { "body": "Les Hôtes", "is_correct": true },
+        { "body": "Les Synthétiques", "is_correct": false },
+        { "body": "Les Visiteurs", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "⚰️ Dans « Six Feet Under », quelle entreprise familiale les membres de la famille Fisher dirigent-ils à Los Angeles ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/hbo/six-feet-under.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Un cabinet d'avocats", "is_correct": false },
+        { "body": "Un hôtel de luxe", "is_correct": false },
+        { "body": "Une maison funéraire", "is_correct": true },
+        { "body": "Un journal local", "is_correct": false }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test générique : Quelle série policière anthologique s'ouvre sur cette ballade folk lors de sa mythique saison 1 en Louisiane ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/24/ae/94/24ae94f1-b166-fd69-61cf-eb4546d48a5b/mzaf_13456387978333004458.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Far From Any Road",
+      "reveal_artist": "The Handsome Family (True Detective)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/70/18/52/701852a4-050b-c51e-2475-402484f97637/00602547451606.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "True Detective", "is_correct": true },
+        { "body": "Fargo", "is_correct": false },
+        { "body": "Mare of Easttown", "is_correct": false },
+        { "body": "Sharp Objects", "is_correct": false }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "🎧 Dans « The Wire » (Sur écoute), dans quelle grande ville portuaire américaine se déroule l'ensemble des cinq saisons ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/hbo/the-wire.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Philadelphie", "is_correct": false },
+        { "body": "Détroit", "is_correct": false },
+        { "body": "Chicago", "is_correct": false },
+        { "body": "Baltimore", "is_correct": true }
+      ]
+    },
+    {
+      "order": 12,
+      "question_type": "quiz",
+      "body": "🪖 Dans la mini-série « Band of Brothers » (Frères d'armes), quelle compagnie de la 101e division aéroportée suit-on du Débarquement jusqu'en Allemagne ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 28,
+      "video_url": "https://www.youtube.com/watch?v=KKRBAFlN5ww",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "La Charlie Company", "is_correct": false },
+        { "body": "La Easy Company", "is_correct": true },
+        { "body": "La Dog Company", "is_correct": false },
+        { "body": "La Baker Company", "is_correct": false }
+      ]
+    },
+    {
+      "order": 13,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test générique : Quelle série californienne portée par Nicole Kidman et Reese Witherspoon s'ouvre sur ce morceau de Michael Kiwanuka ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2e/3a/48/2e3a4814-1fd2-c92e-cf05-d55717c7e339/mzaf_10627100711625513087.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Cold Little Heart",
+      "reveal_artist": "Michael Kiwanuka (Big Little Lies)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c4/ad/7e/c4ad7e3d-11c5-a0dc-801a-605dd6764147/16UMGIM11863.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "The Undoing", "is_correct": false },
+        { "body": "Sharp Objects", "is_correct": false },
+        { "body": "Big Little Lies", "is_correct": true },
+        { "body": "Desperate Housewives", "is_correct": false }
+      ]
+    },
+    {
+      "order": 14,
+      "question_type": "quiz",
+      "body": "🥃 Dans « Boardwalk Empire », sur quelle célèbre ville balnéaire du New Jersey Nucky Thompson règne-t-il pendant la Prohibition ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/hbo/boardwalk-empire.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Atlantic City", "is_correct": true },
+        { "body": "Miami Beach", "is_correct": false },
+        { "body": "Asbury Park", "is_correct": false },
+        { "body": "Coney Island", "is_correct": false }
+      ]
+    },
+    {
+      "order": 15,
+      "question_type": "quiz",
+      "body": "☢️ Dans la mini-série « Chernobyl », quelle valeur maximale (faussement rassurante : « Not great, not terrible ») affichent les premiers dosimètres la nuit de l'explosion ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=s9APLXM9Ei8",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "1,2 roentgen", "is_correct": false },
+        { "body": "8,5 roentgens", "is_correct": false },
+        { "body": "15 roentgens", "is_correct": false },
+        { "body": "3,6 roentgens", "is_correct": true }
+      ]
+    },
+    {
+      "order": 16,
+      "question_type": "blind_test",
+      "body": "🎵 Blind Test culte : Devenu un mème mondial pour les moments gênants, ce générique accompagne les déboires de Larry David dans quelle comédie HBO ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/54/7d/84/547d847c-bb8c-a338-0186-60d964dc2620/mzaf_8752844875586361169.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Frolic",
+      "reveal_artist": "Luciano Michelini (Curb Your Enthusiasm)",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/03/0b/0e/030b0ef0-9089-c89b-1691-6b0a48371acb/196925314510.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Seinfeld", "is_correct": false },
+        { "body": "Curb Your Enthusiasm (Larry et son nombril)", "is_correct": true },
+        { "body": "Veep", "is_correct": false },
+        { "body": "Entourage", "is_correct": false }
+      ]
+    },
+    {
+      "order": 17,
+      "question_type": "quiz",
+      "body": "🌫️ Dans « The Leftovers », quelle proportion exacte de la population mondiale disparaît subitement et sans explication le 14 octobre ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/hbo/the-leftovers.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "5 %", "is_correct": false },
+        { "body": "10 %", "is_correct": false },
+        { "body": "2 %", "is_correct": true },
+        { "body": "1 %", "is_correct": false }
+      ]
+    },
+    {
+      "order": 18,
+      "question_type": "quiz",
+      "body": "💻 Dans la comédie « Silicon Valley », comment s'appelle la start-up de compression de données fondée par Richard Hendricks ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 28,
+      "video_url": "https://www.youtube.com/watch?v=69V__a49xtw",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Pied Piper", "is_correct": true },
+        { "body": "Hooli", "is_correct": false },
+        { "body": "Raviga", "is_correct": false },
+        { "body": "Aviato", "is_correct": false }
+      ]
+    },
+    {
+      "order": 19,
+      "question_type": "quiz",
+      "body": "🔒 Premier grand drama carcéral d'HBO lancé en 1997, quel surnom est donné à l'unité expérimentale du pénitencier d'Oswald dans la série « Oz » ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/hbo/oz.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Yellow Brick", "is_correct": false },
+        { "body": "Ruby Wing", "is_correct": false },
+        { "body": "Silver Block", "is_correct": false },
+        { "body": "Emerald City", "is_correct": true }
+      ]
+    }
+  ]
+}

@@ -12,9 +12,9 @@ export default function PlateauStudio({ sets }: { sets: QuizSet[] }) {
   const pools = useMemo(() => catalog(sets), [sets])
   const [expanded, setExpanded] = useState(false)
   const [teams, setTeams] = useState(false)
-  const [size, setSize] = useState(10)
+  const [size, setSize] = useState(5)
   const [rows, setRows] = useState(() => [0,1,2,3].map(pool => ({
-    pool, buzz: pool === 1, title: '', cards: Array.from({ length: 10 }, blank),
+    pool, buzz: pool === 1, title: '', cards: Array.from({ length: 5 }, blank),
   })))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -78,7 +78,7 @@ export default function PlateauStudio({ sets }: { sets: QuizSet[] }) {
           <option value="0">Chacun pour soi</option><option value="1">En équipes · un téléphone par équipe</option>
         </select></label>
         <label>Questions par manche<select aria-label="Questions par manche" className={field} value={size} onChange={e=>setSize(+e.target.value)}>
-          <option value="10">10 · Soirée (25 à 45 min)</option><option value="5">5 · Partie courte (15 à 20 min)</option><option value="1">1 · Répétition (5 min)</option>
+          <option value="5">5 · Soirée (15 à 20 min)</option><option value="3">3 · Partie courte (10 à 15 min)</option><option value="1">1 · Répétition (5 min)</option>
         </select></label>
       </div>
       {rows.map((r,i) => <div key={i} className="rounded-xl bg-black/20 border-l-4 p-3" style={{borderColor:colors[i]}}>

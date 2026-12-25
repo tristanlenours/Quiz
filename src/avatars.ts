@@ -712,6 +712,48 @@ export const BRETAGNE_AVATARS: AvatarCharacter[] = [
   bretonFigure('br_kersauson', 'Olivier de Kersauson', 'Humour salé et records autour du monde', '⚓'),
 ]
 
+// Univers HBO (D160) : 15 figures cultes des séries HBO.
+// Photos Wikimedia Commons recadrées en carré. Aucune réponse du pack dans les noms ou sous-titres.
+const HBO_STORAGE_BASE =
+  'https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/avatars/hbo'
+
+function hboIcon(
+  id: string,
+  name: string,
+  actor: string,
+  tagline: string,
+  emoji: string
+): AvatarCharacter {
+  return {
+    id,
+    name,
+    actor,
+    tagline,
+    emoji,
+    accent: 'from-amber-500 to-zinc-900 border-amber-300',
+    imageUrl: `${HBO_STORAGE_BASE}/${id}.jpg`,
+  }
+}
+
+// Identifiants préfixés `hbo_` : aucune collision avec les autres univers
+export const HBO_AVATARS: AvatarCharacter[] = [
+  hboIcon('hbo_tyrion', 'Tyrion Lannister', 'Peter Dinklage', 'Boit du vin, lit des livres et règle ses comptes au conseil restreint', '🍷'),
+  hboIcon('hbo_daenerys', 'Daenerys', 'Emilia Clarke', 'Arrive en soirée avec trois œufs qui ont très bien éclos', '🐉'),
+  hboIcon('hbo_jon', 'Jon Snow', 'Kit Harington', 'Ne sait rien, paraît-il, mais a toujours une lame sous la main', '🐺'),
+  hboIcon('hbo_tony', 'Tony', 'James Gandolfini', 'Patron du New Jersey qui adore les canards dans sa piscine', '🦆'),
+  hboIcon('hbo_omar', 'Omar Little', 'Michael K. Williams', 'Siffle un air célèbre au coin de la rue avant d’arriver', '🎵'),
+  hboIcon('hbo_stringer', 'Stringer Bell', 'Idris Elba', 'Prend des notes en cours d’économie comme si sa vie en dépendait', '📊'),
+  hboIcon('hbo_joel', 'Joel Miller', 'Pedro Pascal', 'Traverse tout le pays sac au dos, guitare prête et regard vigilant', '🎸'),
+  hboIcon('hbo_logan', 'Logan Roy', 'Brian Cox', 'Un seul regard en salle de réunion et tout le monde perd ses moyens', '💼'),
+  hboIcon('hbo_kendall', 'Kendall Roy', 'Jeremy Strong', 'Casque sur les oreilles, rap à fond et discours très préparé', '🎧'),
+  hboIcon('hbo_carrie', 'Carrie Bradshaw', 'Sarah Jessica Parker', 'Chroniqueuse new-yorkaise qui ne sort jamais sans ses talons', '👠'),
+  hboIcon('hbo_rust', 'Rust Cohle', 'Matthew McConaughey', 'Philosophe nocturne persuadé que le temps est un cercle plat', '☕'),
+  hboIcon('hbo_tanya', 'Tanya McQuoid', 'Jennifer Coolidge', 'En vacances au soleil, toujours un verre à la main et un drame en cours', '🛥️'),
+  hboIcon('hbo_ford', 'Dr Robert Ford', 'Anthony Hopkins', 'Architecte mystérieux qui connaît chaque rouage de son parc', '🎩'),
+  hboIcon('hbo_legasov', 'Valery Legasov', 'Jared Harris', 'Scientifique méthodique qui ne lâche jamais la vérité, même sous pression', '🔬'),
+  hboIcon('hbo_selina', 'Selina Meyer', 'Julia Louis-Dreyfus', 'En campagne permanente, avec une équipe qui accumule les gaffes', '🏛️'),
+]
+
 export const DEFAULT_AVATAR_THEME = 'love_actually'
 
 export const AVATAR_THEMES: Record<
@@ -796,6 +838,11 @@ export const AVATAR_THEMES: Record<
     label: '⚓ Bretagne (15 figures bretonnes)',
     avatars: BRETAGNE_AVATARS,
   },
+  hbo: {
+    id: 'hbo',
+    label: '📺 HBO (15 légendes des séries)',
+    avatars: HBO_AVATARS,
+  },
 }
 
 /**
@@ -819,6 +866,7 @@ export function resolveAvatarTheme(
   if (/jeux?\s+vid[eé]o/i.test(set?.name ?? '')) return 'jeux_video'
   if (/san\s+antonio|spurs|wemby/i.test(set?.name ?? '')) return 'spurs'
   if (/bretagne|breizh/i.test(set?.name ?? '')) return 'bretagne'
+  if (/\bhbo\b/i.test(set?.name ?? '')) return 'hbo'
   return DEFAULT_AVATAR_THEME
 }
 

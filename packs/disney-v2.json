@@ -1,0 +1,293 @@
+{
+  "name": "🏰 Le Grand Quiz Disney — Vol. 2 (15 manches)",
+  "description": "15 nouvelles questions magiques (7 chansons VF, 6 extraits vidéo officiels et 2 musiques illustrées), sans doublon avec le Vol. 1 — taillées pour que les enfants mettent une pilée aux adultes !",
+  "mode": "mixed",
+  "avatar_theme": "disney",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Toy Story », comment s’appelle le dinosaure vert un peu froussard de la bande de jouets ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/68/c7/52/68c752b6-edb1-7e1c-6414-d70346964ad8/mzaf_10262098732175661808.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Je suis ton ami (Toy Story)",
+      "reveal_artist": "CharlElie Couture",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/82/0f/71/820f71aa-991d-910e-fb47-f26a0b97375b/05099964871752.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Bayonne", "is_correct": false },
+        { "body": "Rex", "is_correct": true },
+        { "body": "Zigzag", "is_correct": false },
+        { "body": "Monsieur Patate", "is_correct": false }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Ratatouille », comment s’appelle le petit rat qui rêve de devenir un grand chef cuisinier à Paris ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=PkdiCAV_wQw",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Linguini", "is_correct": false },
+        { "body": "Émile", "is_correct": false },
+        { "body": "Gusteau", "is_correct": false },
+        { "body": "Rémy", "is_correct": true }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Le Livre de la Jungle », comment s’appelle l’ours super cool qui chante cette chanson avec Mowgli ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a4/30/4a/a4304abc-6028-ce3d-9874-09d21bc14613/mzaf_1423778056317415872.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Il en faut peu pour être heureux (Le Livre de la Jungle)",
+      "reveal_artist": "Jean Stout & Pascal Bressy",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/5e/e7/f6/5ee7f6b5-a6ba-fe15-37e9-1f16660b64c1/00094635325959.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Baloo", "is_correct": true },
+        { "body": "Bagheera", "is_correct": false },
+        { "body": "Shere Khan", "is_correct": false },
+        { "body": "Roi Louie", "is_correct": false }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Les Indestructibles », quel accessoire de super-héros la styliste Edna Mode interdit-elle absolument ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=I5rM3n43nt4",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Les masques", "is_correct": false },
+        { "body": "Les gants", "is_correct": false },
+        { "body": "Les capes", "is_correct": true },
+        { "body": "Les bottes", "is_correct": false }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Les Aristochats », comment s’appelle la petite chatte blanche au nœud rose qui aime chanter ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1d/e1/58/1de15806-5385-a8e5-9815-94203c5ed5b2/mzaf_731597521817967583.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Tout le monde veut devenir un cat (Les Aristochats)",
+      "reveal_artist": "José Germain",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/91/96/c0/9196c049-80c2-5887-4e1b-e268787e84dc/00094635307351.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Duchesse", "is_correct": false },
+        { "body": "Marie", "is_correct": true },
+        { "body": "Berlioz", "is_correct": false },
+        { "body": "Toulouse", "is_correct": false }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "👁️ Dans « Monstres & Cie », comment s’appelle le petit monstre vert à un seul œil, meilleur ami de Sulli ?",
+      "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1c/89/dc/1c89dc90-8df9-d91c-c814-256cf589642b/00050087349691.rgb.jpg/600x600bb.jpg",
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/36/44/46/364446b0-4981-03e7-cf3a-aff18efa99ce/mzaf_14561844308243550756.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Randall", "is_correct": false },
+        { "body": "Georges", "is_correct": false },
+        { "body": "Celia", "is_correct": false },
+        { "body": "Bob Razowski", "is_correct": true }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Mulan », comment s’appelle le petit dragon rouge très bavard qui accompagne Mulan ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/49/b3/5b/49b35bcd-9176-f0c5-f63d-974acb555506/mzaf_9248484825478523754.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Comme un homme (Mulan)",
+      "reveal_artist": "Patrick Fiori, José Garcia & Cast VF",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/55/9c/f2/559cf2b4-148a-3b1a-0eb8-b36795caefa5/14DMGIM05201.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Mushu", "is_correct": true },
+        { "body": "Cri-Kee", "is_correct": false },
+        { "body": "Khan", "is_correct": false },
+        { "body": "Shan-Yu", "is_correct": false }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Cars », quel numéro porte la voiture de course rouge Flash McQueen sur ses portières ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=OWR123cfyPw",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "42", "is_correct": false },
+        { "body": "77", "is_correct": false },
+        { "body": "95", "is_correct": true },
+        { "body": "12", "is_correct": false }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Peter Pan », comment s’appelle la petite fée un peu jalouse qui répand de la poussière magique ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/00/80/22/00802281-53db-0169-a3d7-f3ed4d198ad3/mzaf_15247437044574449641.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Tu t’envoles (Peter Pan)",
+      "reveal_artist": "Chœurs VF — Peter Pan",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/9d/66/a7/9d66a7bb-1612-ce13-17ae-56607c19dd7d/13DMGIM04712.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Fée Bleue", "is_correct": false },
+        { "body": "Clochette", "is_correct": true },
+        { "body": "Ondine", "is_correct": false },
+        { "body": "Mérida", "is_correct": false }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "🐠 Dans « Le Monde de Nemo », comment s’appelle le poisson bleu très tête en l’air qui aide Marin ?",
+      "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Music6/v4/38/c6/ab/38c6ab69-2df0-fbaa-89ea-756bc1f9788e/00094635306057.jpg/600x600bb.jpg",
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e5/be/ad/e5bead38-0811-a1e9-2461-c9087c4ad0c6/mzaf_12290177138208221812.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Gill", "is_correct": false },
+        { "body": "Bubulle", "is_correct": false },
+        { "body": "Marin", "is_correct": false },
+        { "body": "Dory", "is_correct": true }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « Hercule », comment s’appelle le cheval ailé tout blanc, fidèle ami du héros ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/96/de/a396de2c-4de6-fa19-3d30-7c757b5934be/mzaf_13581980784635357009.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Le monde qui est le mien (Hercule)",
+      "reveal_artist": "Emmanuel Dahl",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c8/f9/2b/c8f92b7a-ed83-cbd6-63e8-a1fb2cf8c347/13ULAIM51259.rgb.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "Pégase", "is_correct": true },
+        { "body": "Philoctète", "is_correct": false },
+        { "body": "Maximus", "is_correct": false },
+        { "body": "Bourriquet", "is_correct": false }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Là-haut », comment s’appelle le petit scout très enthousiaste qui décolle par erreur avec Carl ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=p-TdCD6DBfM",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Kevin", "is_correct": false },
+        { "body": "Doug", "is_correct": false },
+        { "body": "Russell", "is_correct": true },
+        { "body": "Andy", "is_correct": false }
+      ]
+    },
+    {
+      "order": 12,
+      "question_type": "blind_test",
+      "body": "🎵 Dans « La Princesse et la Grenouille », de quel instrument rêve de jouer Louis, le crocodile fan de jazz ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/76/83/62/76836215-b16c-f20c-0af1-1269fc0c02b1/mzaf_12258339360135034670.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": "Au bout du rêve (La Princesse et la Grenouille)",
+      "reveal_artist": "China Moses",
+      "reveal_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music6/v4/ad/d4/2c/add42c59-edf4-18f0-2659-72a5a1ef2071/05099960833457.jpg/600x600bb.jpg",
+      "choices": [
+        { "body": "La guitare", "is_correct": false },
+        { "body": "La trompette", "is_correct": true },
+        { "body": "Le piano", "is_correct": false },
+        { "body": "La batterie", "is_correct": false }
+      ]
+    },
+    {
+      "order": 13,
+      "question_type": "quiz",
+      "body": "🎬 Dans « WALL-E », quel est le prénom du petit robot tout blanc qui arrive sur Terre dans un vaisseau ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 15,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=lMTaFaqr00w",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "NOVA", "is_correct": false },
+        { "body": "AUTO", "is_correct": false },
+        { "body": "MO", "is_correct": false },
+        { "body": "ÈVE", "is_correct": true }
+      ]
+    },
+    {
+      "order": 14,
+      "question_type": "quiz",
+      "body": "🎬 Dans « Alerte Rouge », en quel animal géant Meilin se transforme-t-elle quand elle a trop d’émotions ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 10,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=cMAiO2X12tk",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        { "body": "Un panda roux", "is_correct": true },
+        { "body": "Un ours polaire", "is_correct": false },
+        { "body": "Un renard blanc", "is_correct": false },
+        { "body": "Un tigre bleu", "is_correct": false }
+      ]
+    }
+  ]
+}

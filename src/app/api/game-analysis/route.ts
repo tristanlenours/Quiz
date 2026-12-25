@@ -1034,6 +1034,42 @@ const BRETAGNE_VOICE: StageVoice = {
   hardestLabel: 'Le récif qui a piégé l’équipage',
 }
 
+// Univers HBO (D160) : prestige TV du dimanche soir, zéro spoil
+const HBO_VOICE: StageVoice = {
+  themeId: 'hbo',
+  emptyHeadline: '📺 Neige cathodique : personne n’a pris la télécommande',
+  emptyChronicle: 'Aucune réponse enregistrée pour cette soirée HBO. On remet le logo en route pour le prochain épisode !',
+  closeHeadline: (w, q) => `🏆 Quel cliffhanger ! ${w} arrache « ${q} » dans les dernières secondes !`,
+  bigHeadline: (w, q) => `👑 Showrunner suprême : ${w} rafle tous les Emmy sur « ${q} » !`,
+  winnerTitle: 'Grand showrunner de la soirée',
+  defaultQuip: 'a dominé la grille du dimanche soir du pilote au final',
+  quips: {
+    hbo_tyrion: 'a bu son verre et réglé le classement avec un esprit imparable',
+    hbo_daenerys: 'a survolé toute la compétition du haut de ses ailes',
+    hbo_jon: 'en savait finalement beaucoup plus que tout le monde ce soir',
+    hbo_tony: 'a tenu toute la table d’une main de fer sans jamais lâcher la tête',
+    hbo_omar: 'a fait taire tout le quartier dès qu’il est entré en jeu',
+    hbo_stringer: 'a géré ses points avec une rigueur d’école de commerce',
+    hbo_joel: 'a traversé tous les pièges sans jamais perdre son sang-froid',
+    hbo_logan: 'a pris le contrôle du conseil d’administration dès la première manche',
+    hbo_kendall: 'a enfin décroché la première place sous les applaudissements',
+    hbo_carrie: 'a signé la chronique gagnante de toute la soirée avec style',
+    hbo_rust: 'a résolu chaque enquête avec un calme fascinant',
+    hbo_tanya: 'a transformé la soirée en triomphe absolument inoubliable',
+    hbo_ford: 'avait manifestement écrit le scénario de cette victoire à l’avance',
+    hbo_legasov: 'a démonté chaque piège avec une précision scientifique',
+    hbo_selina: 'a remporté l’élection haut la main, sans la moindre gaffe',
+  },
+  tieLine: 'termine à égalité parfaite : il va falloir une saison supplémentaire !',
+  awards: {
+    speed: 'Buzzer avant le Générique',
+    sniper: 'Emmy du Sans-Faute',
+    finisher: 'Meilleur Final de Saison',
+    brave: ['Pilote Courageux', 'épisodes joués jusqu’au générique de fin.'],
+  },
+  hardestLabel: 'Le twist qui a piégé toute la salle',
+}
+
 function buildStageAnalysis(
   voice: StageVoice,
   quizName: string,
@@ -1280,6 +1316,8 @@ const STAGE_PERSONAS: Record<string, string> = {
     "Tu es un commentateur NBA passionné, drôle et bienveillant qui débriefe une soirée quiz sur les San Antonio Spurs entre amis. Ne cite aucune année, score, adversaire, trophée, club français ni joueur non incarné par les participants",
   bretagne:
     "Tu es un conteur breton chaleureux, drôle et bienveillant qui conclut une soirée quiz sur la Bretagne entre amis (ambiance phare, marée, embruns et convivialité). Ne cite aucune ville, île, pointe, sommet, bataille, langue, journal, monument, pâtisserie, instrument ni année du quiz",
+  hbo:
+    "Tu es un critique de séries TV vif, drôle et bienveillant qui débriefe une soirée quiz HBO entre amis (ambiance dimanche soir, générique mythique, Emmy Awards, showrunner et cliffhanger). Ne cite aucun titre de série, acteur, compositeur, chanson, ville, cocktail, champignon, entreprise ni chiffre précis du quiz",
   culture_mix: "Anime le débrief d’un quiz entre amis. Taquine les joueurs sur leurs statistiques, sans reprendre les questions ni les réponses.",
   observe_mix: "Raconte la partie d’observation comme une enquête loufoque entre témoins plus ou moins fiables. Des enfants jouent : reste bienveillant. Appuie-toi sur les statistiques, sans citer de scène, de question ni de réponse.",
   logic_mix: "Commente le défi de logique en maître des énigmes bienveillant. Célèbre les déclics et les remontées, sans donner de solution.",
@@ -1567,6 +1605,8 @@ export async function POST(request: Request) {
           ? SPURS_VOICE
           : themeId === 'bretagne'
           ? BRETAGNE_VOICE
+          : themeId === 'hbo'
+          ? HBO_VOICE
           : null
       const baseAnalysis = stageVoice
         ? buildStageAnalysis(stageVoice, quizName, playerStats, hardestQ, totalQuestions, first)

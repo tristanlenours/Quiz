@@ -57,7 +57,7 @@ export default function Quiz({
   const anyJokerLeft = Boolean(
     next &&
       history &&
-      (hasAnyJokerAvailable(history, participants.map((p) => p.id), questionCount, first) ||
+      (hasAnyJokerAvailable(history, participants.map((p) => p.id), first) ||
         history[question.order]?.some((p) => Boolean(p.text_answer)))
   )
   const [hasShownChoices, setHasShownChoices] = useState(isAnswerRevealedProp)
@@ -434,7 +434,7 @@ export default function Quiz({
         {participants.some(botProfile) && <QuizBots
           jokers={Boolean(jokerQuestions)}
           gameId={gameId} players={participants} question={question} choices={orderedChoices}
-          duration={answerDurationSec * 1000} first={first} total={questionCount}
+          duration={answerDurationSec * 1000} first={first}
           shown={hasShownChoices} revealed={isAnswerRevealed}
           previous={prevRoundHistory.history?.[question.order - 1]}
           history={anyJokerLeft ? history : undefined}
@@ -852,7 +852,7 @@ export default function Quiz({
       )}
 
       {isAnswerRevealed && next && (!history || offline || anyJokerLeft) ? (
-        history && !offline ? <JokerTV first={first} total={questionCount} players={participants.map(p => ({id: p.id, nickname: getParticipantIdentity(p).displayName}))} history={history} theme={nextTheme(next, themeId)} />
+        history && !offline ? <JokerTV first={first} players={participants.map(p => ({id: p.id, nickname: getParticipantIdentity(p).displayName}))} history={history} theme={nextTheme(next, themeId)} />
         : <div className="text-center text-white py-3">Synchronisation des jokers…</div>
       ) : <div className="flex justify-between text-white py-3 px-6 items-center bg-slate-950 border-t border-white/10">
         <div className="text-xl font-bold">

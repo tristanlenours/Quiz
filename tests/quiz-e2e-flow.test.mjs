@@ -87,7 +87,7 @@ test('Bouclier à l’aveugle (D139–140) · défense, cumul et renvoi sans ric
     assert.equal(inventory([round], 'a').shield, decision === '+keep')
     assert.equal(effects(round, 'a').incomingHits.length, 0)
     for (const [action, effect] of [
-      ['attack:a', 'blocked'], ['wave', 'blocked'], ['hourglass:a', 'hourglass'], ['banana:a', 'banana'],
+      ['attack:a', 'blocked'], ['hourglass:a', 'hourglass'], ['banana:a', 'banana'],
     ]) {
       const duel = [play('a', 'bet' + decision), play('b', action + '+shield')]
       assert.equal(effects(duel, 'a').action, 'bet')
@@ -96,16 +96,18 @@ test('Bouclier à l’aveugle (D139–140) · défense, cumul et renvoi sans ric
       assert.equal(effects(duel, 'a').reflected, false)
     }
   }
-  const attacks = [play('b', 'attack:a'), play('c', 'wave'), play('d', 'banana:a')]
+  const attacks = [play('b', 'attack:a'), play('c', 'hourglass:a'), play('d', 'banana:a')]
   const hit = effects([play('a', 'half+keep'), ...attacks], 'a')
-  assert.equal(hit.blockMs, 3000)
+  assert.equal(hit.blockMs, 5000)
+  assert.equal(hit.hourglass, true)
   assert.equal(hit.banana, true)
   const defended = [play('a', 'half+shield'), ...attacks]
   const safe = effects(defended, 'a')
   assert.equal(safe.incomingHits.length, 3)
-  assert.equal(safe.blocked || safe.banana, false)
+  assert.equal(safe.blocked || safe.hourglass || safe.banana, false)
   assert.equal(effects(defended, 'b').reflected, true)
-  assert.equal(effects(defended, 'c').reflected, true)
+  assert.equal(effects(defended, 'b').blockMs, 5000)
+  assert.equal(effects(defended, 'c').reboundHourglass, true)
   assert.equal(effects(defended, 'd').reboundBanana, true)
 })
 
@@ -251,6 +253,52 @@ test('1 sexies. Pack « 🎮 Jeux Vidéo — Le Grand Quiz » : 20 manches, méd
   const urls = [
     ...questions.flatMap((q) => [q.image_url, q.audio_url, q.reveal_cover_url]),
     ...JEUX_VIDEO_AVATARS.map((a) => a.imageUrl),
+  ].filter(Boolean)
+  await Promise.all(
+    urls.map(async (url) => {
+      const res = await fetch(url, { method: 'HEAD' })
+      assert.equal(res.status, 200, `Média inaccessible : ${url}`)
+    })
+  )
+})
+
+test('1 octies. Pack « 📺 HBO — Le Grand Quiz des Séries Cultes » : 20 manches, médias valides, avatars sans réponse (D160)', async () => {
+  const { data: sets, error } = await supabase
+    .from('quiz_sets')
+    .select('*, questions:quiz_questions(*, choices:quiz_choices(*))')
+    .eq('avatar_theme', 'hbo')
+    .ilike('name', '%HBO — Le Grand Quiz%')
+
+  assert.ifError(error)
+  assert.equal(sets?.length, 1, 'Le pack HBO doit exister une seule fois en base')
+  const questions = sets[0].questions.filter((q) => !q.is_disabled)
+  assert.equal(questions.length, 20)
+  assert.equal(questions.filter((q) => q.video_url).length, 6, '6 extraits vidéo')
+  assert.equal(questions.filter((q) => q.image_url).length, 8, '8 images')
+  assert.equal(questions.filter((q) => q.question_type === 'blind_test' && q.audio_url && q.reveal_title).length, 6, '6 Blind Tests')
+  for (const q of questions) {
+    assert.equal(q.choices.length, 4, `Question "${q.body}" doit avoir 4 choix`)
+    assert.equal(q.choices.filter((c) => c.is_correct).length, 1, `Question "${q.body}" : 1 bonne réponse`)
+  }
+
+  const { HBO_AVATARS } = await import('../src/avatars.ts')
+  assert.equal(HBO_AVATARS.length, 15, '15 avatars (D35)')
+  const fold = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const answers = questions
+    .flatMap((q) => q.choices.filter((c) => c.is_correct).map((c) => fold(c.body)))
+    .filter((a) => a.length >= 4)
+  for (const a of HBO_AVATARS) {
+    const text = fold(`${a.name} ${a.actor} ${a.tagline}`)
+    for (const answer of answers) assert.ok(!text.includes(answer), `L'avatar ${a.id} dévoile « ${answer} »`)
+  }
+  const themesSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/themes.ts'), 'utf8')
+  const hboBlock = themesSrc.slice(themesSrc.indexOf('const HBO_THEME:'))
+  const hboThemeUrls = [...hboBlock.matchAll(/https:\/\/audio-ssl\.itunes\.apple\.com\/[^'"]+/g)].map((m) => m[0])
+  assert.ok(hboThemeUrls.length >= 4, 'Playlist salon + podium HBO présentes dans src/themes.ts')
+  const urls = [
+    ...questions.flatMap((q) => [q.image_url, q.audio_url, q.reveal_cover_url]),
+    ...HBO_AVATARS.map((a) => a.imageUrl),
+    ...hboThemeUrls,
   ].filter(Boolean)
   await Promise.all(
     urls.map(async (url) => {
@@ -643,7 +691,7 @@ test('9. Commentaire solo (D66) : statistiques individuelles, repli déterminist
     [990, 980, 970, 960, 0, null, null, 0],
     [0, null, 0, null, 0, null, 0, null],
   ]
-  for (const themeId of ['love_actually', 'harry_potter', 'retro_2026', 'lives', 'scenes_films', 'la_noelle', 'jeux_video', 'inconnu']) {
+  for (const themeId of ['love_actually', 'harry_potter', 'retro_2026', 'lives', 'scenes_films', 'la_noelle', 'jeux_video', 'hbo', 'inconnu']) {
     const secrets = (sets ?? [])
       .filter((s) => s.avatar_theme === themeId && !/^E2E/.test(s.name))
       .flatMap((s) =>
@@ -1274,8 +1322,6 @@ test('16. Jokers live (D115–D119) — pari rééquilibré, boomerang, bonus vi
   assert.equal(betScore(1023, 2000), 2046)
   assert.equal(betScore(1023, 2001), 1535)
   for (const ms of [500, 3000]) assert.equal(baseScore(betScore(1023, ms), 'bet'), 1023)
-  // D136 : l'Onde de choc (+500) n'est pas un Pari ×1,5, et une manche sans joker reste intacte
-  assert.equal(baseScore(1524, 'wave'), 1024)
   assert.equal(baseScore(1024), 1024)
   assert.equal(baseScore(-500, 'bet'), -500)
   // D136 : reprise de la manche après rechargement de la manette
@@ -1355,19 +1401,14 @@ test('16. Jokers live (D115–D119) — pari rééquilibré, boomerang, bonus vi
   assert.equal(fxC.incomingHits[0].source.participant_id, 'b')
   assert.equal(fxC.mushroom, true)
 
-  // Onde de choc + Boost Étoile (D119)
-  assert.equal(effects([play('a', 1000, 'wave'), play('b', 1000, 'pass')], 'a').waveBoost, true)
-
-  // Skip automatique si 0 joker en réserve (D119)
-  assert.equal(hasAnyJokerAvailable([win], ['a', 'b'], 5), true)
+  // Skip automatique si 0 joker en réserve (D119, D161)
+  assert.equal(hasAnyJokerAvailable([win], ['a', 'b']), true)
   const emptyHistory = [
     [play('a', 0, 'bet'), play('b', 0, 'bet')],
     [play('a', 0, 'half'), play('b', 0, 'half')],
     [play('a', 0, 'attack:b'), play('b', 0, 'attack:a')],
   ]
-  // À la manche 3/5, l'Onde de choc vient de tomber (donc encore un joker dispo), mais sur 10 manches non
-  assert.equal(hasAnyJokerAvailable(emptyHistory, ['a', 'b'], 5), true)
-  assert.equal(hasAnyJokerAvailable(emptyHistory, ['a', 'b'], 10), false)
+  assert.equal(hasAnyJokerAvailable(emptyHistory, ['a', 'b']), false)
 
   // Avatar selfie (D119)
   assert.equal(isSelfieAvatarId('selfie_a1b2c3d4e5f6'), true)
@@ -1398,25 +1439,15 @@ test('17. Jokers — indices des packs sans bonne réponse ni métadonnées musi
   }
 })
 
-test('18. Onde de choc (D118) — tirage unique, bas du classement et bouclier indépendant', async () => {
-  const { race, inventory, effects } = await import('../src/jokers.ts')
+test('18. Fusée 5 s, leader et bouclier indépendant (D118, D161)', async () => {
+  const { BLOCK_MS, leaderOf, inventory, effects } = await import('../src/jokers.ts')
+  assert.equal(BLOCK_MS, 5000)
   const round = ['a','b','c','d','e'].map((participant_id,i) => ({
     id: String(5-i), participant_id, score: 1020-i, text_answer:null,
   }))
-  for (const n of [2,3,4,5,9,10,12,20,39]) {
-    const history = []
-    const drops = []
-    for (let i=1;i<n;i++) {
-      history.push(i % 2 ? round : [...round].reverse())
-      const {leader,drop} = race(history,n)
-      assert.equal(leader,'a')
-      if (drop) drops.push([i,drop])
-    }
-    assert.deepEqual(drops,[[Math.floor(2*n/3),'e']])
-  }
-  assert.equal(race([[round[0]]],2).drop,undefined)
-  const shots = round.map((p,i) => ({...p,text_answer:['half+shield','bet+shield','attack:a','pass','wave'][i]}))
-  assert.equal(race([round,round,round,shots],5).available,undefined)
+  assert.equal(leaderOf([round]), 'a')
+  assert.equal(leaderOf([round, [...round].reverse()]), 'a')
+  const shots = round.map((p,i) => ({...p,text_answer:['half+shield','bet+shield','attack:a','attack:e','pass'][i]}))
   assert.equal(effects(shots,'a').action,'half')
   assert.equal(effects(shots,'a').blockMs,0)
   assert.equal(effects(shots,'b').action,'bet')
@@ -1424,10 +1455,11 @@ test('18. Onde de choc (D118) — tirage unique, bas du classement et bouclier i
   assert.equal(inventory([shots],'a').shield,false)
   assert.equal(inventory([shots],'a').half,0)
   assert.equal(inventory([shots],'b').bet,false)
-  assert.equal(effects(shots,'c').blockMs,3000)
-  assert.equal(effects(shots,'d').blockMs,3000)
-  assert.equal(effects(shots,'e').blockMs,3000)
-  assert.equal(effects(shots,'e').reflected,true)
+  assert.equal(effects(shots,'c').blockMs,5000)
+  assert.equal(effects(shots,'c').reflected,true)
+  assert.equal(effects(shots,'d').blockMs,0)
+  assert.equal(effects(shots,'e').blockMs,5000)
+  assert.equal(effects(shots,'e').reflected,false)
 })
 
 test('Blind test · catalogue, niveaux, historique et extraits indisponibles', async () => {
@@ -1526,7 +1558,6 @@ test('Bots · délais, reconnaissance, priorités et stock de Jokers', async () 
   assert.equal(botAction(casual, stock, 'bob'), 'half')
   assert.equal(botAction(pro, stock, 'bob'), 'attack:bob')
   assert.equal(botAction(pro, {}, 'bob'), 'pass')
-  assert.equal(botAction(pro, stock, 'bob', true), 'wave')
   assert.equal(botAction(pro, { banana: 1 }, 'bob'), 'banana:bob')
 })
 

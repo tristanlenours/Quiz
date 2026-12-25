@@ -21,9 +21,8 @@ export function compareStandings(a: Standing, b: Standing) {
   )
 }
 
-export const BLOCK_MS = 3000
+export const BLOCK_MS = 5000
 export const HOURGLASS_MS = 8000
-export const WAVE_BONUS = 500
 export const MUSHROOM_SCORE = 500
 
 export type SpeedBonusKind = 'hourglass' | 'banana' | 'mushroom'
@@ -37,12 +36,10 @@ export function betScore(base: number, elapsed: number) {
   return base === 0 ? -500 : Math.round(base * (elapsed <= 2000 ? 2 : 1.5))
 }
 
-// Points avant joker. L'action est nécessaire : 1 500 à 1 525 points viennent
-// d'un Pari ×1,5 ou d'une Onde de choc (+500) (D136).
+// Points avant joker : 1 500 à 2 050 points viennent d'un Pari ×1,5 / ×2 (D136, D161).
 export function baseScore(score: number, action?: string) {
   if (score <= 0) return score
   if (action === 'bet') return Math.round(score / (score >= 2000 ? 2 : 1.5))
-  if (action === 'wave') return score - WAVE_BONUS
   return score
 }
 
@@ -92,21 +89,16 @@ export function fastestBonus(
   return { participantId: fastest.participant_id, bonus }
 }
 
-// Les places sont recalculées à la date du tirage, jamais à partir du
-// classement actuel. Chaque id de réponse est un UUID aléatoire de Postgres.
-export function race(history: Round[], total: number) {
+// Détermine le leader courant (même départage que compareStandings).
+export function leaderOf(history: Round[]) {
   const scores = new Map<string, number>()
-  let recipient: string | undefined
   let leader: string | undefined
-  let used = false
-  const drawAt = Math.floor((total * 2) / 3)
-  history.forEach((round, index) => {
+  for (const round of history) {
     for (const p of round) {
       scores.set(
         p.participant_id,
         (scores.get(p.participant_id) ?? 0) + p.score,
       )
-      if (move(p) === 'wave') used = true
     }
     const points = (p: Play) => scores.get(p.participant_id)!
     const ranking = [...round].sort(
@@ -115,26 +107,15 @@ export function race(history: Round[], total: number) {
         a.participant_id.localeCompare(b.participant_id),
     )
     leader = ranking[0]?.participant_id
-    if (index + 1 === drawAt && total > 1) {
-      const pool = ranking.slice(Math.ceil(ranking.length / 2))
-      recipient = pool.sort((a, b) => a.id.localeCompare(b.id))[0]
-        ?.participant_id
-    }
-  })
-  return {
-    leader,
-    recipient,
-    available: used ? undefined : recipient,
-    drop: history.length === drawAt ? recipient : undefined,
   }
+  return leader
 }
 
-export type AttackKind = 'block' | 'wave' | 'hourglass' | 'banana'
+export type AttackKind = 'block' | 'hourglass' | 'banana'
 
 function attackKindOn(source: Play, target: string): AttackKind | null {
   if (source.participant_id === target) return null
   const m = move(source)
-  if (m === 'wave') return 'wave'
   if (m === 'attack:' + target) return 'block'
   if (m === 'hourglass:' + target) return 'hourglass'
   if (m === 'banana:' + target) return 'banana'
@@ -142,14 +123,13 @@ function attackKindOn(source: Play, target: string): AttackKind | null {
 }
 
 function blockDuration(kind: AttackKind | null) {
-  return kind === 'block' || kind === 'wave' ? BLOCK_MS : 0
+  return kind === 'block' ? BLOCK_MS : 0
 }
 
 export function attackKindLabel(kind: AttackKind) {
-  if (kind === 'wave') return '⚡ Onde de choc (blocage 3 s)'
   if (kind === 'hourglass') return '⏱️ Sablier (8 s max)'
   if (kind === 'banana') return '🍌 Peau de banane (boutons inversés)'
-  return '🚀 Fusée (blocage 3 s)'
+  return '🚀 Fusée (blocage 5 s)'
 }
 
 export function effects(round: Round, id: string) {
@@ -194,7 +174,6 @@ export function effects(round: Round, id: string) {
     reboundHourglass,
     banana,
     reboundBanana,
-    waveBoost: action === 'wave',
     mushroom: action === 'mushroom',
     reflected,
     blocked: blockMs > 0,
@@ -262,10 +241,8 @@ export function inventory(history: Round[], id: string, first = false) {
 export function hasAnyJokerAvailable(
   history: Round[],
   playerIds: string[],
-  total: number,
   first = false,
 ) {
-  const { available } = race(history, total)
   return playerIds.some((id) => {
     const s = inventory(history, id, first)
     return (
@@ -274,8 +251,7 @@ export function hasAnyJokerAvailable(
       (s.attack && playerIds.length > 1) ||
       (s.hourglass > 0 && playerIds.length > 1) ||
       (s.banana > 0 && playerIds.length > 1) ||
-      s.mushroom > 0 ||
-      available === id
+      s.mushroom > 0
     )
   })
 }

@@ -5,7 +5,7 @@ import { createTrainingSession, hasStudioAccess, ownsJokerGame, replayGame } fro
 import { readMix } from '@/blind/mix'
 import { createClient } from '@supabase/supabase-js'
 import { Database } from '@/types/supabase'
-import { inventory, move, needsShieldChoice, race, isJokerGame } from '@/jokers'
+import { inventory, move, needsShieldChoice, isJokerGame } from '@/jokers'
 
 const refused = () => Response.json({ ok: false }, { status: 409 })
 
@@ -104,8 +104,6 @@ export async function POST(request: NextRequest) {
     (action === 'bet' && stock.bet) ||
     (action === 'half' && stock.half > 0) ||
     (action === 'mushroom' && stock.mushroom > 0) ||
-    (action === 'wave' &&
-      race(rounds, questions.length).available === playerId) ||
     (stock.attack &&
       ids.some((id) => id !== playerId && action === 'attack:' + id)) ||
     (stock.hourglass > 0 &&

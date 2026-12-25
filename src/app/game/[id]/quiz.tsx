@@ -73,7 +73,6 @@ export default function Quiz({
     shielded,
     hourglass,
     banana,
-    waveBoost,
     mushroom,
   } = effects(history?.[question.order - 1] ?? [], playerId)
   const nameOf = (pid: string) =>
@@ -133,7 +132,7 @@ export default function Quiz({
   const canUseAnyJoker = Boolean(
     next &&
       history?.[question.order] &&
-      (hasAnyJokerAvailable(history, players.map((p) => p.id), questionCount, first) ||
+      (hasAnyJokerAvailable(history, players.map((p) => p.id), first) ||
         history[question.order].some((p) => Boolean(p.text_answer)))
   )
   // Même délai que l'Écran Hôte, qui reste maître via le broadcast `show_choices` (D27, D83)
@@ -261,7 +260,7 @@ export default function Quiz({
     // Points affichés sans attendre ; ceux du serveur font foi (D138)
     const elapsed = Date.now() - questionStartTime
     const score = livePoints(choice.is_correct, elapsed, answerDurationMs,
-      first, action, waveBoost, Boolean(mushroom && mushroomTriedId))
+      first, action, Boolean(mushroom && mushroomTriedId))
     if (!first) setEarnedScore(score)
     const send = () => postJson('/api/answer', {
       gameId, questionId: question.id, choiceId: choice.id, elapsed, triedId: mushroomTriedId,
@@ -357,7 +356,6 @@ export default function Quiz({
           shielded ||
           hourglass ||
           banana ||
-          waveBoost ||
           mushroom) && (
           <div className="flex flex-wrap justify-center gap-1.5 pt-2 px-3 flex-shrink-0">
             {waiting ? (
@@ -382,8 +380,8 @@ export default function Quiz({
                     className="rounded-xl bg-rose-950/95 border border-rose-400/80 px-3 py-1.5 text-xs sm:text-sm font-black text-rose-100 shadow"
                   >
                     {reboundMs > 0
-                      ? `🪃 ${formatNames(reflectedHits.filter((h) => h.kind === 'block' || h.kind === 'wave').map((h) => h.target.participant_id))} a renvoyé ton coup · Boutons bloqués ${delay || blockMs / 1000} s`
-                      : `🚨 ${formatNames(incomingHits.filter((h) => h.kind === 'block' || h.kind === 'wave').map((h) => h.source.participant_id))} t’a bloqué · ${delay || blockMs / 1000} s`}
+                      ? `🪃 ${formatNames(reflectedHits.filter((h) => h.kind === 'block').map((h) => h.target.participant_id))} a renvoyé ton coup · Boutons bloqués ${delay || blockMs / 1000} s`
+                      : `🚨 ${formatNames(incomingHits.filter((h) => h.kind === 'block').map((h) => h.source.participant_id))} t’a bloqué · ${delay || blockMs / 1000} s`}
                   </div>
                 )}
                 {hourglass && (
@@ -413,11 +411,6 @@ export default function Quiz({
                     {mushroomTriedId
                       ? '🍄 Champi activé ! 2e chance (500 pts)'
                       : '🍄 Champi prêt · 2e chance (500 pts) si erreur'}
-                  </div>
-                )}
-                {waveBoost && (
-                  <div className="rounded-xl bg-lime-950/90 border border-lime-400/70 px-3 py-1.5 text-xs sm:text-sm font-bold text-lime-200">
-                    ⚡ Onde de choc · Boost Étoile +500 pts si juste
                   </div>
                 )}
                 {action === 'bet' && (
@@ -589,7 +582,7 @@ export default function Quiz({
           )}
           {next && (history?.[question.order] && !offline ? (
             canUseAnyJoker ? (
-              <JokerHand first={first} total={questionCount} gameId={gameId} players={players} history={history} theme={nextTheme(next, themeId)} id={playerId} questionId={question.id} />
+              <JokerHand first={first} gameId={gameId} players={players} history={history} theme={nextTheme(next, themeId)} id={playerId} questionId={question.id} />
             ) : (
               <div className="text-xs font-bold text-slate-300 bg-slate-800/80 px-4 py-2 rounded-xl border border-white/10">
                 Prochaine manche : {nextTheme(next, themeId)} · Plus de jokers en réserve

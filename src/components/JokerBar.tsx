@@ -1,13 +1,12 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import {
   effects,
   fastestBonus,
   inventory,
+  leaderOf,
   move,
   needsShieldChoice,
-  race,
   Round,
   speedBonusLabel,
 } from '@/jokers'
@@ -75,7 +74,7 @@ export function JokerRules({ first = false }: { first?: boolean }) {
           <div className="rounded-2xl bg-rose-950 p-4">
             <Item kind="attack" /> <b>Fusée</b>
             <br />
-            Bloquez un adversaire pendant 3 secondes. La couronne indique qui
+            Bloquez un adversaire pendant 5 secondes. La couronne indique qui
             mène la course.
           </div>
           <div className="rounded-2xl bg-violet-950 p-4">
@@ -101,14 +100,6 @@ export function JokerRules({ first = false }: { first?: boolean }) {
           <b>🍌 Peau de banane</b> (boutons inversés et couleurs mélangées) ou{' '}
           <b>🍄 Champi</b> (seconde chance à 500 pts en cas d’erreur).
         </div>
-        <div className="mt-3 flex gap-4 items-center text-base text-lime-200">
-          <Image unoptimized src="/onde.webp" alt="" width={80} height={80} />
-          <div>
-            <b>Onde de choc</b> · Dans le dernier tiers, un joueur tiré au sort
-            dans la moitié basse bloque tous ses adversaires 3 s <b>et</b> gagne
-            un Boost Étoile (+500 pts si bonne réponse).
-          </div>
-        </div>
         <form method="dialog" className="text-right mt-4">
           <button className="rounded-xl bg-violet-600 hover:bg-violet-500 px-6 py-3 font-bold">
             Retour au salon
@@ -122,7 +113,6 @@ export function JokerRules({ first = false }: { first?: boolean }) {
 type Player = { id: string; nickname: string }
 type Props = {
   first?: boolean
-  total: number
   players: Player[]
   history: Round[]
   theme: string
@@ -133,10 +123,9 @@ export function JokerTV({
   players,
   history,
   theme,
-  total,
 }: Props) {
   const round = history[history.length - 1]
-  const { drop, leader } = race(history, total)
+  const leader = leaderOf(history)
   const name = (id?: string) => players.find((p) => p.id === id)?.nickname
   const winner = players.find((p) => inventory(history, p.id, first).earned)
   const fastest = fastestBonus(round)
@@ -150,23 +139,12 @@ export function JokerTV({
         <div className="text-2xl font-black">{theme}</div>
       </div>
       <div className="flex items-center -space-x-1">
-        {drop ? (
-          <Image unoptimized src="/onde.webp" alt="" width={64} height={64} />
-        ) : (
-          <>
-            <Item kind="bet" />
-            <Item kind="attack" />
-            <Item kind="shield" />
-            <Item kind="half" />
-          </>
-        )}
+        <Item kind="bet" />
+        <Item kind="attack" />
+        <Item kind="shield" />
+        <Item kind="half" />
       </div>
       <div className="flex-1 text-center font-bold space-y-0.5">
-        {drop && (
-          <div className="text-lime-300">
-            🎁 {name(drop)} décroche l’Onde de choc !
-          </div>
-        )}
         {fastest && (
           <div className="text-emerald-300">
             🏎️ Plus rapide : {name(fastest.participantId)} gagne{' '}
@@ -197,7 +175,6 @@ export function JokerHand({
   id,
   questionId,
   gameId,
-  total,
 }: Props & {
   gameId: string
   id: string
@@ -208,7 +185,7 @@ export function JokerHand({
   const [message, setMessage] = useState('')
   const round = history[history.length - 1]
   const stock = inventory(history, id, first)
-  const { leader, available, drop } = race(history, total)
+  const leader = leaderOf(history)
   const { action, shielded } = effects(round, id)
   const me = round.find(p => p.participant_id === id)
   const choosingShield = needsShieldChoice(players.length, stock.shield, me)
@@ -246,15 +223,13 @@ export function JokerHand({
         ? '✂️ 50/50 activé'
         : action === 'mushroom'
           ? '🍄 Champi Seconde chance prêt !'
-          : action === 'wave'
-            ? '⚡ Onde de choc lancée !'
-            : action?.startsWith('attack:')
-              ? '🎯 Fusée · ' + targetName(7)
-              : action?.startsWith('hourglass:')
-                ? '⏱️ Sablier · ' + targetName(10)
-                : action?.startsWith('banana:')
-                  ? '🍌 Peau de banane · ' + targetName(7)
-                  : 'Tour passé'
+          : action?.startsWith('attack:')
+            ? '🎯 Fusée · ' + targetName(7)
+            : action?.startsWith('hourglass:')
+              ? '⏱️ Sablier · ' + targetName(10)
+              : action?.startsWith('banana:')
+                ? '🍌 Peau de banane · ' + targetName(7)
+                : 'Tour passé'
   const card =
     'min-h-12 rounded-xl px-2 py-2 font-bold disabled:opacity-40 active:scale-95'
 
@@ -307,11 +282,6 @@ export function JokerHand({
           👑 Tu es en tête !
         </div>
       )}
-      {drop === id && (
-        <div className="text-lime-300 font-bold">
-          🎁 Tu as gagné l’Onde de choc !
-        </div>
-      )}
       {!choosingShield && players.length > 1 && (
         <p role="status" className="text-sm font-bold text-cyan-200">
           {shielded ? '🛡️ Bouclier joué · Verdict à la prochaine manche !'
@@ -325,28 +295,6 @@ export function JokerHand({
           <legend className="text-slate-300 w-full">
             Un joker pour la prochaine manche
           </legend>
-          {available === id && (
-            <button
-              className={
-                card +
-                ' flex items-center justify-center w-full gap-3 bg-lime-300 text-slate-950'
-              }
-              onClick={() => play('wave')}
-            >
-              <Image
-                unoptimized
-                src="/onde.webp"
-                alt=""
-                width={50}
-                height={50}
-              />
-              <span>
-                Onde de choc · +500 pts
-                <br />
-                Bloquer tous les adversaires 3 s
-              </span>
-            </button>
-          )}
           <div className="grid grid-cols-2 gap-2">
             <button
               disabled={!stock.bet}
@@ -402,7 +350,7 @@ export function JokerHand({
                     disabled={!target}
                     onClick={() => play('attack:' + target)}
                   >
-                    <Item kind="attack" /> Bloquer 3 s
+                    <Item kind="attack" /> Bloquer 5 s
                   </button>
                 )}
                 {stock.hourglass > 0 && (

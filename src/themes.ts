@@ -517,6 +517,43 @@ const BRETAGNE_THEME: UniverseTheme = {
   deterministicChronicleLabel: '⚓ Chronique d’Armor & d’Argoat',
 }
 
+// Univers HBO (D160) : prestige TV du dimanche soir, pistes salon/podium hors réponses du quiz (zéro spoil)
+const HBO_THEME: UniverseTheme = {
+  id: 'hbo',
+  universe: 'HBO',
+  avatars: getThemeAvatars('hbo'),
+  pageBg: 'from-zinc-950 via-slate-950 to-amber-950',
+  hostLobbyBadge: '📺 ÉCRAN HÔTE (TV) • SPÉCIAL SÉRIES HBO',
+  hostLobbyIntro: 'choisissez votre personnage culte avant le grésillement du logo',
+  hostLobbyEmpty:
+    '📺 Le générique va démarrer... Scannez le QR code avec votre téléphone pour choisir votre légende HBO !',
+  hostLobbyQuote: '« It’s not TV. It’s HBO. » — Le rendez-vous du dimanche soir ✨',
+  playerRegisterBadge: '📺 Thème HBO',
+  playerRegisterMissing: 'Choisis ta légende HBO !',
+  playerLobbyBadge: '📺 En coulisses du studio HBO',
+  lobbyPlaylist: [
+    {
+      title: 'Main Title (Game of Thrones) — Ramin Djawadi',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/61/28/ad/6128ade4-d49a-3811-df92-b231bb3b3803/mzaf_1140403213038657471.plus.aac.p.m4a',
+    },
+    {
+      title: 'The Last of Us — Gustavo Santaolalla',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/18/bb/7a/18bb7a0a-10bd-13d7-8d71-78a1c407a5f5/mzaf_7015665378801919271.plus.aac.p.m4a',
+    },
+    {
+      title: 'Main Title Theme (Westworld) — Ramin Djawadi',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ce/de/8b/cede8b3f-4137-c6f1-e17a-3b0f619f7ed4/mzaf_9634988424484271208.plus.aac.p.m4a',
+    },
+  ],
+  podiumTrack: {
+    title: 'Main Titles (Band of Brothers) — Michael Kamen',
+    url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/a3/3b/2fa33b05-6401-656d-bfb4-a02d42034504/mzaf_10942147428410508217.plus.aac.p.m4a',
+  },
+  quizModeLabel: '📺 Mode Grand Quiz HBO',
+  debriefBadge: '🏆 La Cérémonie des Emmy & Trophées HBO',
+  deterministicChronicleLabel: '📺 Critique du Dimanche Soir',
+}
+
 function generatedTheme(id: Generator): UniverseTheme {
   const { title } = generators[id]
   const logic = id === 'logic_mix'
@@ -571,6 +608,7 @@ const THEMES: Record<string, UniverseTheme> = {
   jeux_video: JEUX_VIDEO_THEME,
   spurs: SPURS_THEME,
   bretagne: BRETAGNE_THEME,
+  hbo: HBO_THEME,
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {

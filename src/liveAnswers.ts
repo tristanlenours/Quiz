@@ -1,4 +1,4 @@
-import { betScore, MUSHROOM_SCORE, WAVE_BONUS } from './jokers'
+import { betScore, MUSHROOM_SCORE } from './jokers'
 import { computeAnswerScore, POINTS_PER_CORRECT } from './scoring'
 
 /** Retard toléré entre le départ de la manche en base et son affichage sur un téléphone (D138). */
@@ -13,9 +13,8 @@ export function boundedElapsed(claimed: number, since: number | null) {
 }
 
 export function livePoints(correct: boolean, elapsed: number, duration: number,
-  first: boolean, action: string | undefined, boost: boolean, secondTry: boolean) {
+  first: boolean, action: string | undefined, secondTry: boolean) {
   if (secondTry) return correct ? MUSHROOM_SCORE : 0
   const base = first && correct ? POINTS_PER_CORRECT : computeAnswerScore(correct, elapsed, duration)
-  if (action === 'bet') return betScore(base, elapsed)
-  return boost && correct ? base + WAVE_BONUS : base
+  return action === 'bet' ? betScore(base, elapsed) : base
 }

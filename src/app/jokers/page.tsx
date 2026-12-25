@@ -1,11 +1,10 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Règles du mode Jokers · Quiz & Blind Test',
   description:
-    'Esprit Mario Kart pour les quiz et blind tests live : Pari, Fusée, Bouclier, 50/50, bonus du plus rapide (Sablier, Peau de banane, Champi) et Onde de choc.',
+    'Esprit Mario Kart pour les quiz et blind tests live : Pari, Fusée, Bouclier, 50/50 et bonus du plus rapide (Sablier, Peau de banane, Champi).',
 }
 
 const SPRITE_POSITIONS = {
@@ -116,11 +115,11 @@ export default function JokersRulesPage() {
               <SpriteIcon kind="attack" />
               <div>
                 <h3 className="text-lg font-black text-rose-300">
-                  Fusée (Blocage 3 s)
+                  Fusée (Blocage 5 s)
                 </h3>
                 <p className="text-sm text-slate-200 mt-1">
                   Vise un adversaire (la couronne 👑 désigne le leader) : ses
-                  boutons sont bloqués pendant les <b>3 premières secondes</b>{' '}
+                  boutons sont bloqués pendant les <b>5 premières secondes</b>{' '}
                   des choix. Idéal pour casser un Pari éclair !
                 </p>
               </div>
@@ -154,7 +153,7 @@ export default function JokersRulesPage() {
                 <p className="text-sm text-slate-200 mt-1">
                   Utilisable <b>une fois</b>, avant ton autre joker.
                   Il <b>renvoie</b> toutes les attaques
-                  reçues (Fusée, Sablier, Peau de banane, Onde) à leurs
+                  reçues (Fusée, Sablier, Peau de banane) à leurs
                   expéditeurs. <b>Si personne ne te vise, ton bouclier est perdu.</b>
                 </p>
               </div>
@@ -215,40 +214,13 @@ export default function JokersRulesPage() {
           </div>
         </section>
 
-        {/* Onde de choc */}
-        <section className="rounded-3xl bg-lime-950/50 border border-lime-400/40 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
-          <Image
-            unoptimized
-            src="/onde.webp"
-            alt="Onde de choc"
-            width={104}
-            height={104}
-            className="shrink-0 drop-shadow-xl"
-          />
-          <div className="space-y-1.5 text-center sm:text-left">
-            <div className="text-xs font-black uppercase tracking-widest text-lime-300">
-              Butin unique du dernier tiers
-            </div>
-            <h2 className="text-2xl font-black text-white">
-              ⚡ Onde de choc + Boost Étoile
-            </h2>
-            <p className="text-sm sm:text-base text-slate-200">
-              Aux deux tiers de la partie, un joueur de la <b>moitié basse</b>{' '}
-              du classement est tiré au sort. Quand il la déclenche, tous ses
-              adversaires sont bloqués <b>3 secondes</b> (riposte au Bouclier
-              possible) <b>et</b> sa propre bonne réponse lui rapporte un{' '}
-              <b>Boost Étoile de +500 points bonus</b> !
-            </p>
-          </div>
-        </section>
-
         {/* Blind Test & Hors classement */}
         <section className="grid sm:grid-cols-2 gap-4 text-sm text-slate-300">
           <div className="rounded-2xl bg-slate-900/70 border border-white/10 p-4">
             <h3 className="font-black text-white mb-1">🎵 En Blind Test</h3>
             <p>
               La TV diffuse seule la musique ou la vidéo. Les délais (2 s du
-              Pari, 3 s de la Fusée/Onde, 8 s du Sablier) démarrent{' '}
+              Pari, 5 s de la Fusée, 8 s du Sablier) démarrent{' '}
               <b>à l’apparition des choix</b>, après le temps d’écoute.
             </p>
           </div>

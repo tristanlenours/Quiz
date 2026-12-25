@@ -41,8 +41,7 @@ export function localPlan(): BotPlan {
 }
 
 type Stock = { attack: boolean, half: number, bet: boolean, hourglass: number, banana: number, mushroom: number }
-export function botAction(d: BotDecision, stock: Stock, target: string | undefined, wave: boolean) {
-  if (wave && target) return 'wave'
+export function botAction(d: BotDecision, stock: Stock, target: string | undefined) {
   if (stock.hourglass && target) return 'hourglass:' + target
   if (stock.banana && target) return 'banana:' + target
   if (stock.mushroom) return 'mushroom'

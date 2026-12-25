@@ -78,7 +78,6 @@ export async function answerLive(
 
   const { first } = readMix(game.quiz_sets)
   let action: string | undefined
-  let boost = false
   let secondTry = false
   if (isJokerGame(game) && game.current_question_sequence > 0) {
     const { data: previous } = await db.from('quiz_answers')
@@ -99,9 +98,8 @@ export async function answerLive(
       if (!secondTry && !choice.is_correct) return { ok: true, score: 0, choiceId: choice.id, retry: true }
     }
     action = fx.action
-    boost = fx.waveBoost
   }
-  const score = livePoints(choice.is_correct, elapsed, durationOf(question), first, action, boost, secondTry)
+  const score = livePoints(choice.is_correct, elapsed, durationOf(question), first, action, secondTry)
   // D126. Une seule insertion victorieuse par question du tirage éphémère.
   return store(db, { participant_id: player.id, question_id: question.id, choice_id: choice.id, score },
     first && choice.is_correct ? question.id : undefined)
@@ -118,7 +116,7 @@ export async function answerSolo(db: Db, input: AnswerInput, sessionId: string):
   const question = playable(game.quiz_sets.quiz_questions).find((q) => q.id === input.questionId)
   if (!question) return refused('invalid')
   if (game.phase !== 'quiz') return refused('closed')
-  const score = livePoints(choice.is_correct, boundedElapsed(input.elapsed, null), durationOf(question), false, undefined, false, false)
+  const score = livePoints(choice.is_correct, boundedElapsed(input.elapsed, null), durationOf(question), false, undefined, false)
   return store(db, { participant_id: player.id, question_id: question.id, choice_id: choice.id, score })
 }
 
