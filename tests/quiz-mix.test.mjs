@@ -6,6 +6,8 @@ import { getChoiceRevealMs, sceneLeadMs, SCENE_CLOSE_MS, SCENE_INTRO_MS } from '
 import { draw } from '../src/app/api/quiz-mix/draw.ts'
 import { culture } from '../src/app/api/quiz-mix/culture.ts'
 import { puzzles } from '../src/app/api/quiz-mix/logic.ts'
+import { computeDuelSummary, DEFI_MAX_PLAYERS, defiGameId, isDefiGame, roundOutcome } from '../src/defi.ts'
+import { isJokerGame } from '../src/jokers.ts'
 
 function deal(settings, recent = []) {
   assert.ok(validSettings(settings))
@@ -148,4 +150,45 @@ test('D149 · réglages et références refusés, autres univers sans délai ajo
   for (const ref of [null, '', 'https://exemple.fr/pochette.jpg', 'scene:1.toString.4.gag.0:0:15',
     'scene:1.beach.4.sweater.0:0:15', 'scene:1.beach.9.gag.0:0:15', 'scene:1.beach.4.gag.7:0:15']) assert.equal(readRef(ref), null)
   for (const cover of [null, undefined, 'https://exemple.fr/600x600bb.jpg']) assert.equal(sceneLeadMs(cover), 0)
+})
+
+test('D151 · Mode Défi 1v1 : identifiant UUID v8 isolé des Jokers et résumé de duel', () => {
+  const id = defiGameId()
+  assert.equal(id[14], '8')
+  assert.equal(DEFI_MAX_PLAYERS, 2)
+  const defiGame = { id, is_training: true, play_mode: 'solo' }
+  assert.ok(isDefiGame(defiGame))
+  assert.ok(!isJokerGame(defiGame))
+  assert.ok(!isDefiGame({ id, is_training: true, play_mode: 'live' }))
+  assert.ok(!isDefiGame({ id, is_training: false, play_mode: 'solo' }))
+  assert.ok(!isDefiGame({ id: crypto.randomUUID(), is_training: true, play_mode: 'solo' }))
+
+  const winSummary = computeDuelSummary(
+    ['p1', 'p2'],
+    [
+      { participant_id: 'p1', question_id: 'q1', choice_id: 'c1', score: 1020 },
+      { participant_id: 'p2', question_id: 'q1', choice_id: 'c2', score: 0 },
+      { participant_id: 'p1', question_id: 'q2', choice_id: 'c3', score: 1010 },
+      { participant_id: 'p2', question_id: 'q2', choice_id: 'c3', score: 1015 },
+    ],
+    ['q1', 'q2']
+  )
+  assert.equal(winSummary.winnerId, 'p1')
+  assert.equal(winSummary.margin, 1015)
+  assert.equal(winSummary.players[0].correctCount, 2)
+  assert.equal(winSummary.players[1].correctCount, 1)
+
+  const tieSummary = computeDuelSummary(
+    ['p1', 'p2'],
+    [
+      { participant_id: 'p1', question_id: 'q1', choice_id: 'c1', score: 1010 },
+      { participant_id: 'p2', question_id: 'q1', choice_id: 'c1', score: 1010 },
+    ],
+    ['q1']
+  )
+  assert.equal(tieSummary.winnerId, null)
+  assert.equal(tieSummary.margin, 0)
+  assert.equal(roundOutcome(1020, 1010), 'win')
+  assert.equal(roundOutcome(0, 1010), 'lose')
+  assert.equal(roundOutcome(1010, 1010), 'tie')
 })

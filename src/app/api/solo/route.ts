@@ -1,3 +1,4 @@
+import { isDefiGame } from '@/defi'
 import { isTemporary } from '@/quizMix/settings'
 import { NextRequest, NextResponse } from 'next/server'
 import { encodeNicknameWithAvatar, getAvatarById } from '@/avatars'
@@ -46,7 +47,8 @@ export async function POST(request: NextRequest) {
     return fail('Réponse refusée.', result?.reason === 'error' ? 500 : 409)
   }
 
-  if ((body.action !== 'finish' && body.action !== 'discard') || typeof body.gameId !== 'string') {
+  if ((body.action !== 'finish' && body.action !== 'discard') || typeof body.gameId !== 'string' ||
+      isDefiGame({ id: body.gameId, play_mode: 'solo', is_training: true })) {
     return fail('Requête invalide.', 400)
   }
   const { data: mine } = await db.from('quiz_participants').select('id')

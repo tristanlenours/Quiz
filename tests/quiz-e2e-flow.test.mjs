@@ -260,6 +260,35 @@ test('1 sexies. Pack « 🎮 Jeux Vidéo — Le Grand Quiz » : 20 manches, méd
   )
 })
 
+test('1 septies. Pack « 🔮 Quiz 2027 » : 20 manches, un média chacune, avatars sans réponse et hors Dernier Buzz (D148)', async () => {
+  const { getThemeAvatars } = await import('../src/avatars.ts')
+  const local = JSON.parse(fs.readFileSync(path.resolve('packs/quiz-2027.json'), 'utf8'))
+  const { data: pack, error } = await supabase
+    .from('quiz_sets')
+    .select('avatar_theme, questions:quiz_questions(*, choices:quiz_choices(*))')
+    .eq('name', local.name)
+    .single()
+  assert.ifError(error)
+  assert.equal(pack.avatar_theme, 'pop_culture')
+  const questions = pack.questions.filter((q) => !q.is_disabled).sort((a, b) => a.order - b.order)
+  assert.equal(questions.length, 20)
+  const fold = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  const avatars = fold(getThemeAvatars('pop_culture').map((a) => `${a.name} ${a.tagline}`).join(' '))
+  await Promise.all(
+    questions.map(async (q, i) => {
+      const good = q.choices.filter((c) => c.is_correct)
+      assert.equal(q.choices.length, 4, q.body)
+      assert.equal(good.length, 1, q.body)
+      assert.equal(good[0].body, local.questions[i].choices.find((c) => c.is_correct).body, q.body)
+      assert.ok(!avatars.includes(fold(good[0].body)), `Un avatar dévoile « ${good[0].body} »`)
+      assert.equal([q.image_url, q.audio_url, q.video_url].filter(Boolean).length, 1, `Un média attendu : ${q.body}`)
+      assert.equal(q.reveal_title, null, 'Sans titre, la manche reste hors des blind tests de Dernier Buzz')
+      const url = q.image_url || q.audio_url
+      if (url) assert.equal((await fetch(url, { method: 'HEAD' })).status, 200, url)
+    })
+  )
+})
+
 test('2. Pack « 🎄 Love Actually — Le Warm-Up (5 manches) » : présence en base, couverture multi-formats et médias valides', async () => {
   const { data: sets, error } = await supabase
     .from('quiz_sets')

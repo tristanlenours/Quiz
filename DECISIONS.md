@@ -99,6 +99,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I88** | 2026-12-24 | Un quiz classique sur les jeux vidéo, avec beaucoup d’images et de vidéos : reconnaître le jeu, l’année de sortie, le studio, culture générale du jeu vidéo. | Demande auteur | Actif |
 | **I89** | 2026-12-24 | Créer un quiz « observation » : une scène fixe ou vidéo, puis une ou plusieurs questions pour voir ce que chacun a retenu, de l’évidence à la couleur d’un objet au fond. Ludique, fun, jouable par les enfants. | Demande auteur | Actif |
 | **I90** | 2026-12-25 | En Culture générale, remplacer le mode « Facile » (trop simple) par un mode « Normal » avec des questions ludiques mais un peu challengeantes. | Demande auteur | Actif |
+| **I91** | 2026-12-25 | Ajouter un **mode Défi 1v1** (sans joker, sans TV) pour tous les packs Quiz & Blind Test et les générateurs à la carte (Blind test, Culture générale, Défi logique) : deux joueurs chacun sur leur téléphone en direct synchronisé, lancé depuis le Studio avec un lien unique sans mot de passe verrouillé à un seul adversaire, hors classement et sans impacter l'existant. | Demande & arbitrage auteur | Actif |
 
 ---
 
@@ -251,9 +252,11 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D143** | 2026-12-23 | Tirages du Studio | QCM live temporaires avec historique local et Jokers facultatifs, sur le modèle de D125. | Adopté |
 | **D144** | 2026-12-24 | Dernier Buzz prêt pour la soirée (I85) | Lien dans l’en-tête du Studio, écrans TV sans débordement de 4 à 15 joueurs, inscription de dernière seconde prise en compte, téléphone gardé éveillé. | Adopté |
 | **D145** | 2026-12-24 | Bots dans tous les modes live (I86) | Casual et Compétitif ajoutables aux quiz en training, au blind test oral, à Dernier Buzz et aux deux mini-jeux. Simulation locale hors Jokers. Étend D129. | Adopté |
+| **D148** | 2026-12-24 | Pack « 🔮 Quiz 2027 — Ce qui nous attend (20 manches) » (I87) | `packs/quiz-2027.json`, univers `pop_culture` existant, 14 manches de culture, 3 de sport, 3 de société. Chaque manche porte un média. | Adopté |
 | **D147** | 2026-12-24 | Univers `jeux_video` & pack « 🎮 Jeux Vidéo — Le Grand Quiz (20 manches) » (I88) | 9 extraits vidéo, 9 images, 2 Blind Tests. 15 héros de jeux en avatars (`jv_*`). | Adopté |
 | **D149** | 2026-12-24 | « 👀 Œil de lynx », scènes animées tirées au sort (I89) | Scène dessinée 15 s ou 9 s, rideau, puis trois questions de plus en plus fines. QCM live temporaire sur le modèle de D143, avec pictogrammes. | Adopté |
 | **D150** | 2026-12-25 | Culture générale : mode Normal à la place de Facile (I90) | Remplacement du niveau `easy` (« Facile ») par `normal` (« Normal ») par défaut pour Culture générale (`cultureLevels`, sans toucher à Œil de lynx) et renouvellement complet des 72 questions (6 thèmes × 12) sur un registre ludique et plus challengeant, sans recouvrement avec Difficile. | Adopté |
+| **D151** | 2026-12-25 | Mode Défi 1v1 sans TV (`/defi/[id]`, `/api/defi`, `src/defi.ts`) (I91) | Duel temps réel sur 2 téléphones sans joker et hors classement, identifié sans migration SQL par UUID v8 + `play_mode = 'solo'` + `is_training = true`, créé depuis le Studio pour tous les packs et générateurs (`blind_mix`, `culture_mix`, `logic_mix`). Lien unique sans mot de passe verrouillé serveur à 2 appareils max ; médias diffusés sur chaque téléphone comme en solo. | Adopté |
 
 ---
 
@@ -271,6 +274,14 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
 
+### 2026-12-25 — D151 — Mode Défi 1v1 sans TV
+
+- **Contexte.** I91 : deux joueurs veulent se défier sur leurs téléphones sans avoir de TV à disposition, sur n’importe quel pack Quiz/Blind Test ou générateur à la carte (Blind test, Culture générale, Défi logique), sans joker et sans impacter l’existant.
+- **Modélisation (zéro migration SQL, zéro collision).** Une session Défi est une ligne `quiz_games` avec UUID v8 (`defiGameId()`), `play_mode = 'solo'` et `is_training = true`. Cette combinaison exclut automatiquement le défi du classement (`fetchPackScores` filtre `is_training = false`), de l’accueil par PIN (`page.tsx` filtre `play_mode !== 'solo'`), des Jokers (`isJokerGame` exige `play_mode === 'live'`), et profite du ménage automatique 24 h (`/api/studio/cleanup`). `answerSolo` refuse aussi `isDefiGame` pour isoler complètement le flux.
+- **Accès & verrou 2 joueurs (`/api/defi`).** Création réservée au Studio déverrouillé (`hasStudioAccess`), directement pour un pack ou via le flag `defi: true` sur `/api/blind-test` (hors mode oral) et `/api/quiz-mix` (hors `observe_mix`, toujours `jokers: false`). L’URL `/defi/[id]` ouvre le mini-salon sans mot de passe ; chaque appareil est reconnu par son cookie signé `quiz-player` (`playerSession`). Le serveur limite strictement la session à 2 participants (`DEFI_MAX_PLAYERS = 2`), refuse tout 3e appareil et réserve toutes les actions (`start`, `answer`, `timeout`, `next`, `rematch`) aux 2 joueurs inscrits.
+- **Expérience 1v1 synchronisée (`/defi/[id]`).** Mini-salon avec partage de lien en 1 clic, prénom obligatoire (`src/playerName.ts`) et avatars exclusifs du thème. En partie, chaque téléphone diffuse les médias dès la lecture (D81, D83, D84, D48) avec la grille mobile-first `100dvh` (D94). La manche se révèle automatiquement dès que les 2 joueurs ont répondu (sauf univers `playsFullRound`), en Winner takes all dès la 1re bonne réponse, ou à la fin du chrono. Écran de révélation avec face-à-face de la manche, puis écran final 1v1 (victoire/égalité/défaite, récapitulatif manche par manche, revanche immédiate).
+- **Alternatives écartées.** Mode asynchrone différé (arbitrage auteur pour le 1v1 en direct), ajout d’une table SQL dédiée, mot de passe solo sur le lien d’invitation, inclusion dans le tableau des scores des packs, adaptation des mini-jeux Party-Game (Groove/Wrap), d’Œil de lynx et de Dernier Buzz.
+
 ### 2026-12-25 — D150 — Culture générale : mode Normal
 
 - **Contexte.** I90. Après test en condition réelle, le niveau « Facile » de D141 s’est révélé trop simple pour une soirée entre amis.
@@ -286,7 +297,6 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 - **Enfants.** Pictogramme devant chaque réponse. Fond neutre quand les réponses sont des couleurs (une pastille rouge sur un bouton bleu piège tout le monde). Orange n’est jamais proposé avec rouge ou jaune.
 - **Technique.** `reveal_cover_url` porte la référence de la scène (`scene:…`), dont le serveur tire la question et la TV le dessin. Aucune migration. Même route, mêmes Jokers et mêmes bots que les autres générateurs.
 - **Alternatives laissées ouvertes.** Extraits de films ou photos (jouables une seule fois, chaque détail à vérifier image par image), nombre de questions réglable, lecture des questions à voix haute.
-
 ### 2026-12-24 — D147 — Quiz Jeux vidéo
 
 - **Contexte.** I88. Le jeu vidéo n’avait que deux questions dans Pop Culture et une dans Rétro 2026, non reprises ici.
@@ -297,6 +307,13 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 - **Avatars.** Visuels officiels des personnages, comme les photos de films de D34, sur fond uni. Aucun ne contient une réponse.
 - **Limite des tests.** Dans Chrome piloté par Playwright, YouTube ne charge rien au-delà de la première minute d’une vidéo : l’extrait reste noir, y compris pour les anciens packs. Ces extraits se lancent dans un navigateur normal.
 - **Alternative écartée.** Réutiliser l’univers `pop_culture`, dont les avatars sont surtout des acteurs et des chanteurs.
+
+### 2026-12-24 — D148 — Pack Quiz 2027
+
+- **Contexte.** I87. Quiz du réveillon sur les événements attendus en 2027. Les 20 questions proposées ont été validées par l’auteur.
+- **Décision.** Réutiliser l’univers `pop_culture` : pack jouable dès la synchronisation, sans déploiement. 2 extraits YouTube (*Shrek 5*, *Narnia*), 16 sons iTunes et 2 photos Wikimedia Commons (`quiz-media/packs/quiz-2027/`, crédits dans la description). Bonnes réponses réparties 5×A, 5×B, 5×C, 5×D. Titres des musiques laissés vides pour que Dernier Buzz ne reprenne pas ces manches dans ses blind tests.
+- **Faits datés du 24 décembre 2026, à relire avant la soirée.** Premier tour le 11 avril (avancé la veille par l’Élysée, auparavant le 18 avril). *Baron noir* sans jour annoncé. *Avengers: Secret Wars* et *La Traque de Gollum* le 17 décembre aux États-Unis. Dates de sortie susceptibles de bouger.
+- **Alternatives écartées.** Univers dédié (15 portraits, habillage et déploiement). Bande-annonce de *Starfighter* (l’acteur y apparaît aussitôt) et de *Final Fantasy VII* (le titre du lecteur donne la réponse). Photo d’éclipse (elle suggérait une mauvaise proportion).
 
 ### 2026-12-24 — D145 — Bots dans tous les modes live
 

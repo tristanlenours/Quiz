@@ -3,6 +3,7 @@ import { resolveAvatarTheme } from '@/avatars'
 import { readMix } from '@/blind/mix'
 import { shuffleChoicesForGame } from '@/choiceOrder'
 import { getChoiceRevealMs, QUESTION_ANSWER_TIME } from '@/constants'
+import { isDefiGame } from '@/defi'
 import { effects, HOURGLASS_MS, isJokerGame } from '@/jokers'
 import { boundedElapsed, livePoints } from '@/liveAnswers'
 import { Database } from '@/types/supabase'
@@ -113,7 +114,7 @@ export async function answerSolo(db: Db, input: AnswerInput, sessionId: string):
     db.from('quiz_participants').select('id').eq('game_id', input.gameId).eq('client_session_id', sessionId).maybeSingle(),
     db.from('quiz_choices').select('id,is_correct').eq('id', input.choiceId).eq('question_id', input.questionId).maybeSingle(),
   ])
-  if (!game?.quiz_sets || !player || !choice || game.play_mode !== 'solo') return refused('invalid')
+  if (!game?.quiz_sets || !player || !choice || game.play_mode !== 'solo' || isDefiGame(game)) return refused('invalid')
   const question = playable(game.quiz_sets.quiz_questions).find((q) => q.id === input.questionId)
   if (!question) return refused('invalid')
   if (game.phase !== 'quiz') return refused('closed')

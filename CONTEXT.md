@@ -46,6 +46,9 @@ _Éviter_ : mémory, image mystère.
 **Partie solo & Écran Solo (`/solo/[setId]`)** :
 Partie jouée seule, à distance, depuis un lien protégé par mot de passe. L'Écran Solo est à la fois TV et manette : il diffuse les médias et reçoit les réponses. Seule la première partie solo d'une personne est classée.
 
+**Mode Défi 1v1 (`/defi/[id]`, D151)** :
+Duel synchronisé en direct sur deux téléphones, sans TV et sans joker, hors classement. Créé depuis le Studio pour n'importe quel pack Quiz/Blind Test ou générateur à la carte (Blind test, Culture générale, Défi logique), il génère un lien d'invitation personnel sans mot de passe verrouillé à 2 joueurs maximum. Chaque téléphone diffuse les médias et reçoit les réponses comme en solo, avec face-à-face à chaque manche et revanche immédiate.
+
 **Mode training (`quiz_games.is_training`)** :
 Partie live ou solo jouée pour s'entraîner ou tester : jamais classée, puis supprimée. Les tests automatisés jouent toujours en training.
 

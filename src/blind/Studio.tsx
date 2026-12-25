@@ -41,7 +41,7 @@ export default function BlindStudio({ onUnlock }: { onUnlock: () => void }) {
     fetch('/api/blind-test').then(r => r.json()).then(setCounts).catch(() => {})
   }, [])
 
-  const launch = async () => {
+  const launch = async (asDefi = false) => {
     setError('')
     setBusy(true)
     const { recent } = readLocal()
@@ -53,7 +53,7 @@ export default function BlindStudio({ onUnlock }: { onUnlock: () => void }) {
     try {
       const response = await fetch('/api/blind-test', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ settings, recent }),
+        body: JSON.stringify({ settings, recent, defi: asDefi }),
       })
       if (response.status === 401) {
         save(recent)
@@ -64,7 +64,9 @@ export default function BlindStudio({ onUnlock }: { onUnlock: () => void }) {
       const result = await response.json()
       if (!response.ok) throw Error(result.error)
       save([...recent, ...result.tracks])
-      window.location.assign(oral ? '/oral/' + result.id + '?tv=1' : '/host/game/' + result.id)
+      window.location.assign(
+        asDefi ? '/defi/' + result.id : oral ? '/oral/' + result.id + '?tv=1' : '/host/game/' + result.id
+      )
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Tirage impossible, réessayez.')
       setBusy(false)
@@ -135,9 +137,22 @@ export default function BlindStudio({ onUnlock }: { onUnlock: () => void }) {
             Jokers « Mario Kart »
           </label>}
           <span className="text-sm text-slate-300">{oral ? 'QR commun · 1 arbitre · Sans Jokers' : '5 s d’écoute avant les choix'} · Hors classement</span>
-          <button disabled={busy} className="rounded-xl bg-teal-300 px-5 py-3 font-black text-slate-950 hover:bg-teal-200 disabled:opacity-70">
-            {busy ? 'Vérification des extraits…' : '▶ Lancer le blind test'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {!oral && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => launch(true)}
+                title="Duel synchronisé 1v1 sur 2 téléphones, sans TV et sans joker"
+                className="rounded-xl bg-rose-500/25 border border-rose-400/40 px-4 py-3 font-black text-rose-100 hover:bg-rose-500/35 disabled:opacity-70"
+              >
+                ⚔️ Défi 1v1
+              </button>
+            )}
+            <button disabled={busy} className="rounded-xl bg-teal-300 px-5 py-3 font-black text-slate-950 hover:bg-teal-200 disabled:opacity-70">
+              {busy ? 'Vérification des extraits…' : '▶ Lancer le blind test'}
+            </button>
+          </div>
         </div>
         {error && <p role="alert" className="mt-3 text-rose-200">{error}</p>}
       </form>}

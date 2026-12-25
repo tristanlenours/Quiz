@@ -228,6 +228,32 @@ export default function HostDashboardPage() {
   }
 
   const [copiedSoloSetId, setCopiedSoloSetId] = useState<string | null>(null)
+  const [creatingDefiSetId, setCreatingDefiSetId] = useState<string | null>(null)
+
+  const startDefi = async (quizSetId: string) => {
+    setCreatingDefiSetId(quizSetId)
+    try {
+      const res = await fetch('/api/defi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'create', setId: quizSetId }),
+      })
+      if (res.status === 401) {
+        window.dispatchEvent(new Event(STUDIO_LOCKED))
+        return
+      }
+      const data = await res.json().catch(() => null)
+      if (!res.ok || !data?.id) {
+        alert(data?.error || 'Impossible de créer le défi.')
+        return
+      }
+      window.location.assign(`/defi/${data.id}`)
+    } catch {
+      alert('Impossible de créer le défi, réessayez.')
+    } finally {
+      setCreatingDefiSetId(null)
+    }
+  }
 
   const copySoloLink = async (quizSetId: string) => {
     const url = `${window.location.origin}/solo/${quizSetId}`
@@ -952,8 +978,17 @@ export default function HostDashboardPage() {
                     </div>
                   </div>
 
-                  {/* Parties solo à distance et tableau des scores (D62, D63) */}
+                  {/* Parties solo à distance, défi 1v1 et tableau des scores (D62, D63, D150) */}
                   <div className="flex flex-wrap justify-end gap-2 pt-3">
+                    <button
+                      type="button"
+                      disabled={creatingDefiSetId === set.id || activeQuestions.length === 0}
+                      onClick={() => startDefi(set.id)}
+                      title="Duel synchronisé 1v1 sur 2 téléphones, sans TV et sans joker (hors classement)"
+                      className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 disabled:opacity-50 text-rose-200 border border-rose-400/30 text-xs font-bold transition"
+                    >
+                      {creatingDefiSetId === set.id ? 'Création…' : '⚔️ Défi 1v1'}
+                    </button>
                     <a
                       href={`/scores/${set.id}`}
                       target="_blank"

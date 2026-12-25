@@ -47,7 +47,7 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
     setSettings({ ...next, count: topics.length ? Math.min(settings.count, maximum(next)) : settings.count })
   }
 
-  async function launch() {
+  async function launch(asDefi = false) {
     if (!validSettings(settings) || busy) return
     setError('')
     setBusy(true)
@@ -60,7 +60,7 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
     try {
       const response = await fetch('/api/quiz-mix', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ settings, recent }),
+        body: JSON.stringify({ settings, recent, defi: asDefi }),
       })
       if (response.status === 401) {
         save(recent)
@@ -71,7 +71,7 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
       const result = await response.json()
       if (!response.ok) throw Error(result.error)
       save([...recent, ...result.questionIds])
-      window.location.assign(new URL('/host/game/' + result.id, location.origin))
+      window.location.assign(new URL((asDefi ? '/defi/' : '/host/game/') + result.id, location.origin))
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Tirage impossible, réessayez.')
       setBusy(false)
@@ -186,10 +186,23 @@ export default function QuizStudio({ kind }: { kind: Generator }) {
             Activer les Jokers
           </label>
           <div className="flex gap-3 flex-wrap items-center justify-between">
-            <span className="text-sm text-slate-300">Live · Hors classement</span>
-            <button type="submit" className={button} disabled={!validSettings(settings)}>
-              {busy ? 'Tirage en cours…' : observe ? '▶ Lever le rideau' : culture ? '▶ Lancer le quiz' : '▶ Lancer le défi'}
-            </button>
+            <span className="text-sm text-slate-300">{observe ? 'Live · Hors classement' : 'Live ou Défi 1v1 · Hors classement'}</span>
+            <div className="flex flex-wrap gap-2">
+              {!observe && (
+                <button
+                  type="button"
+                  disabled={!validSettings(settings)}
+                  onClick={() => launch(true)}
+                  title="Duel synchronisé 1v1 sur 2 téléphones, sans TV et sans joker"
+                  className="rounded-xl bg-rose-500/25 border border-rose-400/40 px-4 py-3 font-black text-rose-100 hover:bg-rose-500/35 disabled:opacity-60"
+                >
+                  ⚔️ Défi 1v1
+                </button>
+              )}
+              <button type="submit" className={button} disabled={!validSettings(settings)}>
+                {busy ? 'Tirage en cours…' : observe ? '▶ Lever le rideau' : culture ? '▶ Lancer le quiz' : '▶ Lancer le défi'}
+              </button>
+            </div>
           </div>
         </fieldset>
         {error && <p role="alert" className="mt-3 text-rose-200">{error}</p>}

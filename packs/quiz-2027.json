@@ -1,0 +1,628 @@
+{
+  "name": "🔮 Quiz 2027 — Ce qui nous attend (20 manches)",
+  "description": "20 manches pour le réveillon : films, séries, jeux vidéo, BD, musique, sport et société, tout ce qui va marquer 2027. — Photos via Wikimedia Commons : Rama (CC BY-SA 2.0 fr) et Michellethewise (CC BY-SA 4.0)",
+  "mode": "quiz",
+  "avatar_theme": "pop_culture",
+  "questions": [
+    {
+      "order": 0,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l’extrait ! Dans « Shrek 5 », à qui Zendaya prête-t-elle sa voix ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 20,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=lY7708X2Rek",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "La sœur de Fiona",
+          "is_correct": false
+        },
+        {
+          "body": "La fille de Shrek",
+          "is_correct": true
+        },
+        {
+          "body": "La Fée Marraine",
+          "is_correct": false
+        },
+        {
+          "body": "Une dragonne",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 1,
+      "question_type": "quiz",
+      "body": "🎸 Qui incarne Johnny Hallyday dans le grand biopic attendu au cinéma le 30 juin 2027 ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2b/e1/88/2be18866-e39e-bd12-a6c6-13c6aa98087a/mzaf_2713717880842748412.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Raphaël Quenard",
+          "is_correct": false
+        },
+        {
+          "body": "Pierre Niney",
+          "is_correct": false
+        },
+        {
+          "body": "François Civil",
+          "is_correct": false
+        },
+        {
+          "body": "Benjamin Voisin",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "question_type": "quiz",
+      "body": "🎮 La dixième génération de Pokémon est annoncée pour 2027. Comment s’appellent les deux jeux ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/53/e8/7f/53e87f6e-441e-8005-e2ea-1826458efc46/mzaf_15829855760215735377.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Vents et Vagues",
+          "is_correct": true
+        },
+        {
+          "body": "Terre et Ciel",
+          "is_correct": false
+        },
+        {
+          "body": "Feu et Glace",
+          "is_correct": false
+        },
+        {
+          "body": "Aube et Crépuscule",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "question_type": "quiz",
+      "body": "🏝️ Après Hawaï, la Sicile et la Thaïlande, où se passe la saison 4 de « The White Lotus » ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0c/8b/4e/0c8b4e78-283a-19ed-cc4c-42c818c19972/mzaf_4326770620945518223.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "À Santorin",
+          "is_correct": false
+        },
+        {
+          "body": "À Marrakech",
+          "is_correct": false
+        },
+        {
+          "body": "Sur la Côte d’Azur",
+          "is_correct": true
+        },
+        {
+          "body": "Dans les Alpes suisses",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "question_type": "quiz",
+      "body": "🏉 Coupe du monde de rugby 2027 : lequel de ces pays n’est PAS dans la poule des Bleus ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/17/ed/eb/17edebc1-de40-57b7-119c-c50df4c6762f/mzaf_5843446195146310094.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Le Japon",
+          "is_correct": false
+        },
+        {
+          "body": "Les Fidji",
+          "is_correct": true
+        },
+        {
+          "body": "Les États-Unis",
+          "is_correct": false
+        },
+        {
+          "body": "Les Samoa",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "question_type": "quiz",
+      "body": "🎬 Regardez l’extrait ! Dans le « Narnia » de Greta Gerwig, à quel personnage Meryl Streep prête-t-elle sa voix ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 6,
+      "audio_duration_sec": 30,
+      "video_url": "https://www.youtube.com/watch?v=gDJ-ini7fF0",
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Le lion Aslan",
+          "is_correct": true
+        },
+        {
+          "body": "La Sorcière blanche",
+          "is_correct": false
+        },
+        {
+          "body": "Un castor",
+          "is_correct": false
+        },
+        {
+          "body": "La narratrice",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "question_type": "quiz",
+      "body": "🎤 Quelle ville bulgare accueille l’Eurovision en mai 2027 ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/e7/c0/52/e7c0528e-673c-855f-d75e-ed9b58d2f735/mzaf_13405318622526195355.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Sofia",
+          "is_correct": false
+        },
+        {
+          "body": "Varna",
+          "is_correct": false
+        },
+        {
+          "body": "Plovdiv",
+          "is_correct": false
+        },
+        {
+          "body": "Burgas",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "question_type": "quiz",
+      "body": "🚀 Quel acteur tient le premier rôle de « Star Wars: Starfighter », attendu fin mai 2027 ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e3/e1/fd/e3e1fdec-3483-fb83-3041-d01577fd1415/mzaf_13690916780854407664.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Ryan Reynolds",
+          "is_correct": false
+        },
+        {
+          "body": "Glen Powell",
+          "is_correct": false
+        },
+        {
+          "body": "Ryan Gosling",
+          "is_correct": true
+        },
+        {
+          "body": "Timothée Chalamet",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "question_type": "quiz",
+      "body": "🍄 Après Mario, quelle autre saga Nintendo débarque au cinéma le 28 avril 2027, avec de vrais acteurs ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/bf/7a/8f/bf7a8f76-033d-993c-64e4-c570ab823c7b/mzaf_4994479347678844606.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Metroid",
+          "is_correct": false
+        },
+        {
+          "body": "Zelda",
+          "is_correct": true
+        },
+        {
+          "body": "Animal Crossing",
+          "is_correct": false
+        },
+        {
+          "body": "Donkey Kong",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "question_type": "quiz",
+      "body": "🗳️ Changement de dernière minute ! Quel jour a lieu le premier tour de la présidentielle 2027 ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/quiz-2027/urne.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Le 11 avril",
+          "is_correct": true
+        },
+        {
+          "body": "Le 18 avril",
+          "is_correct": false
+        },
+        {
+          "body": "Le 25 avril",
+          "is_correct": false
+        },
+        {
+          "body": "Le 2 mai",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "question_type": "quiz",
+      "body": "🎮 Quel sous-titre porte le dernier volet du remake de « Final Fantasy VII » ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c9/c9/b9/c9c9b98e-4371-d9b1-902f-5a5e8f68a00f/mzaf_272612916208524.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Resurrection",
+          "is_correct": false
+        },
+        {
+          "body": "Revolution",
+          "is_correct": false
+        },
+        {
+          "body": "Redemption",
+          "is_correct": false
+        },
+        {
+          "body": "Revelation",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "question_type": "quiz",
+      "body": "🚴 De quelle ville part le Tour de France masculin 2027 ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/74/e0/a2/74e0a228-c6af-84e2-f0a2-53e6608500f0/mzaf_16983063429971951292.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Dublin",
+          "is_correct": false
+        },
+        {
+          "body": "Londres",
+          "is_correct": false
+        },
+        {
+          "body": "Édimbourg",
+          "is_correct": true
+        },
+        {
+          "body": "Cardiff",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "question_type": "quiz",
+      "body": "📚 Le 42e album d’Astérix est annoncé pour le 28 octobre 2027. Où se passe l’histoire ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/55/8c/74/558c74c3-0fcb-9ad7-edd2-899eb17dbfd7/mzaf_17356579225921333967.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "En Grèce",
+          "is_correct": false
+        },
+        {
+          "body": "Au village gaulois",
+          "is_correct": true
+        },
+        {
+          "body": "En Lusitanie",
+          "is_correct": false
+        },
+        {
+          "body": "À Lutèce",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "question_type": "quiz",
+      "body": "📺 Quelle série politique française doit revenir début 2027, avant la présidentielle ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/1b/1b/b6/1b1bb66c-9fdb-bf14-984a-8748fcadcbf5/mzaf_8094745427645451710.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Baron noir",
+          "is_correct": true
+        },
+        {
+          "body": "Engrenages",
+          "is_correct": false
+        },
+        {
+          "body": "Le Bureau des légendes",
+          "is_correct": false
+        },
+        {
+          "body": "Dix pour cent",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "question_type": "quiz",
+      "body": "🍿 Duel en décembre 2027 ! Quel film sort aux États-Unis le même jour qu’« Avengers: Secret Wars » ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bf/a7/9f/bfa79f79-b635-0f8c-d72f-e59db79108af/mzaf_9009025771638181825.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "La Reine des neiges 3",
+          "is_correct": false
+        },
+        {
+          "body": "The Batman 2",
+          "is_correct": false
+        },
+        {
+          "body": "La Traque de Gollum",
+          "is_correct": true
+        },
+        {
+          "body": "Shrek 5",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 15,
+      "question_type": "quiz",
+      "body": "🪓 Le prochain « God of War » a pour héroïne Laufey. Qui est-elle pour Kratos ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/68/e9/5d/68e95d05-9864-dbcf-d0ad-65f098d8627b/mzaf_4765404026437475808.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Sa mère",
+          "is_correct": false
+        },
+        {
+          "body": "Sa sœur",
+          "is_correct": false
+        },
+        {
+          "body": "Sa fille",
+          "is_correct": false
+        },
+        {
+          "body": "Sa femme",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "order": 16,
+      "question_type": "quiz",
+      "body": "⚽ Quel pays accueille la Coupe du monde féminine de football à l’été 2027 ?",
+      "image_url": "https://ljtbtwaknnbdzbktxvfl.supabase.co/storage/v1/object/public/quiz-media/packs/quiz-2027/bleues.jpg",
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "L’Espagne",
+          "is_correct": false
+        },
+        {
+          "body": "Le Brésil",
+          "is_correct": true
+        },
+        {
+          "body": "Les États-Unis",
+          "is_correct": false
+        },
+        {
+          "body": "L’Argentine",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 17,
+      "question_type": "quiz",
+      "body": "🎂 1977, année punk ! Quel musée parisien fête ses 50 ans en 2027… alors que son bâtiment est fermé ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bd/02/b1/bd02b1e8-4276-00a1-7ad4-f68d847cd787/mzaf_2039907087377631909.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Le musée d’Orsay",
+          "is_correct": false
+        },
+        {
+          "body": "Le musée Picasso",
+          "is_correct": false
+        },
+        {
+          "body": "Le Centre Pompidou",
+          "is_correct": true
+        },
+        {
+          "body": "Le quai Branly",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 18,
+      "question_type": "quiz",
+      "body": "🌒 Le 2 août 2027, une éclipse sera visible en France. Quelle part du Soleil sera cachée à Paris ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/47/3d/35/473d35b3-b379-12d9-8fbf-88299e3cad7e/mzaf_5191559564499798673.plus.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Environ la moitié",
+          "is_correct": true
+        },
+        {
+          "body": "Environ un quart",
+          "is_correct": false
+        },
+        {
+          "body": "Environ les trois quarts",
+          "is_correct": false
+        },
+        {
+          "body": "La totalité",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 19,
+      "question_type": "quiz",
+      "body": "🥂 Pour finir : quel exploit fêtera ses 100 ans en mai 2027 ?",
+      "image_url": null,
+      "audio_url": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/df/75/e4/mzi.oeqcmmtg.aac.p.m4a",
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Le premier Tour de France",
+          "is_correct": false
+        },
+        {
+          "body": "L’ascension de l’Everest",
+          "is_correct": false
+        },
+        {
+          "body": "Le premier vol en montgolfière",
+          "is_correct": false
+        },
+        {
+          "body": "Lindbergh seul au-dessus de l’Atlantique",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

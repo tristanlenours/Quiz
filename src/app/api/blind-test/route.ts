@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/supabase'
 import { catalog } from './catalog'
 import { drawMix, families, levels, musicHint, scoringModes, Song, validSettings } from '@/blind/mix'
+import { defiGameId } from '@/defi'
 import { createTrainingSession, hasStudioAccess } from '../liveSession'
 import { createOral } from './oralState'
 
@@ -31,15 +32,20 @@ export async function POST(request: NextRequest) {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
   if (!key || !url) return fail('Configuration serveur incomplète.', 503)
   if (!hasStudioAccess(request)) return fail('Déverrouillez à nouveau le Studio.', 401)
-  const { settings, recent = [] } = (await request.json().catch(() => null)) ?? {}
+  const { settings, recent = [], defi = false } = (await request.json().catch(() => null)) ?? {}
   if (!validSettings(settings) || !Array.isArray(recent) || recent.length > 2000 ||
       !recent.every(Number.isSafeInteger)) return fail('Paramètres invalides.', 400)
+  const isDefi = defi === true
+  if (isDefi && settings.scoring === 'oral') {
+    return fail('Le mode oral nécessite un arbitre et ne se joue pas en défi 1v1.', 400)
+  }
 
   const mix = await drawMix(catalog, settings, recent, playable).catch(() => null)
   if (!mix) return fail('Trop peu d’extraits disponibles. Réessayez ou changez de thème.', 503)
 
   const db = createClient<Database>(url, key)
-  const { level, family, seconds, count, jokers, scoring } = settings
+  const { level, family, seconds, count, scoring } = settings
+  const jokers = isDefi ? false : settings.jokers
   const setId = crypto.randomUUID()
   const oral = scoring === 'oral'
   const tracks = mix.map(m => m.song.id)
@@ -63,6 +69,14 @@ export async function POST(request: NextRequest) {
       choices.map(c => ({ ...c, question_id: questions[i].id }))
     )
     await db.from('quiz_choices').insert(choices).throwOnError()
+    if (isDefi) {
+      const id = defiGameId()
+      await db.from('quiz_games').insert({
+        id, quiz_set_id: setId, play_mode: 'solo', is_training: true,
+        phase: 'lobby', current_question_sequence: 0, is_answer_revealed: false,
+      }).throwOnError()
+      return Response.json({ id, tracks, defi: true })
+    }
     return await createTrainingSession(request, db, setId, jokers, { tracks })
   } catch {
     await db.from('quiz_sets').delete().eq('id', setId).eq('avatar_theme', 'blind_mix')

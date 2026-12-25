@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { cultureLevels, generators, perScene, subjects, validRecent, validSettings } from '@/quizMix/settings'
+import { defiGameId } from '@/defi'
 import { createTrainingSession, hasStudioAccess } from '../liveSession'
 import { serviceDb } from '../playerSession'
 import { culture } from './culture'
@@ -12,12 +13,17 @@ const fail = (error: string, status: number) => Response.json({ error }, { statu
 export async function POST(request: NextRequest) {
   if (!hasStudioAccess(request)) return fail('Déverrouillez à nouveau le Studio.', 401)
   if (!request.headers.get('content-type')?.startsWith('application/json')) return fail('Format invalide.', 415)
-  const { settings, recent = [] } = (await request.json().catch(() => null)) ?? {}
+  const { settings, recent = [], defi = false } = (await request.json().catch(() => null)) ?? {}
   if (!validSettings(settings) || !validRecent(recent)) return fail('Paramètres invalides.', 400)
   const db = serviceDb()
   if (!db) return fail('Configuration serveur incomplète.', 503)
 
-  const { kind, count, seconds, jokers } = settings
+  const isDefi = defi === true
+  if (isDefi && settings.kind === 'observe_mix') {
+    return fail('Œil de lynx se joue sur écran TV et pas en défi 1v1.', 400)
+  }
+  const { kind, count, seconds } = settings
+  const jokers = isDefi ? false : settings.jokers
   const subtitle = settings.kind === 'culture_mix'
     ? [settings.topics.length === 1 ? subjects[settings.topics[0]] : settings.topics.length + ' thèmes', cultureLevels[settings.level]]
     : settings.kind === 'observe_mix' ? [views[settings.level].label, count / perScene + ' scènes'] : ['Difficulté croissante']
@@ -44,6 +50,14 @@ export async function POST(request: NextRequest) {
     const choices = mix.flatMap(({ choices }, i) =>
       choices.map(c => ({ ...c, question_id: questions[i].id })))
     await db.from('quiz_choices').insert(choices).throwOnError()
+    if (isDefi) {
+      const id = defiGameId()
+      await db.from('quiz_games').insert({
+        id, quiz_set_id: setId, play_mode: 'solo', is_training: true,
+        phase: 'lobby', current_question_sequence: 0, is_answer_revealed: false,
+      }).throwOnError()
+      return Response.json({ id, questionIds: Array.from(new Set(mix.map(m => m.id))), defi: true })
+    }
     return await createTrainingSession(request, db, setId, jokers, { questionIds: Array.from(new Set(mix.map(m => m.id))) })
   } catch {
     await db.from('quiz_sets').delete().eq('id', setId).eq('avatar_theme', kind)
