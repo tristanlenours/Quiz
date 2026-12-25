@@ -103,6 +103,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I92** | 2026-12-25 | Créer un quiz sur les **San Antonio Spurs** de **15 questions**, moitié sur l'ère **Wemby** et Wemby lui-même, moitié sur le passé avec un gros focus sur **Tony Parker et Tim Duncan**. | Demande explicite auteur | Actif |
 | **I93** | 2026-12-25 | Créer une **v2 du quiz sur les marques** de **15 questions**, même niveau de difficulté que le Vol. 1, avec des **extraits vidéo et des musiques de pubs** (« ça a bien fonctionné hier »). | Demande explicite auteur | Actif |
 | **I94** | 2026-12-25 | Créer un quiz **« Bretagne »** de **15 questions** couvrant l'histoire, la géographie, la société et la culture bretonnes, de difficulté modérée dans l'ensemble avec 2 ou 3 questions plus pointues. | Demande explicite auteur | Actif |
+| **I95** | 2026-12-25 | Resserrer le catalogue du **Blind Test à la carte** (~60–100 artistes) autour des 7 playlists principales de l'auteur (*bubble gum pop*, *dance*, *soirées - electro*, *Latin & Afro House*, *Roadtrip tranquilou bilou*, *gros festoche*, *Jesus, God & holly stuff*, sans *nba*, *dub* ni *italie-classique*) et des incontournables de soirée compatibles, regroupés en 5 ambiances alignées sur ses playlists. | Demande & arbitrage auteur | Actif |
+| **I96** | 2026-12-25 | Dans **Dernier Buzz**, proposer **3 et 5 questions par manche** (au lieu de 5 et 10). | Demande explicite auteur | Actif |
 
 ---
 
@@ -264,6 +266,8 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D153** | 2026-12-25 | Univers dédié `spurs` (15 légendes `sp_*`) & mise en prod (I92) | Ajout de l'univers `spurs` dans `src/avatars.ts`, `src/themes.ts` (Silver & Black, *Sirius* + *Kernkraft 400* au salon, *We Are the Champions* au podium), `src/soloAnalysis.ts` et `src/app/api/game-analysis/route.ts` (`SPURS_VOICE`, zéro spoil). 15 portraits Wikimedia Commons recadrés 400×400 JPEG dans `quiz-media/avatars/spurs/` (sans Castle, Johnson ni Harper pour préserver Q11–Q13). `packs/spurs.json` basculé sur `avatar_theme: "spurs"`. | Adopté |
 | **D153** | 2026-12-25 | Pack « 📺 Marques & Culture Pub — Vol. 2 (15 manches) » (I93) | `packs/marques-v2.json`, univers `marques` existant (jouable immédiatement sans redéploiement Railway), zéro doublon avec le Vol. 1 ni avec les 15 avatars `mq_*`. 5 logos vectoriels sans texte en PNG 800×600 (`quiz-media/packs/marques-v2/` : *Pepsi*, *Toyota*, *Airbnb*, *Spotify*, *LG*), 5 musiques de pub iTunes (*Nike / Elvis vs JXL*, *Sony Bravia / José González*, *Coca-Cola Light / Etta James*, *Evian / Sugarhill Gang*, *Sosh / Jain*) et 5 pubs cultes en vidéo YouTube intégrables et coupées avant le logo de fin (*Citroën C4 robot*, *Cadbury gorille*, *Volkswagen petit Dark Vador*, *MAAF*, *Canal+ L'Ours*). | Adopté |
 | **D154** | 2026-12-25 | Univers `bretagne` & pack « ⚓ Bretagne — Histoire, Géographie, Société & Culture (15 manches) » (I94) | `packs/bretagne.json`, 15 manches illustrées par des photos Wikimedia Commons hébergées dans `quiz-media/packs/bretagne/` (4 géographie, 5 histoire, 2 société dédiées + 3 ponts histoire/société, 4 culture/langue/gastronomie ; ~11–12 modérées et 3–4 plus pointues : gallo, Roc'h Ruz 385 m, papier timbré 1675, bataille de Ballon 845). Univers dédié `bretagne` (`src/avatars.ts`, `src/themes.ts`, `src/soloAnalysis.ts`, `src/app/api/game-analysis/route.ts`, `src/jokerHints.json`) : 15 figures bretonnes `br_*` (portraits 400×400 dans `quiz-media/avatars/bretagne/`, zéro spoil), playlist Salon (*Tri Martolod* — Alan Stivell, *La jument de Michao* — Tri Yann) et podium (*Le bagad de Lann-Bihoué*). | Adopté |
+| **D155** | 2026-12-25 | Catalogue Blind Test resserré sur les 7 playlists principales (98 artistes, 2 612 titres, 5 ambiances) (I95) | Remplacement des 307 artistes / 8 505 titres génériques et des 5 thèmes initiaux par 98 artistes (2 612 titres studio iTunes FR) alignés sur les 7 playlists principales et SensCritique (retrait des artistes mal notés comme Orelsan 1/10 et PNL 2/10). Nouvelles clés de thèmes dans `src/blind/mix.ts` : `pop` (*Pop & Bubble Gum*), `electro` (*Eurodance & Électro soirée*), `latin` (*Latin & Afro House*), `rock` (*Rock & Indé*), `fr` (*FR & Roadtrip*). `GET /api/blind-test` expose `maxByFamily` pour adapter le plafond de questions par ambiance dans `src/blind/Studio.tsx`. Option `--incremental` ajoutée à `scripts/blind-catalog.mjs`. | Adopté |
+| **D156** | 2026-12-25 | Dernier Buzz : 5 ou 3 questions par manche (I96) | Remplace le couple `10 / 5` de `src/plateau/Studio.tsx` par `5` par défaut (*Soirée · 15 à 20 min*, 20 questions au total) et `3` (*Partie courte · 10 à 15 min*, 12 questions). L’option `1` (*Répétition · 5 min*) reste disponible. Ajuste la longueur du buffer de questions sur mesure à `5`. | Adopté |
 
 ---
 
@@ -280,6 +284,12 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-25 — D156 — Dernier Buzz : 5 ou 3 questions par manche
+
+- **Contexte.** I96 : 10 questions par manche (40 au total) rendent le plateau trop long pour une soirée ; l’auteur souhaite pouvoir jouer en 5 ou 3 questions par manche.
+- **Décision.** Dans `src/plateau/Studio.tsx`, valeur par défaut passée de `10` à `5` (*Soirée · 15 à 20 min*, 20 questions), option courte passée de `5` à `3` (*Partie courte · 10 à 15 min*, 12 questions), et buffer de questions sur mesure aligné sur `5`. L’option `1` (*Répétition · 5 min*) est conservée pour les tests et la découverte rapide.
+- **Alternatives écartées.** Garder `10` en option supplémentaire (non demandé, surcharge le sélecteur).
 
 ### 2026-12-25 — D153 — Pack « Marques & Culture Pub — Vol. 2 (15 manches) »
 

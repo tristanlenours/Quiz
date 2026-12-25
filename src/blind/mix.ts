@@ -1,10 +1,10 @@
 export const families = {
   all: 'Tous les styles',
-  fr: 'Scène francophone',
-  pop: 'Pop internationale',
-  rock: 'Rock & alternatif',
-  dance: 'Dance, disco & latino',
-  urban: 'Rap US & R&B',
+  pop: 'Pop & Bubble Gum',
+  electro: 'Eurodance & Électro soirée',
+  latin: 'Latin & Afro House',
+  rock: 'Rock & Indé',
+  fr: 'FR & Roadtrip',
 }
 export const levels = { easy: 'Facile', normal: 'Normal', hard: 'Difficile' }
 export const scoringModes = { quiz: 'Quiz', first: 'Winner takes all', oral: 'Oral avec arbitre' }

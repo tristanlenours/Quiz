@@ -26,11 +26,13 @@ function readLocal() {
 export default function BlindStudio({ onUnlock }: { onUnlock: () => void }) {
   const [settings, setSettings] = useState<MixSettings>(defaults)
   const [counts, setCounts] = useState<Record<string, number>>({})
+  const [maxByFamily, setMaxByFamily] = useState<Record<string, number>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [expanded, setExpanded] = useState(false)
   const { family, level, scoring, seconds, count, jokers } = settings
   const oral = scoring === 'oral'
+  const maxCount = maxByFamily[family] ? Math.max(2, maxByFamily[family]) : 30
 
   useEffect(() => {
     setSettings(readLocal().settings)
@@ -38,7 +40,12 @@ export default function BlindStudio({ onUnlock }: { onUnlock: () => void }) {
       setExpanded(true)
       document.getElementById('blind-test')?.scrollIntoView()
     }
-    fetch('/api/blind-test').then(r => r.json()).then(setCounts).catch(() => {})
+    fetch('/api/blind-test').then(r => r.json()).then(data => {
+      if (data?.maxByFamily && typeof data.maxByFamily === 'object') {
+        setMaxByFamily(data.maxByFamily)
+      }
+      setCounts(data)
+    }).catch(() => {})
   }, [])
 
   const launch = async (asDefi = false) => {
@@ -97,8 +104,16 @@ export default function BlindStudio({ onUnlock }: { onUnlock: () => void }) {
       {expanded && <form onSubmit={e => { e.preventDefault(); launch() }} className="mt-5 border-t border-white/10 pt-5">
         <fieldset disabled={busy} className="grid gap-4 text-sm text-slate-200 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr_1fr]">
           <label>Thème
-            <select className={field} value={family} onChange={e => setSettings({ ...settings, family: e.target.value as MixSettings['family'] })}>
-              {Object.entries(families).map(([v, name]) => <option key={v} value={v}>{name}</option>)}
+            <select className={field} value={family} onChange={e => {
+              const nextFamily = e.target.value as MixSettings['family']
+              const nextMax = maxByFamily[nextFamily] ? Math.max(2, maxByFamily[nextFamily]) : 30
+              setSettings({ ...settings, family: nextFamily, count: Math.min(count || 10, nextMax) })
+            }}>
+              {Object.entries(families).map(([v, name]) => (
+                <option key={v} value={v}>
+                  {name}{maxByFamily[v] ? ` (${maxByFamily[v]} max)` : ''}
+                </option>
+              ))}
             </select>
           </label>
           <label>Difficulté
@@ -106,8 +121,8 @@ export default function BlindStudio({ onUnlock }: { onUnlock: () => void }) {
               {Object.entries(levels).map(([v, name]) => <option key={v} value={v}>{name}</option>)}
             </select>
           </label>
-          <label>Questions (2 à 30)
-            <input required type="number" min={2} max={30} className={field} value={count || ''}
+          <label>Questions (2 à {maxCount})
+            <input required type="number" min={2} max={maxCount} className={field} value={count || ''}
               onChange={e => setSettings({ ...settings, count: Number(e.target.value) })} />
           </label>
           <label>Mode de score

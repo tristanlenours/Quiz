@@ -8,7 +8,7 @@ Dans le [Studio Hôte](/host/dashboard#blind-test), ouvrez **Configurer le blind
 | Normal | Titre | Jusqu’à douze titres par artiste, choix du même univers musical en QCM |
 | Difficile | Titre | Jusqu’à trente titres par artiste, quatre titres du même artiste en QCM |
 
-Le rang de recherche iTunes France donne une approximation de la notoriété. Un thème regroupe des artistes, par exemple la scène francophone peut contenir un morceau en anglais. Le tirage évite de répéter un artiste ou un titre dans la partie. Le navigateur hôte mémorise les 2 000 derniers morceaux tirés pour privilégier les nouveautés. Le bouton **Nouveau tirage** du podium ramène aux réglages précédents.
+Le rang de recherche iTunes France donne une approximation de la notoriété. Le catalogue (~100 artistes) est resserré autour des playlists principales de l’auteur (*bubble gum pop*, *dance*, *soirées - electro*, *Latin & Afro House*, *Roadtrip tranquilou bilou*, *gros festoche*, *Jesus, God & holly stuff*) et de ses incontournables de soirée compatibles, sans les artistes mal notés sur SensCritique. Cinq ambiances sont proposées : **Pop & Bubble Gum**, **Eurodance & Électro soirée**, **Latin & Afro House**, **Rock & Indé** et **FR & Roadtrip**. Le tirage évite de répéter un artiste ou un titre dans la partie. Le navigateur hôte mémorise les 2 000 derniers morceaux tirés pour privilégier les nouveautés. Le bouton **Nouveau tirage** du podium ramène aux réglages précédents.
 
 ## Jouer à l’oral
 

@@ -8,10 +8,17 @@ import { createTrainingSession, hasStudioAccess } from '../liveSession'
 import { createOral } from './oralState'
 
 export function GET() {
-  const counts = Object.fromEntries(Object.keys(families).map(key =>
-    [key, key === 'all' ? catalog.length : catalog.filter(t => t.family === key).length]
-  ))
-  return Response.json(counts)
+  const fold = (s: string) => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const counts: Record<string, number> = {}
+  const maxByFamily: Record<string, number> = {}
+  for (const key of Object.keys(families)) {
+    const rows = key === 'all' ? catalog : catalog.filter(t => t.family === key)
+    counts[key] = rows.length
+    const byArtist = new Map<string, number>()
+    for (const r of rows) byArtist.set(fold(r.artist), (byArtist.get(fold(r.artist)) ?? 0) + 1)
+    maxByFamily[key] = Math.min(30, Array.from(byArtist.values()).filter(n => n >= 4).length)
+  }
+  return Response.json({ ...counts, maxByFamily })
 }
 
 async function playable(song: Song) {

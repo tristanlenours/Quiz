@@ -1,5 +1,5 @@
-/** node scripts/blind-catalog.mjs — rafraîchissement hors partie (métadonnées uniquement). */
-import { writeFileSync } from 'node:fs'
+/** node scripts/blind-catalog.mjs [--incremental] — rafraîchissement hors partie (métadonnées uniquement). */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import groups from './blind-artists.json' with { type: 'json' }
 
@@ -18,13 +18,33 @@ async function search(name) {
   return (await response.json()).results
 }
 
+const incremental = process.argv.includes('--incremental')
+const existingByArtist = new Map()
+if (incremental && existsSync('src/blind/catalog.json')) {
+  for (const row of JSON.parse(readFileSync('src/blind/catalog.json', 'utf8'))) {
+    const key = fold(row.artist)
+    if (!existingByArtist.has(key)) existingByArtist.set(key, [])
+    existingByArtist.get(key).push(row)
+  }
+}
+
 // Des enregistrements studio du seul interprète demandé, sans remixes ni variantes.
 // Garder le rang relatif de recherche FR, sans le présenter comme un classement de ventes.
 const reserved = new Set(['Take Five', 'Feeling Good', 'Don’t Stop Believin’'].map(fold))
 const catalog = []
 const ids = new Set()
+const skipped = []
 for (const [family, names] of Object.entries(groups)) {
   for (const name of names) {
+    const cached = existingByArtist.get(fold(name))
+    if (cached && cached.length >= 4) {
+      for (const row of cached) {
+        if (ids.has(row.id) || reserved.has(fold(row.title))) continue
+        catalog.push({ ...row, family })
+        ids.add(row.id)
+      }
+      continue
+    }
     const rows = await search(name)
     // Exclure les homonymes (plusieurs identifiants iTunes pour un même nom).
     const artistId = rows.find(row => fold(row.artistName) === fold(name))?.artistId
@@ -49,13 +69,16 @@ for (const [family, names] of Object.entries(groups)) {
       if (tracks.size === 30) break
     }
     if (tracks.size >= 4) catalog.push(...tracks.values())
-    await delay(3200)
+    else skipped.push(`${family}:${name} (${tracks.size})`)
+    console.log(`[fetch] ${family} · ${name} -> ${tracks.size} titres`)
+    await delay(2200)
   }
 }
 for (const family of Object.keys(groups)) {
   const songs = catalog.filter(t => t.family === family)
   const artists = new Set(songs.map(t => fold(t.artist)))
   console.log(family, artists.size, 'artistes,', songs.length, 'titres')
-  if (artists.size < 35) throw Error('Trop peu de résultats, catalogue conservé.')
+  if (artists.size < 10) throw Error('Trop peu de résultats pour ' + family + ', catalogue conservé.')
 }
+if (skipped.length) console.log('Ignorés (< 4 titres):', skipped.join(', '))
 writeFileSync('src/blind/catalog.json', '[\n' + catalog.map(t => JSON.stringify(t)).join(',\n') + '\n]\n')

@@ -1433,7 +1433,7 @@ test('18. Onde de choc (D118) — tirage unique, bas du classement et bouclier i
 test('Blind test · catalogue, niveaux, historique et extraits indisponibles', async () => {
   const { defaults, drawMix, validSettings, levels, families, musicHint } = await import('../src/blind/mix.ts')
   const catalog = JSON.parse(fs.readFileSync('src/blind/catalog.json', 'utf8'))
-  assert.ok(catalog.length > 8000)
+  assert.ok(catalog.length >= 2000 && catalog.length <= 3500, 'Catalogue resserré autour des playlists (~90–100 artistes)')
   assert.equal(new Set(catalog.map(t => t.audio)).size, catalog.length)
   assert.equal(new Set(catalog.map(t => t.id)).size, catalog.length)
   for (const t of catalog) {
@@ -1446,9 +1446,13 @@ test('Blind test · catalogue, niveaux, historique et extraits indisponibles', a
   for (const change of [{ count: 31 }, { count: 1.5 }, { family: 'constructor' }, { seconds: 0 }, { scoring: 'oral', jokers: true }]) {
     assert.equal(validSettings({ ...defaults, ...change }), false)
   }
+  const foldArtist = (s) => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '')
   for (const level of Object.keys(levels)) {
     for (const family of Object.keys(families)) {
-      const settings = { ...defaults, count: 30, level, family }
+      const pool = family === 'all' ? catalog : catalog.filter(t => t.family === family)
+      const eligibleArtists = new Set(pool.map(t => foldArtist(t.artist))).size
+      const count = family === 'all' ? 30 : Math.min(30, eligibleArtists - 1)
+      const settings = { ...defaults, count, level, family }
       const recent = []
       for (let i = 0; i < 2; i++) {
         let failed
@@ -1456,9 +1460,9 @@ test('Blind test · catalogue, niveaux, historique et extraits indisponibles', a
           if (!failed) failed = t.id
           return failed !== t.id
         })
-        assert.equal(mix.length, 30)
-        assert.equal(new Set(mix.map(m => m.song.artist)).size, 30)
-        assert.equal(new Set(mix.map(m => m.song.title)).size, 30)
+        assert.equal(mix.length, count)
+        assert.equal(new Set(mix.map(m => m.song.artist)).size, count)
+        assert.equal(new Set(mix.map(m => m.song.title)).size, count)
         for (const { song, choices } of mix) {
           assert.ok(!recent.includes(song.id) && song.id !== failed)
           assert.ok(family === 'all' || family === song.family)
