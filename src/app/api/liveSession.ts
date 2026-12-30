@@ -14,18 +14,26 @@ function matches(value: string | undefined, expected: Buffer) {
   return token.length === expected.length && timingSafeEqual(token, expected)
 }
 
-export function grantStudioAccess(response: NextResponse, request: Request) {
-  const expires = Date.now() + 86400000
-  response.cookies.set(studioCookie, expires + '.' + sign('blind-studio:' + expires).toString('hex'), {
+/** `userId` : compte de l'hôte, vide avec le mot de passe Hôte partagé (D162). */
+export function grantStudioAccess(response: NextResponse, request: Request, userId = '') {
+  const claim = Date.now() + 86400000 + '.' + userId
+  response.cookies.set(studioCookie, claim + '.' + sign('blind-studio:' + claim).toString('hex'), {
     httpOnly: true, sameSite: 'strict', path: '/api',
     maxAge: 86400, secure: new URL(request.url).protocol === 'https:',
   })
 }
 
-export function hasStudioAccess(request: NextRequest) {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return false
-  const [expires, token] = (request.cookies.get(studioCookie)?.value ?? '').split('.')
-  return Number(expires) > Date.now() && matches(token, sign('blind-studio:' + expires))
+export function studioSession(request: NextRequest) {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return null
+  const [expires, userId, token] = (request.cookies.get(studioCookie)?.value ?? '').split('.')
+  const valid = Number(expires) > Date.now() && matches(token, sign('blind-studio:' + expires + '.' + userId))
+  return valid ? { userId } : null
+}
+
+export const hasStudioAccess = (request: NextRequest) => studioSession(request) !== null
+
+export function closeStudioAccess(response: NextResponse) {
+  response.cookies.set(studioCookie, '', { httpOnly: true, sameSite: 'strict', path: '/api', maxAge: 0 })
 }
 
 const hostToken = (id: string) => sign('quiz-jokers-host:' + id)

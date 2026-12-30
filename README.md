@@ -32,4 +32,4 @@ npm run dev
 ```
 - **Accès Joueur (Code PIN)** : `http://localhost:3000`
 - **Studio Hôte (Création de packs, Recherche iTunes Blind Test, Lancement sur TV)** : `http://localhost:3000/host/dashboard`
-*(Déverrouillage avec `SITE_PASSWORD`, à définir dans `.env.local` et sur Railway, sans valeur par défaut. `SUPABASE_SERVICE_ROLE_KEY` est requise côté serveur pour toute écriture du Studio et de la TV, D137.)*
+*(Connexion avec un compte ayant le droit `quiz`. En secours, adresse vide et `SITE_PASSWORD`, à définir dans `.env.local` et sur Railway, sans valeur par défaut. `SUPABASE_SERVICE_ROLE_KEY` est requise côté serveur pour toute écriture du Studio et de la TV, D137.)*

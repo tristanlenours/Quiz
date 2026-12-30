@@ -110,6 +110,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **I99** | 2026-12-25 | Créer un **quiz cinéma de 15 questions** basé sur les goûts de l'auteur (films notés 10/10 et 9/10 dans sa bibliothèque Plex). | Demande explicite auteur | Actif |
 | **I100** | 2026-12-25 | Créer un **grand quiz spécial HBO** où les grandes séries HBO ont chacune leur question, assez accessible dans l'ensemble avec quelques questions plus pointues. | Demande explicite auteur | Actif |
 | **I101** | 2026-12-25 | Dans le mode **Jokers**, supprimer **⚡ Onde de choc + Boost Étoile** et passer le blocage de la **Fusée** de **3 secondes à 5 secondes**. | Demande explicite auteur | Actif |
+| **I102** | 2026-12-30 | Normaliser l'accès à tous les sites de l'auteur : un compte par personne, administré dans le cockpit, Quiz compris. | Demande explicite auteur | Actif |
 
 ---
 
@@ -278,6 +279,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 | **D159** | 2026-12-25 | Pack « 🎬 Cinéma — Les Coups de Cœur de Titou (15 manches) » (I99) | `packs/cinema-gouts-tristan.json`, univers `pop_culture` existant (jouable immédiatement sans redéploiement Railway). 15 films notés 10/10 ou 9/10 sur Plex (hors doublons avec `pop-culture.json` et `scenes-films.json`) : 5 Blind Tests BO iTunes 30 s (*Gladiator*, *Le Parrain*, *Forrest Gump*, *Le Bon, la Brute et le Truand*, *Requiem for a Dream*), 5 extraits vidéo YouTube intégrables (*Alien*, *Apocalypse Now*, *Bienvenue à Gattaca*, *The Dark Knight*, *Django Unchained*) et 5 questions illustrées avec affiches locales hébergées dans `quiz-media/packs/cinema-titou/` (*Fight Club*, *Douze hommes en colère*, *Seven*, *Le Silence des agneaux*, *The Truman Show*). `reveal_title: null` sur les QCM. | Adopté |
 | **D160** | 2026-12-25 | Univers `hbo` & pack « 📺 HBO — Le Grand Quiz des Séries Cultes (20 manches) » (I100) | `packs/hbo.json` (20 grandes séries HBO, 1 question par série, ~14–15 accessibles/modérées + 5–6 plus pointues) : 6 Blind Tests génériques iTunes 30 s (*Les Soprano*, *The White Lotus*, *Succession*, *True Detective*, *Big Little Lies*, *Curb Your Enthusiasm*), 6 extraits vidéo YouTube officiels vérifiés `oEmbed` + `embed` Chromium sans spoil (*Game of Thrones*, *The Last of Us*, *Westworld*, *Band of Brothers*, *Chernobyl*, *Silicon Valley*) et 8 manches illustrées Wikimedia Commons dans `quiz-media/packs/hbo/` (*Sex and the City*, *House of the Dragon*, *Euphoria*, *Six Feet Under*, *The Wire*, *Boardwalk Empire*, *The Leftovers*, *Oz*). Univers dédié `hbo` (`src/avatars.ts`, `src/themes.ts`, `src/soloAnalysis.ts`, `src/app/api/game-analysis/route.ts`, `src/jokerHints.json`) : 15 légendes HBO `hbo_*` (portraits 400×400 dans `quiz-media/avatars/hbo/`, zéro spoil), playlist Salon (*Game of Thrones*, *The Last of Us*, *Westworld*) et podium (*Band of Brothers*). | Adopté |
 | **D161** | 2026-12-25 | Mode Jokers : retrait de l’Onde de choc (+ Boost Étoile) & Fusée portée à 5 s (I101) | Suppression complète de l’action `wave` (`WAVE_BONUS`, `waveBoost`, tirage du dernier tiers `race()` remplacé par `leaderOf()`, rejet serveur dans `/api/jokers`, retrait dans `JokerBar`, `QuizBots`, `bots.ts`, `/jokers`, `JOKERS.md` et suppression de `public/onde.webp`) ; `BLOCK_MS` passe de `3000` à `5000` (blocage 5 s côté client et contrôle serveur `/api/answer`). | Adopté |
+| **D162** | 2026-12-30 | Studio ouvert avec un compte personnel (I102) | `/api/host-auth` accepte une adresse et un mot de passe Supabase, avec le droit `quiz` dans `app_metadata.sites_prives`. Le mot de passe Hôte (`SITE_PASSWORD`) reste en secours, adresse vide. Les joueurs entrent toujours avec le code de la partie. | Adopté |
 
 ---
 
@@ -294,6 +296,17 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
 ---
 
 ## 4. Journal Chronologique Détaillé des Arbitrages
+
+### 2026-12-30 — D162 — Studio ouvert avec un compte personnel
+
+- **Contexte.** I102. L'auteur gère les accès de tous ses sites dans son cockpit. Le Studio n'avait qu'un mot de passe partagé.
+- **Décision.**
+  1. Même compte que sur les autres sites. Le droit `quiz` se coche dans le cockpit ; Quiz ne crée ni ne modifie aucun compte.
+  2. Le cookie signé du Studio porte l'identifiant du compte. Le droit est relu à chaque ouverture d'un écran d'hôte : un accès retiré ferme alors le Studio, au plus tard à la fin des 24 h. Une panne de Supabase Auth ne coupe pas une soirée en cours.
+  3. Dix échecs par adresse IP en dix minutes, puis attente.
+  4. La dernière visite du jour est notée dans `site_visits`, table commune aux sites et lue par le cockpit. Sans elle, Quiz fonctionne normalement.
+- **Limites.** Les sessions ouvertes avant la mise en ligne sont à rouvrir une fois. Les liens solo gardent leur mot de passe d'invitation.
+- **Alternatives écartées.** Demander un compte aux joueurs casserait l'entrée par QR code. Retirer `SITE_PASSWORD` tout de suite bloquerait une TV sans compte : l'auteur peut supprimer la variable quand il veut.
 
 ### 2026-12-25 — D161 — Mode Jokers : retrait de l’Onde de choc (+ Boost Étoile) & Fusée à 5 s
 - **Contexte** : Intention I101. L’auteur souhaite alléger le mode Jokers en retirant « ⚡ Onde de choc + Boost Étoile » et rendre la Fusée plus marquante en portant son blocage de 3 s à 5 s.
@@ -469,7 +482,7 @@ Chaque intention exprimée par l'auteur et chaque micro-décision technique, pro
   5. Selfies : JPEG réels, partie live non terminée, 60 envois par partie. À l’ouverture du Studio, ceux de plus de 24 h qu’aucun joueur enregistré n’utilise sont effacés.
   6. Migration `20261222120000_quiz_anon_rights.sql` : la clé publique lit tout, mais n’écrit que les joueurs, les réponses et les parties solo. **À jouer après le déploiement**, car l’ancienne version écrit encore directement.
 - **Limites.** Joueurs, réponses, scores et `client_session_id` restent modifiables ou lisibles avec la clé publique : un joueur averti peut tricher ou se faire passer pour un autre. Y remédier demande de calculer les scores côté serveur. L’ancien mot de passe reste dans l’historique Git : il doit être changé, pas seulement retiré. Sans `SOLO_PASSWORD`, les joueurs solo reçoivent le mot de passe du Studio, qui ouvre désormais de vrais droits.
-- **Alternatives écartées.** Pas de comptes Supabase pour l’hôte, ni de route dédiée à chaque écriture.
+- **Alternatives écartées.** Pas de comptes Supabase pour l’hôte (remplacé par **D162**), ni de route dédiée à chaque écriture.
 
 ### 2026-12-22 — D136 — Fiabilité du socle live
 

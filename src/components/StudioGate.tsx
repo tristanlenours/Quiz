@@ -5,13 +5,15 @@ import { STUDIO_LOCKED } from '@/studioDb'
 import { setRuntimeSupabaseConfig } from '@/types/types'
 
 /**
- * Mot de passe du Studio et des écrans TV (D137). C'est le cookie signé du serveur qui fait foi ;
+ * Compte de l'hôte, ou mot de passe Hôte partagé, pour le Studio et les écrans TV (D137, D162). C'est le cookie signé du serveur qui fait foi ;
  * `quiz_host_unlocked` ne sert plus qu'à l'affichage du solo (`SoloGate`).
  */
 export function StudioGate({ children }: { children: ReactNode }) {
   const [opened, setOpened] = useState(false)
   const [locked, setLocked] = useState(false)
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const unlock = () => {
@@ -56,17 +58,16 @@ export function StudioGate({ children }: { children: ReactNode }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
+    setSending(true)
     const response = await fetch('/api/host-auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ email, password }),
     }).catch(() => null)
+    const answer = await response?.json().catch(() => null)
+    setSending(false)
     if (response?.ok) return unlock()
-    setError(
-      !response ? 'Connexion impossible, réessayez.'
-        : response.status === 503 ? 'SITE_PASSWORD ou SUPABASE_SERVICE_ROLE_KEY manque sur le serveur.'
-          : 'Mot de passe Hôte invalide.',
-    )
+    setError(answer?.error ?? 'Connexion impossible, réessayez.')
   }
 
   return (
@@ -78,22 +79,33 @@ export function StudioGate({ children }: { children: ReactNode }) {
           <div className="w-full max-w-md bg-slate-900 border border-white/15 rounded-2xl p-8 shadow-2xl text-white">
             <h2 className="text-2xl font-black mb-2">🔒 Accès Studio Hôte</h2>
             <p className="text-slate-400 text-sm mb-6">
-              Entrez le mot de passe Hôte pour gérer vos packs et piloter une partie sur la TV.
+              Connectez-vous avec votre compte. Sans adresse, saisissez le mot de passe Hôte.
             </p>
             <form onSubmit={submit} className="space-y-4">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Adresse e-mail"
+                aria-label="Adresse e-mail"
+                autoComplete="username"
+                className="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white"
+                autoFocus
+              />
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Mot de passe..."
+                aria-label="Mot de passe"
                 autoComplete="current-password"
                 className="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white"
-                autoFocus
               />
-              {error && <div className="text-red-400 text-sm">{error}</div>}
+              {error && <div role="alert" className="text-red-400 text-sm">{error}</div>}
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white"
+                disabled={sending}
+                className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 font-bold text-white"
               >
                 Déverrouiller le Studio
               </button>
