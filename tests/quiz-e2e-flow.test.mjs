@@ -1660,3 +1660,64 @@ test('Temps de réponse (D138) · le serveur relève un temps impossible, jamais
   assert.equal(bounded(-5000, null, tolerance), 0, 'temps négatif ramené à 0')
   assert.equal(bounded(7000, null, tolerance), 7000, 'solo : temps de l’écran')
 })
+
+test('Tri et favoris du Studio (D165) · favoris en premier, chronologique et alphabétique sans emojis de tête', async () => {
+  const {
+    normalizePackTitleForSort,
+    sortQuizSets,
+    isPackSortMode,
+  } = await import('../src/packSort.ts')
+
+  assert.equal(normalizePackTitleForSort('🔮 Quiz 2027 — Ce qui nous attend'), 'Quiz 2027 — Ce qui nous attend')
+  assert.equal(normalizePackTitleForSort('🗓️ Rétro 2020–2025'), 'Rétro 2020–2025')
+  assert.equal(normalizePackTitleForSort('Rétro 2026'), 'Rétro 2026')
+  assert.equal(isPackSortMode('alpha_asc'), true)
+  assert.equal(isPackSortMode('invalid'), false)
+
+  const sample = [
+    { id: '1', name: 'Rétro 2026', created_at: '2026-10-24T20:00:00Z' },
+    { id: '2', name: '🔮 Quiz 2027', created_at: '2026-12-24T13:00:00Z' },
+    { id: '3', name: 'Années 2000', created_at: '2026-12-20T14:00:00Z' },
+    { id: '4', name: 'Années 90', created_at: '2026-12-20T13:00:00Z' },
+    { id: '5', name: '🗓️ Rétro 2020–2025', created_at: '2026-12-31T14:00:00Z' },
+  ]
+
+  // Chronologique décroissant sans favoris
+  assert.deepEqual(
+    sortQuizSets(sample, 'chrono_desc', new Set()).map((s) => s.id),
+    ['5', '2', '3', '4', '1']
+  )
+
+  // Chronologique croissant sans favoris
+  assert.deepEqual(
+    sortQuizSets(sample, 'chrono_asc', new Set()).map((s) => s.id),
+    ['1', '4', '3', '2', '5']
+  )
+
+  // Alphabétique croissant (numérique : 90 avant 2000, emojis ignorés : Quiz avant Rétro)
+  assert.deepEqual(
+    sortQuizSets(sample, 'alpha_asc', new Set()).map((s) => s.id),
+    ['4', '3', '2', '5', '1']
+  )
+
+  // Alphabétique décroissant
+  assert.deepEqual(
+    sortQuizSets(sample, 'alpha_desc', new Set()).map((s) => s.id),
+    ['1', '5', '2', '3', '4']
+  )
+
+  // Favoris toujours en premier, triés entre eux selon le critère actif
+  const favs = new Set(['1', '2'])
+  assert.deepEqual(
+    sortQuizSets(sample, 'chrono_desc', favs).map((s) => s.id),
+    ['2', '1', '5', '3', '4']
+  )
+  assert.deepEqual(
+    sortQuizSets(sample, 'alpha_asc', favs).map((s) => s.id),
+    ['2', '1', '4', '3', '5']
+  )
+  assert.deepEqual(
+    sortQuizSets(sample, 'alpha_desc', favs).map((s) => s.id),
+    ['1', '2', '5', '3', '4']
+  )
+})

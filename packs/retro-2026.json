@@ -511,6 +511,68 @@
           "is_correct": false
         }
       ]
+    },
+    {
+      "order": 17,
+      "question_type": "quiz",
+      "body": "⚡ Quel phare breton, réputé « maudit », sert de modèle à la série Harry Potter de HBO pour le rocher où Hagrid retrouve Harry ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Le phare de Tévennec",
+          "is_correct": true
+        },
+        {
+          "body": "Le phare de la Jument",
+          "is_correct": false
+        },
+        {
+          "body": "Le phare d'Ar-Men",
+          "is_correct": false
+        },
+        {
+          "body": "Le phare de l'Île Vierge",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "order": 18,
+      "question_type": "quiz",
+      "body": "🎮 Dans GTA 6, une île de Vice City porte le nom d'une vraie commune bretonne (« … Isle »). Laquelle ?",
+      "image_url": null,
+      "audio_url": null,
+      "audio_start_sec": 0,
+      "audio_duration_sec": 30,
+      "video_url": null,
+      "reveal_title": null,
+      "reveal_artist": null,
+      "reveal_cover_url": null,
+      "choices": [
+        {
+          "body": "Penmarc'h",
+          "is_correct": true
+        },
+        {
+          "body": "Concarneau",
+          "is_correct": false
+        },
+        {
+          "body": "Crozon",
+          "is_correct": false
+        },
+        {
+          "body": "Ploumanac'h",
+          "is_correct": false
+        }
+      ]
     }
   ],
   "avatar_theme": "retro_2026"

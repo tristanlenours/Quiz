@@ -9,13 +9,21 @@ import { GROOVE_SEQUENCE_MARKER } from '@/groove'
 import { WRAP_SEQUENCE_MARKER } from '@/wrap'
 import PlateauStudio from '@/plateau/Studio'
 import { purgePackScores } from '@/leaderboard'
+import {
+  DEFAULT_PACK_SORT,
+  isPackSortMode,
+  PACK_SORT_OPTIONS,
+  PACK_SORT_STORAGE_KEY,
+  PackSortMode,
+  sortQuizSets,
+} from '@/packSort'
 import { STUDIO_LOCKED, studioDb } from '@/studioDb'
 import {
   isSupabaseClientConfigured,
   QuizSet,
   supabase,
 } from '@/types/types'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 interface MusicTrackResult {
   trackId: number
@@ -67,8 +75,13 @@ const EMPTY_QUESTION = (): DraftQuestion => ({
 })
 
 export default function HostDashboardPage() {
-  // Liste des packs et diagnostic DB
+  // Liste des packs, tri, favoris et diagnostic DB (D165)
   const [quizSets, setQuizSets] = useState<QuizSet[]>([])
+  const [sortMode, setSortMode] = useState<PackSortMode>(DEFAULT_PACK_SORT)
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([])
+  const [favoritesError, setFavoritesError] = useState<string | null>(null)
+  const favoriteIdsRef = useRef<string[]>([])
+  const favoriteReqSeqRef = useRef(0)
   const [dbMissingTableError, setDbMissingTableError] = useState<string | null>(
     null
   )
@@ -117,9 +130,87 @@ export default function HostDashboardPage() {
 
   // Écran affiché une fois le Studio déverrouillé (StudioGate, D137)
   useEffect(() => {
+    try {
+      const savedSort = window.localStorage.getItem(PACK_SORT_STORAGE_KEY)
+      if (isPackSortMode(savedSort)) setSortMode(savedSort)
+    } catch {
+      // localStorage indisponible
+    }
     fetchQuizSets()
+    fetch('/api/studio/favorites', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.favoriteIds)) {
+          favoriteIdsRef.current = data.favoriteIds
+          setFavoriteIds(data.favoriteIds)
+        }
+      })
+      .catch(() => {})
     fetch('/api/studio/cleanup', { method: 'POST' }).catch(() => {})
   }, [])
+
+  const handleSortChange = (mode: PackSortMode) => {
+    setSortMode(mode)
+    try {
+      window.localStorage.setItem(PACK_SORT_STORAGE_KEY, mode)
+    } catch {
+      // localStorage indisponible
+    }
+  }
+
+  const persistFavorites = async (nextIds: string[], previousIds: string[]) => {
+    const seq = ++favoriteReqSeqRef.current
+    setFavoritesError(null)
+    try {
+      const res = await fetch('/api/studio/favorites', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ favoriteIds: nextIds }),
+      })
+      if (res.status === 401) {
+        if (seq === favoriteReqSeqRef.current) {
+          favoriteIdsRef.current = previousIds
+          setFavoriteIds(previousIds)
+        }
+        window.dispatchEvent(new Event(STUDIO_LOCKED))
+        return
+      }
+      if (!res.ok) {
+        throw new Error('Enregistrement des favoris impossible.')
+      }
+      const data = await res.json().catch(() => null)
+      if (seq === favoriteReqSeqRef.current && Array.isArray(data?.favoriteIds)) {
+        favoriteIdsRef.current = data.favoriteIds
+        setFavoriteIds(data.favoriteIds)
+      }
+    } catch {
+      if (seq === favoriteReqSeqRef.current) {
+        favoriteIdsRef.current = previousIds
+        setFavoriteIds(previousIds)
+        setFavoritesError('Impossible d’enregistrer les favoris. Réessayez.')
+      }
+    }
+  }
+
+  const toggleFavorite = (setId: string) => {
+    const id = setId.toLowerCase()
+    const previous = favoriteIdsRef.current
+    const exists = previous.includes(id)
+    const next = exists ? previous.filter((item) => item !== id) : [...previous, id]
+    favoriteIdsRef.current = next
+    setFavoriteIds(next)
+    void persistFavorites(next, previous)
+  }
+
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds])
+  const sortedQuizSets = useMemo(
+    () => sortQuizSets(quizSets, sortMode, favoriteSet),
+    [quizSets, sortMode, favoriteSet]
+  )
+  const activeFavoriteCount = useMemo(
+    () => quizSets.filter((s) => favoriteSet.has(s.id.toLowerCase())).length,
+    [quizSets, favoriteSet]
+  )
 
   const startJokers = async (setId: string) => {
     const response = await fetch('/api/jokers', {
@@ -275,6 +366,14 @@ export default function HostDashboardPage() {
     if (error) {
       alert(error.message)
       return
+    }
+    const id = quizSetId.toLowerCase()
+    if (favoriteIdsRef.current.includes(id)) {
+      const previous = favoriteIdsRef.current
+      const next = previous.filter((item) => item !== id)
+      favoriteIdsRef.current = next
+      setFavoriteIds(next)
+      void persistFavorites(next, previous)
     }
     fetchQuizSets()
   }
@@ -853,8 +952,66 @@ export default function HostDashboardPage() {
             </div>
           )}
 
+          {quizSets.length > 0 && (
+            <div
+              data-testid="packs-toolbar"
+              className="flex flex-wrap items-center justify-between gap-3 pt-2"
+            >
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-lg font-black tracking-tight text-white">
+                  📚 Packs de quiz ({quizSets.length})
+                </h2>
+                {activeFavoriteCount > 0 && (
+                  <span
+                    data-testid="favorites-count-badge"
+                    className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40"
+                  >
+                    ⭐ {activeFavoriteCount}{' '}
+                    {activeFavoriteCount > 1 ? 'favoris en premier' : 'favori en premier'}
+                  </span>
+                )}
+              </div>
+
+              <div
+                role="group"
+                aria-label="Trier les packs"
+                className="flex flex-wrap items-center gap-1.5 bg-slate-900 border border-white/10 p-1 rounded-xl"
+              >
+                {PACK_SORT_OPTIONS.map((option) => {
+                  const active = sortMode === option.mode
+                  return (
+                    <button
+                      key={option.mode}
+                      type="button"
+                      data-testid={`sort-${option.mode}`}
+                      aria-pressed={active}
+                      title={option.title}
+                      onClick={() => handleSortChange(option.mode)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                        active
+                          ? 'bg-indigo-600 text-white shadow'
+                          : 'text-slate-300 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {favoritesError && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-semibold"
+            >
+              ⚠️ {favoritesError}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {quizSets.map((set) => {
+            {sortedQuizSets.map((set) => {
               const activeQuestions = (set.questions || []).filter(
                 (q) => !q.is_disabled
               )
@@ -862,17 +1019,57 @@ export default function HostDashboardPage() {
                 (q) => q.question_type === 'blind_test'
               ).length
               const quizCount = activeQuestions.length - blindTestCount
+              const isFavorite = favoriteSet.has(set.id.toLowerCase())
+              const createdLabel = set.created_at
+                ? new Intl.DateTimeFormat('fr-FR', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  }).format(new Date(set.created_at))
+                : null
 
               return (
                 <div
                   key={set.id}
-                  className="bg-slate-900 border border-white/10 rounded-2xl p-6 flex flex-col justify-between shadow-xl hover:border-indigo-500/40 transition"
+                  data-testid="pack-card"
+                  data-pack-id={set.id}
+                  data-favorite={isFavorite ? '1' : '0'}
+                  className={`bg-slate-900 rounded-2xl p-6 flex flex-col justify-between shadow-xl transition ${
+                    isFavorite
+                      ? 'border border-amber-400/60 ring-1 ring-amber-400/25 hover:border-amber-300'
+                      : 'border border-white/10 hover:border-indigo-500/40'
+                  }`}
                 >
                   <div>
                     <div className="flex justify-between items-start gap-2 mb-2">
-                      <h2 className="text-xl font-black text-white">
-                        {set.name}
-                      </h2>
+                      <div className="flex items-start gap-2 min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => toggleFavorite(set.id)}
+                          aria-pressed={isFavorite}
+                          aria-label={
+                            isFavorite
+                              ? `Retirer ${set.name} des favoris`
+                              : `Mettre ${set.name} en favori`
+                          }
+                          title={
+                            isFavorite
+                              ? 'Retirer des favoris'
+                              : 'Mettre en favori (affiché en premier)'
+                          }
+                          data-testid="favorite-toggle"
+                          className={`mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center text-lg leading-none shrink-0 border transition ${
+                            isFavorite
+                              ? 'bg-amber-500/25 border-amber-400/60 text-amber-300 hover:bg-amber-500/35'
+                              : 'bg-white/5 border-white/10 text-slate-400 hover:text-amber-200 hover:border-amber-400/40 hover:bg-amber-500/10'
+                          }`}
+                        >
+                          {isFavorite ? '★' : '☆'}
+                        </button>
+                        <h2 className="text-xl font-black text-white">
+                          {set.name}
+                        </h2>
+                      </div>
                       <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
                         {activeQuestions.length} manches
                       </span>
@@ -882,7 +1079,12 @@ export default function HostDashboardPage() {
                         {set.description}
                       </p>
                     )}
-                    <div className="flex gap-2 text-xs text-slate-300 mb-3">
+                    <div className="flex flex-wrap gap-2 text-xs text-slate-300 mb-3">
+                      {isFavorite && (
+                        <span className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/35 font-bold">
+                          ⭐ Favori
+                        </span>
+                      )}
                       {quizCount > 0 && (
                         <span className="px-2.5 py-1 rounded-lg bg-slate-800">
                           ❓ {quizCount} Quiz
@@ -891,6 +1093,11 @@ export default function HostDashboardPage() {
                       {blindTestCount > 0 && (
                         <span className="px-2.5 py-1 rounded-lg bg-purple-900/50 text-purple-200 border border-purple-500/30">
                           🎵 {blindTestCount} Blind Test
+                        </span>
+                      )}
+                      {createdLabel && (
+                        <span className="px-2.5 py-1 rounded-lg bg-slate-800/70 text-slate-400">
+                          📅 {createdLabel}
                         </span>
                       )}
                     </div>
