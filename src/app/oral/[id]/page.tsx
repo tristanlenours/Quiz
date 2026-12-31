@@ -234,7 +234,7 @@ export default function OralPage() {
           ...p, earned: hand === p.id ? 1000 : 0,
         }))} />}
         {tv && reveal && !next && <p className="text-center text-teal-200">Choisissez votre célébration sur vos téléphones !</p>}
-        {tv && final && <Stage rows={finishers} show={show} />}
+        {tv && final && <Stage themeId="blind_mix" rows={finishers} show={show} />}
         {playing && rank && !next && (reveal || final) && <CelebrationControls key={phase} gameId={id}
           player={me} rank={rank} hasSecond={finishers.some(p => p.rank === 2)} final={final} />}
         {(tv || judge || reveal || lobby || final) && board}

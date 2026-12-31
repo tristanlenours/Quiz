@@ -75,7 +75,7 @@ export function FunPodiumAndAnalysis({
   return (
     <div className="w-full space-y-6">
       {/* 1. Podium Visuel Top 3 (2e, 1er, 3e) */}
-      {gameResults.length > 0 && show && <Stage show={show} rows={gameResults.map((row, i) => {
+      {gameResults.length > 0 && show && <Stage themeId={theme.id} show={show} rows={gameResults.map((row, i) => {
         const identity = resolveIdentity(row)
         return { id: row.participant_id!, name: identity.displayName, image: identity.avatar?.imageUrl,
           score: row.total_score ?? 0, rank: i + 1 }

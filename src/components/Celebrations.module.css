@@ -5,28 +5,69 @@
 @keyframes rise { from { opacity:0; transform:translateY(2rem) rotate(6deg) scale(.8) } }
 @keyframes fall { 0% { opacity:0; transform:translateY(-2rem) rotate(-8deg) } 60% { transform:translateY(.4rem) rotate(4deg) } 80% { transform:translateY(-.1rem) } }
 
-.stage { position:relative; isolation:isolate; overflow:hidden; border-radius:2rem; background:radial-gradient(ellipse at 50% 115%,#7137a2 0%,#241745 50%,#090f23 90%); border:1px solid #ffffff25; color:white; box-shadow:inset 0 -2rem 5rem #08031988 }
-.lights { position:absolute; inset:-25%; z-index:-1; background:repeating-conic-gradient(from 6deg at 50% 90%,#ffffff0d 0deg 8deg,transparent 9deg 21deg); animation:swing 5s ease-in-out infinite alternate }
+.stage { position:relative; isolation:isolate; overflow:hidden; border-radius:2rem; background:radial-gradient(ellipse at 50% 115%,var(--stage-glow,#7137a2) 0%,var(--stage-mid,#241745) 50%,var(--stage-deep,#090f23) 90%); border:1px solid color-mix(in srgb,var(--stage-accent,#e879f9) 32%,#ffffff25); color:white; box-shadow:inset 0 -2rem 5rem #08031988,0 1rem 3rem #05021166 }
+.lights { position:absolute; inset:-25%; z-index:-1; background:repeating-conic-gradient(from 6deg at 50% 90%,var(--stage-beam,#ffffff0d) 0deg 8deg,transparent 9deg 21deg); animation:swing 5s ease-in-out infinite alternate }
 @keyframes swing { from { transform:rotate(-7deg) } to { transform:rotate(7deg) } }
-.steps { width:min(100%,45rem); height:23.75rem; margin:auto; position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end }
-.step { text-align:center; display:flex; align-items:center; flex-direction:column; min-width:0; animation:arrive .65s cubic-bezier(.2,.8,.25,1.19) both; --tint:#ffb285; --shade:#8b3a23; --height:5.7rem }
+
+.stageBar { position:relative; z-index:8; display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.75rem 1rem 0; min-height:2.4rem }
+.photoFinish { display:inline-flex; align-items:center; gap:.35rem; border-radius:999px; padding:.25rem .75rem; font-size:.82rem; font-weight:900; letter-spacing:.03em; background:#090d1ecc; border:1px solid var(--stage-accent,#fbbf24); color:#fef08a; animation:popBadge .55s .45s cubic-bezier(.2,.9,.3,1.25) both }
+@keyframes popBadge { from { opacity:0; transform:scale(.7) translateY(-.4rem) } }
+.sfxBtn { margin-left:auto; border-radius:999px; padding:.25rem .7rem; font-size:.78rem; font-weight:800; background:#090d1eb8; border:1px solid #ffffff30; color:#e2e8f0; cursor:pointer; transition:background .15s,border-color .15s }
+.sfxBtn:hover { background:#1e293bd9; border-color:var(--stage-accent,#e879f9) }
+
+.steps { width:min(100%,45rem); min-height:24.5rem; padding-top:2.8rem; margin:auto; position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end }
+.step { position:relative; text-align:center; display:flex; align-items:center; flex-direction:column; min-width:0; animation:arrive .65s cubic-bezier(.2,.8,.25,1.19) both; --tint:#ffb285; --shade:#8b3a23; --height:5.7rem }
 .step[data-rank="2"] { --tint:#d7e6ff; --shade:#435973; --height:7.6rem; animation-delay:.18s }
 .step[data-rank="1"] { --tint:#ffe680; --shade:#ac580f; --height:11rem; animation-delay:.38s }
 .step:only-child { grid-column:2 }
 .steps[data-count="2"] { transform:translateX(16.6667%) }
 @keyframes arrive { from { opacity:0; transform:translateY(95%) } }
+
 .portrait { position:relative; height:6rem; width:min(6rem,78%); display:grid; place-items:center; margin-bottom:.45rem; color:var(--tint) }
 .portrait img,.portrait b { width:100%; aspect-ratio:1; border-radius:50%; object-fit:cover; background:#1b1234; border:.32rem solid var(--tint); box-shadow:0 .4rem 2rem #0a032aaa,0 0 1.8rem -1rem var(--tint); font-size:2rem; display:grid; place-items:center }
-.medal,.umbrella,.rocket,.disco { position:absolute; font-size:3rem; line-height:1 }
+.medal,.umbrella,.rocket,.disco,.sweat { position:absolute; font-size:3rem; line-height:1 }
 .medal { top:-2.3rem; transform:rotate(-10deg) }
+.crownWobble { animation:crownWobble 1.1s 1.15s ease-in-out both }
+@keyframes crownWobble { 0%,100% { transform:rotate(-10deg) } 30% { transform:translate(-1.3rem,-.35rem) rotate(-36deg) } 60% { transform:translate(-.4rem,.15rem) rotate(12deg) } }
+.sweat { top:.1rem; right:-1.3rem; font-size:1.7rem; animation:sweatDrop 1.4s 1s ease-in-out infinite }
+@keyframes sweatDrop { 0%,100% { transform:translateY(0); opacity:.9 } 55% { transform:translateY(.45rem); opacity:1 } }
+
+.shades { position:absolute; top:27%; left:9%; width:82%; height:auto; z-index:4; pointer-events:none; filter:drop-shadow(0 .2rem .35rem #000000aa); animation:shadesDrop 1.05s .85s cubic-bezier(.18,.9,.32,1.08) both }
+@keyframes shadesDrop { 0% { opacity:0; transform:translateY(-4.6rem) scale(.92) rotate(-4deg) } 18% { opacity:1 } 100% { opacity:1; transform:translateY(0) scale(1) rotate(0deg) } }
+
+.step[data-figure=ladder] .portrait,
+.step[data-figure=ladder] strong { animation:climb 1.5s .95s cubic-bezier(.2,.9,.3,1.12) both }
+.step[data-figure=ladder] .block { position:relative; overflow:visible }
+.ladder { position:absolute; bottom:-.35rem; left:50%; width:3.6rem; height:5.2rem; transform:translateX(-50%); z-index:-1; pointer-events:none; animation:ladderPop .9s .9s cubic-bezier(.2,.9,.3,1.15) both }
+@keyframes climb { 0% { transform:translateY(0) } 100% { transform:translateY(-4.2rem) } }
+@keyframes ladderPop { from { opacity:0; transform:translateX(-50%) scaleY(.15); transform-origin:bottom } to { opacity:1; transform:translateX(-50%) scaleY(1); transform-origin:bottom } }
+
 .step strong { width:100%; padding:0 .3rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:clamp(.95rem,2vw,1.6rem); font-weight:900; margin-bottom:.5rem }
 .block { width:96%; height:var(--height); border-radius:1rem 1rem 0 0; border-top:.35rem solid var(--tint); background:linear-gradient(165deg,var(--shade),#0b0c2399); padding:.5rem; display:flex; flex-direction:column; font-size:clamp(1rem,1.8vw,1.5rem); font-weight:900; font-variant-numeric:tabular-nums }
 .block b { color:var(--tint); text-transform:uppercase; font-size:.88rem; letter-spacing:.13em }
-.spray { pointer-events:none; position:absolute; inset:0; width:100%; height:100% }
+
+.placard { position:absolute; top:-4.6rem; left:50%; z-index:9; transform:translateX(-50%) rotate(var(--tilt,-2deg)); max-width:min(13.5rem,96%); width:max-content; padding:.38rem .75rem; border-radius:.65rem; background:#fffdf7; color:#0f172a; border:2.5px solid #0f172a; box-shadow:0 .45rem 1.2rem #00000080,3px 3px 0 #0f172a; font-size:clamp(.76rem,1.35vw,.96rem); font-weight:900; line-height:1.15; text-align:center; white-space:normal; pointer-events:none; animation:placardIn .38s cubic-bezier(.2,.95,.3,1.25) both }
+.placard::after { content:''; position:absolute; left:50%; bottom:-.48rem; width:.7rem; height:.7rem; background:#fffdf7; border-right:2.5px solid #0f172a; border-bottom:2.5px solid #0f172a; transform:translateX(-50%) rotate(45deg) }
+.step[data-rank="2"] .placard { --tilt:-3.5deg }
+.step[data-rank="1"] .placard { --tilt:1.5deg }
+.step[data-rank="3"] .placard { --tilt:3deg }
+@keyframes placardIn { from { opacity:0; transform:translateX(-50%) translateY(.8rem) scale(.6) rotate(var(--tilt,-2deg)) } }
+
+.crowdPlacards { position:relative; z-index:9; display:flex; flex-wrap:wrap; justify-content:center; gap:.55rem; padding:.5rem 1rem .9rem }
+.crowdPlacard { padding:.35rem .8rem; border-radius:.65rem; background:#fffdf7; color:#0f172a; border:2.5px solid #0f172a; box-shadow:0 .35rem 1rem #00000075,3px 3px 0 #0f172a; font-size:.9rem; font-weight:900; animation:crowdSignIn .38s cubic-bezier(.2,.95,.3,1.25) both }
+.crowdPlacard em { font-style:normal; font-weight:700; color:#475569; margin-left:.35rem; font-size:.82rem }
+@keyframes crowdSignIn { from { opacity:0; transform:translateY(.9rem) scale(.75) rotate(-3deg) } }
+
+.spray { pointer-events:none; position:absolute; inset:0; width:100%; height:100%; z-index:6 }
 .bottle { animation:pop 1.25s both }
 @keyframes pop { 0%,56% { opacity:0; transform:translateY(25px) rotate(25deg) } 84% { opacity:1 } 91% { transform:translateY(6px) } 100% { transform:translateY(0) } }
 .cork { animation:cork .7s 1.04s both }
 @keyframes cork { 0% { transform:translate(292px,109px) rotate(-51deg) } 40% { transform:translate(189px,4px) rotate(-190deg) } 100% { transform:translate(40px,38px) rotate(-450deg); opacity:0 } }
+.heistArm { stroke-dasharray:230; stroke-dashoffset:230; animation:heistReach 1.65s 1s ease-in-out both }
+@keyframes heistReach { 0% { stroke-dashoffset:230; opacity:0 } 10% { opacity:1 } 45% { stroke-dashoffset:0 } 75% { stroke-dashoffset:0; opacity:1 } 100% { stroke-dashoffset:230; opacity:0 } }
+.heistClaw { opacity:0; animation:heistClaw 1.65s 1s ease-in-out both }
+@keyframes heistClaw { 0%,38% { opacity:0; transform:translate(340px,62px) scale(.4) } 48% { opacity:1; transform:translate(340px,62px) scale(1.15) rotate(-12deg) } 70% { opacity:1; transform:translate(310px,78px) scale(1) rotate(8deg) } 100% { opacity:0; transform:translate(220px,135px) scale(.5) } }
+
 .umbrella { top:-3.8rem; font-size:6rem; animation:unfold .55s .85s both; transform-origin:bottom }
 .disco { top:-3rem; animation:reflect .7s ease-in-out infinite alternate }
 .step[data-figure=disco] .portrait { animation:dance .52s 1s 12 alternate }
@@ -36,15 +77,22 @@
 .step[data-figure=rocket] .portrait { animation:fly 2.7s 1.2s both }
 @keyframes fly { 18% { transform:translateY(.5rem) scaleY(.85) } 50% { transform:translateY(-5rem) rotate(14deg) } 80% { transform:translateY(.1rem) } 90% { transform:translateY(-.5rem) } }
 .firework { position:absolute; top:10%; animation:burst 1.25s 1s 3 both }
-.firework:last-child { animation-delay:1.55s; color:#ec91fd }
+.firework:last-child { animation-delay:1.55s; color:var(--stage-accent,#ec91fd) }
 .firework i { position:absolute; background:currentColor; width:.28rem; height:1rem; border-radius:1rem; box-shadow:0 0 .45rem currentColor }
 @keyframes unfold { from { transform:scale(.04); opacity:0 } 70% { opacity:1 } }
 @keyframes burst { 0% { transform:scale(0) } 65% { opacity:1 } 100% { opacity:0; transform:scale(1.3) translateY(.6rem) } }
+
+.splat { position:absolute; z-index:7; pointer-events:none; width:5.6rem; height:5.6rem; transform:translate(-50%,-50%); animation:splatAnim 2.1s ease-out both }
+@keyframes splatAnim { 0% { opacity:0; transform:translate(-50%,-50%) scale(.15) rotate(-18deg) } 14% { opacity:1; transform:translate(-50%,-50%) scale(1.18) rotate(6deg) } 26% { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0deg) } 78% { opacity:.92; transform:translate(-50%,-38%) scale(1.02) } 100% { opacity:0; transform:translate(-50%,-22%) scale(.9) } }
+
 .burst { position:absolute; z-index:5; bottom:0; border-radius:2rem; padding:.45rem .95rem; background:#151032eb; border:1px solid #ffffff50; font-size:1.4rem; font-weight:900; pointer-events:none; animation:cheer 2.6s ease-out both }
 @keyframes cheer { 0% { opacity:0; transform:translate(-50%,0) scale(.6) } 20% { opacity:1 } 75% { opacity:1; transform:translate(-60%,-16rem) rotate(-8deg) } 100% { opacity:0; transform:translate(-40%,-22rem) scale(1.3) } }
+
 @media (prefers-reduced-motion:reduce) {
   .stage *, .moves span { animation:none !important }
-  .spray,.firework { display:none }
+  .spray,.firework,.splat,.sweat { display:none }
+  .step[data-figure=ladder] .portrait,
+  .step[data-figure=ladder] strong { transform:translateY(-2.4rem) }
   .burst { animation:notice 2s both !important; bottom:70% }
 }
 @keyframes notice { 0%,85% {opacity:1} 100% {opacity:0} }

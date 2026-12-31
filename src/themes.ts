@@ -7,6 +7,14 @@ export interface ThemeTrack {
   url: string
 }
 
+export interface PodiumPalette {
+  glow: string
+  mid: string
+  deep: string
+  beam: string
+  accent: string
+}
+
 /**
  * Habillage d'un univers (D29) : textes, musiques du Salon / Podium et fond d'écran,
  * sélectionnés à partir de `quiz_sets.avatar_theme`.
@@ -609,6 +617,40 @@ const THEMES: Record<string, UniverseTheme> = {
   spurs: SPURS_THEME,
   bretagne: BRETAGNE_THEME,
   hbo: HBO_THEME,
+}
+
+const DEFAULT_PODIUM_PALETTE: PodiumPalette = {
+  glow: '#7137a2',
+  mid: '#241745',
+  deep: '#090f23',
+  beam: '#ffffff14',
+  accent: '#e879f9',
+}
+
+const PODIUM_PALETTES: Record<string, PodiumPalette> = {
+  love_actually: { glow: '#9f1d45', mid: '#3a1126', deep: '#120816', beam: '#fde68a20', accent: '#fda4af' },
+  harry_potter: { glow: '#991b1b', mid: '#162c25', deep: '#090d14', beam: '#fbbf2422', accent: '#f59e0b' },
+  retro_2026: { glow: '#4f46e5', mid: '#231b4a', deep: '#0b0d1f', beam: '#fcd34d20', accent: '#fbbf24' },
+  lives: { glow: '#b81d78', mid: '#34124a', deep: '#0c091d', beam: '#f0abfc24', accent: '#f472b6' },
+  scenes_films: { glow: '#b45309', mid: '#3c1618', deep: '#12090d', beam: '#fde68a24', accent: '#fbbf24' },
+  la_noelle: { glow: '#047857', mid: '#102e26', deep: '#071316', beam: '#fde68a22', accent: '#34d399' },
+  pop_culture: { glow: '#6d28d9', mid: '#1b1f4a', deep: '#090f23', beam: '#67e8f922', accent: '#22d3ee' },
+  annees_90: { glow: '#c026d3', mid: '#261855', deep: '#0b0f27', beam: '#22d3ee24', accent: '#e879f9' },
+  annees_2000: { glow: '#0284c7', mid: '#2c1646', deep: '#090e20', beam: '#f472b624', accent: '#38bdf8' },
+  marques: { glow: '#d97706', mid: '#3b1929', deep: '#120b15', beam: '#fde04722', accent: '#fb923c' },
+  disney: { glow: '#1d4ed8', mid: '#1b1d54', deep: '#090c24', beam: '#93c5fd26', accent: '#60a5fa' },
+  jeux_video: { glow: '#4338ca', mid: '#0f2d32', deep: '#080d1d', beam: '#34d39924', accent: '#4ade80' },
+  spurs: { glow: '#52525b', mid: '#1c1c20', deep: '#09090b', beam: '#e4e4e722', accent: '#d4d4d8' },
+  bretagne: { glow: '#0369a1', mid: '#162436', deep: '#090f18', beam: '#e0f2fe22', accent: '#38bdf8' },
+  hbo: { glow: '#854d0e', mid: '#1c1917', deep: '#09090b', beam: '#fde68a20', accent: '#eab308' },
+  blind_mix: { glow: '#9333ea', mid: '#2b1347', deep: '#0c081c', beam: '#f472b624', accent: '#e879f9' },
+  culture_mix: { glow: '#b45309', mid: '#1e1b4b', deep: '#0b0d1f', beam: '#fde68a20', accent: '#fbbf24' },
+  logic_mix: { glow: '#7c3aed', mid: '#221647', deep: '#0a0b1e', beam: '#c4b5fd24', accent: '#a78bfa' },
+  observe_mix: { glow: '#0f766e', mid: '#1b2238', deep: '#0a0f1d', beam: '#5eead424', accent: '#2dd4bf' },
+}
+
+export function getPodiumPalette(themeId?: string | null): PodiumPalette {
+  return PODIUM_PALETTES[themeId ?? ''] ?? DEFAULT_PODIUM_PALETTE
 }
 
 export function getUniverseTheme(themeId?: string | null): UniverseTheme {

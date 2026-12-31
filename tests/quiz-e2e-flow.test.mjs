@@ -101,6 +101,9 @@ test('Bouclier à l’aveugle (D139–140) · défense, cumul et renvoi sans ric
   assert.equal(hit.blockMs, 5000)
   assert.equal(hit.hourglass, true)
   assert.equal(hit.banana, true)
+  const doubleRocket = effects([play('a', 'pass+keep'), play('b', 'attack:a'), play('c', 'attack:a')], 'a')
+  assert.equal(doubleRocket.incomingHits.length, 2)
+  assert.equal(doubleRocket.blockMs, 5000)
   const defended = [play('a', 'half+shield'), ...attacks]
   const safe = effects(defended, 'a')
   assert.equal(safe.incomingHits.length, 3)
@@ -1522,14 +1525,43 @@ test('Blind test · un seul 50/50 en Winner takes all, barème Joker conservé',
   assert.equal(betScore(1000, 3000), 1500)
 })
 
-test('Podium · figures par place, remontée, pénalité et égalité orale', async () => {
-  const { optionsFor, swings } = await import('../src/celebrations.ts')
+test('Podium · figures par place, pancartes, photo-finish, palettes, remontée et égalité orale (D130, D131, D163)', async () => {
+  const { optionsFor, signsFor, signLabelFor, reactions, photoFinishGap, swings } = await import('../src/celebrations.ts')
   const keys = rank => optionsFor(rank, true).map(([key]) => key)
   assert.ok(keys(1).includes('champagne'))
+  assert.ok(keys(1).includes('shades'))
   assert.ok(!optionsFor(1, false).some(([key]) => key === 'champagne'))
+  assert.ok(optionsFor(1, false).some(([key]) => key === 'shades'))
   assert.ok(keys(2).includes('umbrella'))
+  assert.ok(keys(2).includes('heist'))
   assert.ok(keys(3).includes('rocket'))
-  assert.deepEqual(keys(15), ['clap', 'hearts'])
+  assert.ok(keys(3).includes('ladder'))
+  assert.deepEqual(keys(15), ['clap', 'hearts', 'pie'])
+  // Pancartes pré-écrites par rang (zéro saisie libre, validation stricte par place)
+  assert.ok(signsFor(1).some(([key]) => key === 'ez'))
+  assert.equal(signLabelFor(1, 'ez'), 'Trop facile 😎')
+  assert.equal(signLabelFor(2, 'ez'), null)
+  assert.equal(signLabelFor(2, 'rigged'), 'C’était truqué !')
+  assert.equal(signLabelFor(3, 'podium'), 'L’essentiel c’est le podium')
+  assert.equal(signLabelFor(12, 'refund'), 'Remboursez !')
+  // Réactions enrichies
+  const reactionKeys = reactions.map(([key]) => key)
+  assert.ok(reactionKeys.includes('clap') && reactionKeys.includes('horn') && reactionKeys.includes('pie'))
+  // Photo-finish & égalité
+  assert.deepEqual(photoFinishGap([{ rank: 1, score: 1050 }, { rank: 2, score: 1000 }]), { kind: 'close', gap: 50 })
+  assert.deepEqual(photoFinishGap([{ rank: 1, score: 1000 }, { rank: 2, score: 1000 }]), { kind: 'tie', gap: 0 })
+  assert.equal(photoFinishGap([{ rank: 1, score: 1500 }, { rank: 2, score: 1000 }]), null)
+  assert.equal(photoFinishGap([{ rank: 1, score: 0 }, { rank: 2, score: 0 }]), null)
+  // Chaque thème de src/themes.ts dispose d'une palette de scène dédiée dans PODIUM_PALETTES
+  const themesSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/themes.ts'), 'utf8')
+  const themeBlock = themesSrc.match(/const THEMES: Record<string, UniverseTheme> = \{([\s\S]*?)\n\}/)?.[1] ?? ''
+  const paletteBlock = themesSrc.match(/const PODIUM_PALETTES: Record<string, PodiumPalette> = \{([\s\S]*?)\n\}/)?.[1] ?? ''
+  const themeIds = [...themeBlock.matchAll(/^\s{2}([a-z0-9_]+):/gm)].map(m => m[1])
+  const paletteIds = new Set([...paletteBlock.matchAll(/^\s{2}([a-z0-9_]+):/gm)].map(m => m[1]))
+  assert.ok(themeIds.length >= 18, `Au moins 18 thèmes attendus (${themeIds.length})`)
+  for (const id of themeIds) {
+    assert.ok(paletteIds.has(id), `Palette de podium manquante dans src/themes.ts pour l'univers « ${id} »`)
+  }
   const rows = [
     { id: 'a', score: 2000, earned: 1000 },
     { id: 'b', score: 1500, earned: 0 },

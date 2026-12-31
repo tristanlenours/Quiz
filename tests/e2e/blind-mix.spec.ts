@@ -80,12 +80,15 @@ for (const scoring of ['first', 'quiz']) {
         await expect(page.getByText('Révélation Musicale')).toBeVisible()
         for (const p of phones) await expect(p.getByText(/Ta célébration/)).toBeVisible()
         const [gold, silver] = await phones[0].getByText(/Ta célébration · #1/).isVisible() ? phones : [phones[1], phones[0]]
+        await expect(gold.getByRole('button', { name: /Lunettes Deal with it/ })).toBeVisible()
         await gold.getByRole('button', { name: /Arroser le deuxième/ }).click()
         await silver.getByRole('button', { name: /Ouvrir le parapluie/ }).click()
         for (const p of phones) await expect(p.getByText(/Choix envoyé/)).toBeVisible()
         await expect(page.getByTestId('movement')).toBeVisible()
         await page.getByRole('button', { name: /Voir le Podium Final/ }).click()
         const stage = page.getByTestId('celebration-stage')
+        await expect(stage).toHaveAttribute('data-theme', 'blind_mix')
+        await expect(stage.getByRole('button', { name: /Effets/ })).toBeVisible()
         await expect(stage.locator('[data-figure="champagne"]')).toBeVisible()
         await expect(stage.locator('[data-figure="umbrella"]')).toBeVisible()
         if (process.env.PODIUM_CAPTURE) {
@@ -94,6 +97,14 @@ for (const scoring of ['first', 'quiz']) {
         }
         await silver.getByRole('button', { name: 'Bravo !' }).click()
         await expect(stage.getByTestId('reaction')).toHaveText(/👏/)
+        await gold.getByRole('button', { name: 'Trop facile 😎' }).click()
+        await expect(stage.getByTestId('podium-sign')).toContainText('Trop facile')
+        await silver.getByRole('button', { name: 'C’était truqué !' }).click()
+        await expect(stage.getByTestId('podium-sign')).toHaveCount(2)
+        await gold.getByRole('button', { name: 'Trop facile 😎' }).click()
+        await expect(stage.getByTestId('podium-sign')).toHaveCount(1)
+        await gold.getByRole('button', { name: 'Corne de brume' }).click()
+        await expect(stage.getByTestId('reaction').last()).toHaveText(/🎺/)
       } else {
         expect(scores!.every(s => s.score > 1000 && s.score <= 1025)).toBe(true)
       }
