@@ -85,6 +85,7 @@ export default function Quiz({
   const [mushroomTriedId, setMushroomTriedId] = useState<string | null>(null)
   const revealChoicesRef = useRef<() => void>(() => {})
   useEffect(() => {
+    setDelay(0)
     setMushroomTriedId(null)
     setHourglassLeft(null)
   }, [question.id])
@@ -114,9 +115,9 @@ export default function Quiz({
     hourglass &&
     hasShownChoices &&
     (hourglassLeft === 0 || Date.now() >= questionStartTime + HOURGLASS_MS)
-  const locked =
-    hourglassExpired ||
-    (blocked && (delay > 0 || Date.now() < questionStartTime + blockMs))
+  const blockLocked =
+    blocked && (delay > 0 || Date.now() < questionStartTime + blockMs)
+  const locked = hourglassExpired || blockLocked
   const isBlindTest = question.question_type === 'blind_test'
   const orderedChoices = useMemo(
     () => shuffleChoicesForGame(question.choices, `${gameId}:${question.id}`),
@@ -374,14 +375,23 @@ export default function Quiz({
                       : '🛡️ Bouclier joué dans le vide ! Personne ne t’a visé.'}
                   </div>
                 )}
-                {blocked && (!hasShownChoices || locked) && (
+                {blocked && (!hasShownChoices || blockLocked) && (
                   <div
                     role="status"
                     className="rounded-xl bg-rose-950/95 border border-rose-400/80 px-3 py-1.5 text-xs sm:text-sm font-black text-rose-100 shadow"
                   >
                     {reboundMs > 0
                       ? `🪃 ${formatNames(reflectedHits.filter((h) => h.kind === 'block').map((h) => h.target.participant_id))} a renvoyé ton coup · Boutons bloqués ${delay || blockMs / 1000} s`
-                      : `🚨 ${formatNames(incomingHits.filter((h) => h.kind === 'block').map((h) => h.source.participant_id))} t’a bloqué · ${delay || blockMs / 1000} s`}
+                      : (() => {
+                          const blockAttackers = Array.from(
+                            new Set(
+                              incomingHits
+                                .filter((h) => h.kind === 'block')
+                                .map((h) => h.source.participant_id),
+                            ),
+                          )
+                          return `🚨 ${formatNames(blockAttackers)} ${blockAttackers.length > 1 ? 't’ont bloqué' : 't’a bloqué'} · ${delay || blockMs / 1000} s`
+                        })()}
                   </div>
                 )}
                 {hourglass && (

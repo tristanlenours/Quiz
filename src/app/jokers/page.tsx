@@ -214,6 +214,45 @@ export default function JokersRulesPage() {
           </div>
         </section>
 
+        {/* Cumul & Bouclier */}
+        <section className="rounded-3xl bg-slate-900/80 border border-cyan-400/25 p-5 sm:p-6 space-y-3">
+          <h2 className="text-xl font-black text-cyan-300">
+            ⚖️ Cumul des attaques &amp; Bouclier
+          </h2>
+          <ul className="grid sm:grid-cols-3 gap-3 text-sm text-slate-200">
+            <li className="rounded-2xl bg-slate-950/70 border border-white/10 p-4">
+              <span className="font-black text-rose-300">
+                Même attaque : pas de cumul
+              </span>
+              <p className="mt-1 text-slate-300">
+                Si plusieurs joueurs envoient la <b>Fusée</b> sur la même cible,
+                le blocage reste à <b>5 s</b> (jamais 10 s ni 15 s). Idem pour
+                le Sablier (8 s) et la Peau de banane.
+              </p>
+            </li>
+            <li className="rounded-2xl bg-slate-950/70 border border-white/10 p-4">
+              <span className="font-black text-amber-300">
+                Attaques différentes : cumul possible
+              </span>
+              <p className="mt-1 text-slate-300">
+                Des effets distincts peuvent se cumuler sur une même cible (ex.
+                <b> Fusée 5 s + Sablier 8 s</b> = 3 s pour répondre, ou Fusée +
+                Peau de banane).
+              </p>
+            </li>
+            <li className="rounded-2xl bg-slate-950/70 border border-white/10 p-4">
+              <span className="font-black text-cyan-300">
+                Bouclier unique, zéro ricochet
+              </span>
+              <p className="mt-1 text-slate-300">
+                Ton unique Bouclier protège et renvoie <b>toutes</b> les
+                attaques reçues sur la manche. Un coup renvoyé ne rebondit pas
+                une seconde fois.
+              </p>
+            </li>
+          </ul>
+        </section>
+
         {/* Blind Test & Hors classement */}
         <section className="grid sm:grid-cols-2 gap-4 text-sm text-slate-300">
           <div className="rounded-2xl bg-slate-900/70 border border-white/10 p-4">

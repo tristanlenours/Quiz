@@ -74,6 +74,7 @@ test('Jokers live · bouclier à l’aveugle, renvoi, pari et 50/50 sur le Warm-
     await expect(rulesPage.getByRole('heading', { name: 'Sablier (8 s)' })).toBeVisible()
     await expect(rulesPage.getByRole('heading', { name: 'Peau de banane' })).toBeVisible()
     await expect(rulesPage.getByRole('heading', { name: 'Champi 2e chance' })).toBeVisible()
+    await expect(rulesPage.getByRole('heading', { name: /Cumul des attaques/ })).toBeVisible()
     await expect(rulesPage.getByText(/Onde de choc/)).toHaveCount(0)
     await rulesPage.close()
 

@@ -100,6 +100,11 @@ export function JokerRules({ first = false }: { first?: boolean }) {
           <b>🍌 Peau de banane</b> (boutons inversés et couleurs mélangées) ou{' '}
           <b>🍄 Champi</b> (seconde chance à 500 pts en cas d’erreur).
         </div>
+        <p className="mt-3 text-sm text-slate-300">
+          <b>Cumul :</b> plusieurs attaques identiques ne s’additionnent pas
+          (plusieurs Fusées = toujours 5 s), mais des attaques différentes se
+          cumulent. Le Bouclier renvoie toutes les attaques sans ricochet.
+        </p>
         <form method="dialog" className="text-right mt-4">
           <button className="rounded-xl bg-violet-600 hover:bg-violet-500 px-6 py-3 font-bold">
             Retour au salon
